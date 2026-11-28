@@ -81,7 +81,7 @@
       <div class="grid">
         <div class="card"><h3>1. Understands everyday words</h3><p class="muted">“8 to 3” means 8am–3pm. “After dinner” follows Maghrib. “Sleep at 10” means 10pm.</p></div>
         <div class="card"><h3>2. Knows each prayer's window</h3><p class="muted">Every prayer can be prayed from its adhan until the next time limit. If you're busy at the adhan, it finds the first free moment before the window closes.</p></div>
-        <div class="card"><h3>3. Suggests events for you</h3><p class="muted">It looks at your age, interests, and free time, and leaves 20 minutes to get there.</p></div>
+        <div class="card"><h3>3. Suggests events for you</h3><p class="muted">It looks at your age, interests, and free time, and leaves 20 minutes to get there. Events you've signed up for are always added.</p></div>
         <div class="card"><h3>4. Stays on your device</h3><p class="muted">The planner runs in your browser with no account, and your schedule is never sent anywhere. The one exception is smart mode, a test that sends what you type to Claude to read.</p></div>
       </div>
     </div>
@@ -109,7 +109,7 @@
     lastPlan = res;
     const slot = i => {
       const cls = i.kind === "prayer" ? "prayer" : i.kind === "event" ? "event" : i.kind === "free" ? "free" : "";
-      const icon = i.kind === "prayer" ? MH.icon(i.conflict ? "alert" : "mosque") : i.kind === "event" ? MH.icon("sparkle") : "";
+      const icon = i.kind === "prayer" ? MH.icon(i.conflict ? "alert" : "mosque") : i.kind === "event" ? MH.icon(i.going ? "check" : "sparkle") : "";
       const time = i.kind === "free" ? MH.fmtTime(i.start) : MH.fmtTime(i.start);
       return `<div class="slot ${cls}${i.conflict ? " conflict" : ""}"><span class="tm">${i.est ? `<span title="Estimated from what you wrote">~</span>` : ""}${time}</span>
         <div class="ttl">${icon}${MH.esc(i.label)}${i.kind !== "free" && i.kind !== "prayer" ? ` <span class="meta">until ${MH.fmtTime(i.end)}</span>` : i.meta ? ` <span class="meta">${MH.esc(i.meta)}</span>` : ""}</div>
