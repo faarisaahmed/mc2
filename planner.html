@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
-<div class="subnav"><div class="wrap"><h1>AI Day Planner</h1><div class="right"><span class="ai-badge"><i data-ic="sparkle"></i> Demo<span class="hide-sm"> mode · no key needed</span></span></div></div></div>
+<div class="subnav"><div class="wrap"><h1>AI Day Planner</h1><div class="right"><span class="ai-badge" id="mode-badge"><i data-ic="sparkle"></i> Demo<span class="hide-sm"> mode · no key needed</span></span></div></div></div>
 <main>
   <section class="tile dark" style="padding:48px 22px 52px">
     <p class="eyebrow">Your personal planner</p>
@@ -62,6 +62,7 @@
             <button class="btn ghost wrap" type="button" id="profile">Personalize (age &amp; interests)</button>
           </div>
           <p class="small muted" id="who" style="margin:12px 0 0"></p>
+          <div class="smart" id="smart"></div>
         </form>
       </div>
 
@@ -81,7 +82,7 @@
         <div class="card"><h3>1. Understands everyday words</h3><p class="muted">“8 to 3” means 8am–3pm. “After dinner” follows Maghrib. “Sleep at 10” means 10pm.</p></div>
         <div class="card"><h3>2. Knows each prayer's window</h3><p class="muted">Every prayer can be prayed from its adhan until the next time limit. If you're busy at the adhan, it finds the first free moment before the window closes.</p></div>
         <div class="card"><h3>3. Suggests events for you</h3><p class="muted">It looks at your age, interests, and free time, and leaves 20 minutes to get there.</p></div>
-        <div class="card"><h3>4. Stays on your device</h3><p class="muted">This demo runs in your browser with no API key and no account. Your schedule is never sent anywhere.</p></div>
+        <div class="card"><h3>4. Stays on your device</h3><p class="muted">The planner runs in your browser with no account, and your schedule is never sent anywhere. The one exception is smart mode, a test that sends what you type to Claude to read.</p></div>
       </div>
     </div>
   </section>
@@ -139,13 +140,66 @@
     if (!text) { $("text").focus(); MH.toast("Type a little about your day first."); return; }
     MH.store.set("planner-draft", text);
     $("out").innerHTML = `<div class="empty"><span class="ai-badge">${MH.icon("sparkle")} Planner</span><p style="margin:14px 0 6px">Reading your schedule and checking prayer windows</p><span class="thinking"><i></i><i></i><i></i></span></div>`;
-    setTimeout(() => render(MHPlanner.plan(text, day, { addKey: params.get("add") }), day), 700);
+    if (!smartCode()) return setTimeout(() => render(MHPlanner.plan(text, day, { addKey: params.get("add") }), day), 700);
+    callPlanner({ passcode: smartCode(), text, day: $("day").value })
+      .then(ai => {
+        if (ai.off_topic) {
+          $("out").innerHTML = `<div class="empty">${MH.icon("info")}<p style="margin:6px 0 0">I can only plan your day. Tell me what you're doing and when, like “school 8 to 3, soccer at 4:30”.</p></div>`;
+          return;
+        }
+        render(MHPlanner.plan(text, day, { addKey: params.get("add"), smart: ai }), day);
+      })
+      .catch(err => {
+        if (err.status === "PERMISSION_DENIED") { setCode(""); drawSmart(); }
+        MH.toast(err.message + " Using the built-in planner instead.");
+        render(MHPlanner.plan(text, day, { addKey: params.get("add") }), day);
+      });
+  }
+
+  /* Smart mode: a test of Claude reading the schedule (server/assistant.js, planner). It needs the test code from
+     the MasjidHub team. Claude only turns the text into a list of activities; prayers and events are still placed by
+     planner.js, so they're always right. Without the code, everything stays in the browser as before. */
+  const PLANNER_URL = "https://us-central1-masjidhub-mc2.cloudfunctions.net/planner";
+  const CODE_KEY = "mh:assistant-code";
+  const smartCode = () => { try { return sessionStorage.getItem(CODE_KEY) || ""; } catch (e) { return ""; } };
+  const setCode = v => { try { v ? sessionStorage.setItem(CODE_KEY, v) : sessionStorage.removeItem(CODE_KEY); } catch (e) { /* private mode */ } };
+  async function callPlanner(data) {
+    let res;
+    try { res = await fetch(PLANNER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data }) }); }
+    catch (e) { throw Object.assign(new Error("Couldn't reach smart mode."), { status: "UNAVAILABLE" }); }
+    const j = await res.json().catch(() => ({}));
+    if (j.error) throw Object.assign(new Error(j.error.message || "Smart mode couldn't answer."), { status: j.error.status });
+    if (!res.ok || !("result" in j)) throw Object.assign(new Error(res.status === 404 ? "Smart mode isn't switched on yet." : "Smart mode couldn't answer."), { status: "UNAVAILABLE" });
+    return j.result;
+  }
+  function drawSmart() {
+    const on = !!smartCode();
+    $("mode-badge").innerHTML = on ? `${MH.icon("sparkle")} Smart mode<span class="hide-sm"> · test</span>` : `${MH.icon("sparkle")} Demo<span class="hide-sm"> mode · no key needed</span>`;
+    $("smart").innerHTML = on
+      ? `<p class="small muted" style="margin:14px 0 0">${MH.icon("sparkle")} <strong>Smart mode is on.</strong> Claude reads what you write; prayer times and events still come from MasjidHub. What you type is sent to Anthropic to be read. <button type="button" class="link-btn" id="smart-off">Turn off</button></p>`
+      : `<details class="smart-box"><summary class="small">Have a test code? Try smart mode</summary>
+          <p class="small muted" style="margin:8px 0">Smart mode uses Claude to understand your day in any words. What you type is sent to Anthropic to be read.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><div class="field" style="margin:0;flex:1 1 180px"><label for="smart-code">Test code</label><input id="smart-code" type="password" autocomplete="off" spellcheck="false"></div>
+          <button class="btn sm" type="button" id="smart-on">Turn on</button></div>
+          <p class="small" id="smart-err" role="alert" style="color:var(--danger);min-height:1.2em;margin:6px 0 0"></p></details>`;
+    if ($("smart-off")) $("smart-off").onclick = () => { setCode(""); drawSmart(); };
+    if ($("smart-on")) {
+      const go = () => {
+        const v = $("smart-code").value.trim(), b = $("smart-on");
+        if (!v) return ($("smart-err").textContent = "Please enter the code.");
+        b.disabled = true;
+        callPlanner({ passcode: v, check: true }).then(() => { setCode(v); drawSmart(); MH.toast("Smart mode is on"); },
+          err => { $("smart-err").textContent = err.message; }).finally(() => { b.disabled = false; });
+      };
+      $("smart-on").onclick = go;
+      $("smart-code").onkeydown = ev => { if (ev.key === "Enter") { ev.preventDefault(); go(); } };
+    }
   }
 
   document.addEventListener("DOMContentLoaded", () => {
     $("day").value = params.get("date") || MH.ymd(new Date());
     $("text").value = MH.store.get("planner-draft", "");
-    who(); MH.onPrefs(() => { who(); if (lastPlan) run(); });
+    who(); drawSmart(); MH.onPrefs(() => { who(); if (lastPlan) run(); });
     $("form").onsubmit = e => { e.preventDefault(); run(); };
     $("profile").onclick = () => MH.openSettings();
     document.querySelectorAll("#examples .chip").forEach(c => c.onclick = () => { $("text").value = c.dataset.t; run(); });

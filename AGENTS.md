@@ -57,9 +57,10 @@ Every page loads scripts in this order:
    settings/onboarding wizard (`renderChrome`, `openSettings`), and translation.
 4. An inline `<script>` at the bottom of the page that renders it using `MH.*`.
 
-`planner.js` is loaded only by `planner.html`. It is a rule-based planner, deliberately not an LLM. The one LLM feature is the
-mosque dashboard's calendar assistant (a test): Claude runs only in `server/assistant.js`, behind sign-in, a test code and
-daily limits, and it can only propose event changes that the person confirms. Never put an API key in the website.
+`planner.js` is loaded only by `planner.html`. It is a rule-based planner, deliberately not an LLM. The LLM features are tests:
+the mosque dashboard's calendar assistant, and the planner's "smart mode", where Claude only turns typed text into
+activities and `planner.js` still places prayers and events. Claude runs only in `server/assistant.js`, behind a test
+code and daily limits; the assistant can only propose event changes that the person confirms. Never put an API key in the website.
 
 ## Rules
 

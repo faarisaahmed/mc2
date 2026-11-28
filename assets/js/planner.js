@@ -157,10 +157,29 @@
     ];
   }
 
+  // Smart mode (planner.html): Claude has already read the text and returned the person's activities as data
+  // (server/assistant.js, planner). Only the schedule comes from it; prayers and events are placed below as usual.
+  function fromSmart(ai, day, t) {
+    const mins = s => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
+    const notes = [], unplaced = (ai.unclear || []).slice();
+    const blocks = (ai.activities || []).map(a => {
+      let start = a.start ? mins(a.start) : a.after_prayer ? minsOf(t[a.after_prayer]) + 15 : null;
+      if (start == null) { unplaced.push(a.label); return null; }
+      let end = a.end ? mins(a.end) : start + (a.minutes || 60);
+      if (end <= start) end += 1440;
+      return { label: a.label, start: hhmm(day, start), end: hhmm(day, end), kind: "busy", raw: a.label };
+    }).filter(Boolean);
+    if (ai.note && !unplaced.length) notes.push({ ic: "sparkle", t: ai.note });   // the line below already says what's missing
+    if (unplaced.length) notes.push({ ic: "info", t: `I couldn't find a time for: “${unplaced.join("”, “")}”. Try adding a time, like “at 4pm”.` });
+    const sleep = ai.sleep ? mins(ai.sleep) : null;
+    return { blocks: blocks.sort((a, b) => a.start - b.start), wake: ai.wake ? hhmm(day, mins(ai.wake)) : null,
+      sleep: sleep != null ? hhmm(day, sleep < 300 ? sleep + 1440 : sleep) : null, notes };
+  }
+
   function plan(text, day, opts) {
     opts = opts || {};
     const t = MH.todayTimes(day);
-    const parsed = parseSchedule(text, day, t);
+    const parsed = opts.smart ? fromSmart(opts.smart, day, t) : parseSchedule(text, day, t);
     const busy = parsed.blocks;
     const items = busy.map(b => Object.assign({}, b));
     const notes = parsed.notes.slice();

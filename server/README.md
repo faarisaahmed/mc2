@@ -12,6 +12,7 @@ Written, tested locally, and **not deployed**. Cloud Functions need the Firebase
 | `emailApplicationUpdate` | A reviewer asks an "Add your mosque" applicant for more info, or declines | Emails the applicant the reviewer's note; replies go to the sending inbox |
 | `emailEventReminders` | Every day at 6 PM New York time (Cloud Scheduler) | Emails each person the events they signed up for or volunteer at tomorrow, one email each. Skipped for people who turned off "Event reminders by email" on the Account page. Needs the `rsvps.date` index in `firestore.indexes.json` |
 | `assistant` | A mosque team member sends a message in the dashboard's Assistant tab (callable function) | Answers questions about that mosque's events with Claude (`claude-haiku-5-5`) and proposes changes. It can't save anything: the person confirms each change in the browser. See "Calendar assistant" below |
+| `planner` | Someone uses smart mode on the AI Day Planner (callable function) | Claude reads what they wrote about their day and returns their activities as structured data. Prayer times and events are still placed by `assets/js/planner.js` in the browser |
 | `emailMosqueInvite` | Someone is invited to a mosque team (`mosques/{m}/invites/{email}`), including the owner invite when an application is approved | Same, naming the mosque and the role |
 
 The button is a Firebase email sign-in link: it signs the person in (creating their account if needed, with the email
@@ -65,7 +66,15 @@ Turning it on:
 firebase functions:secrets:set ANTHROPIC_API_KEY    # from console.anthropic.com, ideally a key made just for this
 firebase functions:secrets:set ASSISTANT_PASSCODE   # a long random code to share with testers, e.g. 4 random words
 cd server && npm install && cd ..
-firebase deploy --only functions:assistant
+firebase deploy --only functions:assistant,functions:planner
 ```
 Set a monthly spend limit for that key in the Anthropic Console as well. To change the code, set the secret again
 and redeploy; everyone has to enter the new one. To turn the assistant off, `firebase functions:delete assistant`.
+
+### Planner smart mode (`planner`)
+
+For demos, so it doesn't need a mosque in the database or an account: the test code is enough. Limits are then per
+network address (stored only as a hash) plus the same site-wide cap. Claude's job is narrow on purpose: turn free
+text into a list of the person's activities, using structured outputs so the reply always fits the schema. It
+never states prayer times or events; the browser's planner engine adds those, so they're always right. If smart
+mode fails for any reason, the page falls back to the built-in planner.

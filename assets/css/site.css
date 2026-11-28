@@ -633,3 +633,5 @@ details.more[open] summary::before{content:"– "}
 .chat-input textarea{flex:1;min-height:48px;resize:vertical}
 #ac-ideas{margin:14px 0 0}
 #ac-ideas[hidden]{display:none}
+.smart-box{margin:14px 0 0}
+.smart-box>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent);font-weight:600;width:max-content}

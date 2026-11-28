@@ -343,4 +343,99 @@ exports.assistant = onCall({
   return { reply, proposals };
 });
 
-exports._test = { listEvents, buildChange, datesOf, contextBlock, TOOLS, SYSTEM };
+/* ---------- Day planner (planner.html), for demos ---------- */
+/* Anyone with the test code can try it, without an account, so it's limited per network address as well as
+   site-wide. Claude does one narrow job here: turn what the person typed about their day into a structured
+   list of their own activities (structured outputs, so the reply always matches the schema). The browser then
+   places the prayers and suggests real events with the existing engine (assets/js/planner.js), so prayer times
+   and events never come from the model. */
+const PLAN_SYSTEM = `You read what someone wrote about their day and list their own activities as structured data, for a Muslim day planner. Another part of the app places the five prayers and suggests mosque events; you never do either.
+
+Rules:
+- Only list what the person said they're doing. Never add activities, prayers, meals or events they didn't mention.
+- Times are 24-hour HH:MM. Read times the way people talk: "school 8 to 3" is 08:00 to 15:00, "soccer at 4:30" is 16:30, "dinner at 7" is 19:00, "sleep at 11" is 23:00, "wake up at 6" is 06:00.
+- If they give a start but no end, leave end null and set minutes when they said how long ("for an hour" is 60); otherwise leave minutes null.
+- For something tied to a prayer ("Quran after Maghrib"), set after_prayer and leave start null.
+- For something tied to another activity ("homework after dinner"), put the start right after that activity ends if you know it; otherwise leave start null and add it to unclear.
+- Wake-up and bedtime go in wake and sleep, not in activities.
+- If they mention prayers ("pray Dhuhr at work"), don't list them as activities; the app handles prayers.
+- If part of it has no time you can work out, put their words for it in unclear instead of guessing.
+- note: at most one short, plain sentence for the person, only if it adds something (for example, that you read "after school" as 15:00). Don't repeat what's in unclear. Usually empty. No emoji, no exclamation marks.
+- If the text isn't about their day at all (a question, a request for something else, nonsense), set off_topic to true and leave the lists empty.`;
+
+const hhmm = { type: ["string", "null"], description: "HH:MM, 24-hour" };
+const PLAN_SCHEMA = {
+  type: "object",
+  properties: {
+    off_topic: { type: "boolean" },
+    activities: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          label: { type: "string", description: "Short name in their words, like School or Soccer practice" },
+          start: hhmm, end: hhmm,
+          minutes: { type: ["integer", "null"] },
+          after_prayer: { type: ["string", "null"], enum: ["fajr", "dhuhr", "asr", "maghrib", "isha", null] }
+        },
+        required: ["label", "start", "end", "minutes", "after_prayer"],
+        additionalProperties: false
+      }
+    },
+    wake: hhmm, sleep: hhmm,
+    unclear: { type: "array", items: { type: "string" } },
+    note: { type: "string" }
+  },
+  required: ["off_topic", "activities", "wake", "sleep", "unclear", "note"],
+  additionalProperties: false
+};
+
+function cleanPlan(p) {
+  const t = v => (isTime(v) ? v : null);
+  const acts = (Array.isArray(p.activities) ? p.activities : []).slice(0, 25).map(a => ({
+    label: clip(a.label, 60) || "Busy", start: t(a.start), end: t(a.end),
+    minutes: Number.isInteger(a.minutes) && a.minutes > 0 && a.minutes <= 960 ? a.minutes : null,
+    after_prayer: PRAYERS.includes(a.after_prayer) ? a.after_prayer : null
+  }));
+  const strip = s => clip(s, 300).replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "").replace(/!/g, ".").replace(/\s+\./g, ".").trim();
+  const unclear = (Array.isArray(p.unclear) ? p.unclear : []).concat(acts.filter(a => !a.start && !a.after_prayer).map(a => a.label));
+  return { off_topic: !!p.off_topic, activities: acts.filter(a => a.start || a.after_prayer), wake: t(p.wake), sleep: t(p.sleep),
+    unclear: unclear.slice(0, 8).map(x => clip(x, 120)).filter(Boolean), note: strip(p.note || "") };
+}
+
+exports.planner = onCall({
+  secrets: [ANTHROPIC_API_KEY, ASSISTANT_PASSCODE], region: "us-central1", maxInstances: 2, timeoutSeconds: 40, memory: "256MiB",
+  cors: ["https://faarisaahmed.github.io", "https://masjid-hub.pages.dev", /^http:\/\/localhost(:\d+)?$/]
+}, async req => {
+  const db = getFirestore(), d = req.data || {}, today = todayIn(TZ);
+  // No account needed, so limits are per network address (hashed, never stored as the address itself).
+  const who = "ip_" + crypto.createHash("sha256").update(String(req.rawRequest && req.rawRequest.ip || "unknown")).digest("hex").slice(0, 24);
+  if (!ASSISTANT_PASSCODE.value() || !sameSecret(d.passcode, ASSISTANT_PASSCODE.value())) {
+    const allowed = await countUse(db, who, today, "badCodes", LIMITS.badCodes, 0);
+    throw new HttpsError("permission-denied", allowed ? "That test code isn't right." : "Too many wrong codes. Try again tomorrow.");
+  }
+  if (d.check) return { ok: true };
+  const text = typeof d.text === "string" ? d.text.trim() : "";
+  if (!text || text.length > 1500) throw new HttpsError("invalid-argument", "Write a few lines about your day (up to 1500 characters).");
+  const day = isDate(d.day) ? d.day : today;
+  if (!(await countUse(db, who, today, "requests", LIMITS.perUser, LIMITS.site))) {
+    throw new HttpsError("resource-exhausted", "The planner has reached today's testing limit. Try again tomorrow.");
+  }
+  const client = new Anthropic({ apiKey: ANTHROPIC_API_KEY.value(), maxRetries: 2, timeout: 30000 });
+  try {
+    const res = await client.messages.create({
+      model: MODEL, max_tokens: 3000, system: PLAN_SYSTEM,
+      output_config: { effort: "low", format: { type: "json_schema", schema: PLAN_SCHEMA } },
+      messages: [{ role: "user", content: `The day: ${DAYS[weekday(day)]} ${day}.\n\nWhat they wrote:\n${text}` }]
+    });
+    if (res.stop_reason === "refusal") return { off_topic: true, activities: [], wake: null, sleep: null, unclear: [], note: "" };
+    const raw = res.content.filter(b => b.type === "text").map(b => b.text).join("");
+    return cleanPlan(JSON.parse(raw));
+  } catch (ex) {
+    logger.error("planner: Claude API call failed", { status: ex && ex.status, type: ex && ex.name });
+    const busy = ex instanceof Anthropic.RateLimitError || (ex && ex.status >= 500);
+    throw new HttpsError("unavailable", busy ? "The planner is busy. Try again in a minute." : "The planner couldn't read that. Try again.");
+  }
+});
+
+exports._test = { listEvents, buildChange, datesOf, contextBlock, TOOLS, SYSTEM, cleanPlan, PLAN_SCHEMA };
