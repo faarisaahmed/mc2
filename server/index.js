@@ -131,3 +131,6 @@ exports.emailEventReminders = onSchedule({ schedule: "0 18 * * *", timeZone: "Am
   }
   logger.info("Sent event reminders", { date, sent });
 });
+
+// Calendar assistant for mosque teams (a test feature): see assistant.js.
+exports.assistant = require("./assistant").assistant;

@@ -115,7 +115,7 @@
     if ($("pick")) $("pick").onchange = ev => { current = mosques.find(m => m.id === ev.target.value); if (SITE_TABS.includes(tab)) tab = "announcements"; setUrl(); draw(); };
     const tabs = siteView ? siteTabs : [];
     if (!siteView && current.inDb) {
-      tabs.push(["announcements", "Announcements"], ["events", "Events"], ["times", "Prayer times"], ["signups", "Sign-ups"]);
+      tabs.push(["announcements", "Announcements"], ["events", "Events"], ["assistant", "Assistant"], ["times", "Prayer times"], ["signups", "Sign-ups"]);
       if (canOwn(current.id)) tabs.push(["info", "Mosque info"], ["team", "Team"], ["plan", "Plan"]);
     }
     if (!tabs.some(t => t[0] === tab)) tab = tabs.length ? tabs[0][0] : "";
@@ -129,7 +129,7 @@
     document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; setUrl(); draw(); });
     if ($("view-sw")) $("view-sw").onclick = () => { tab = siteView ? "announcements" : siteTabs[0][0]; setUrl(); draw(); };
     if (!siteView && !current.inDb) return drawStart();
-    Promise.resolve(({ applications: drawApplications, mosques: drawMosques, admins: drawAdmins, announcements: drawAnnouncements, events: drawEvents, times: drawTimes, signups: drawSignups, info: drawInfo, team: drawTeam, plan: drawPlan }[tab] || drawStart)())
+    Promise.resolve(({ applications: drawApplications, mosques: drawMosques, admins: drawAdmins, announcements: drawAnnouncements, events: drawEvents, times: drawTimes, signups: drawSignups, info: drawInfo, team: drawTeam, plan: drawPlan, assistant: drawAssistant }[tab] || drawStart)())
       .catch(ex => pane(`<div class="notice">${MH.icon("alert")}<span>Couldn't load this: ${e(MH_DB.friendly(ex).message)} Reload the page to try again.${ex && ex.code ? ` <span class="small muted">(${e(ex.code)})</span>` : ""}</span></div>`));
   }
   const SITE_TABS = ["applications", "mosques", "admins"];   // about the whole site, not the mosque picked above
@@ -720,6 +720,113 @@
         Object.assign(current, d); MH.toast("Saved"); draw(); published();
       });
     };
+  }
+
+  /* ---------------- Calendar assistant (a test) ---------------- */
+  /* Chat with Claude about this mosque's events. The API key stays on the server (server/assistant.js); this page
+     sends the conversation with the person's sign-in and the test code. The assistant can only propose changes:
+     each one shows as a card, and nothing is saved until the person confirms it here, with their own account. */
+  const ASSISTANT_URL = "https://us-central1-masjidhub-mc2.cloudfunctions.net/assistant";
+  const CODE_KEY = "mh:assistant-code";
+  const chats = {};   // per mosque, for this visit only
+  const codeGet = () => { try { return sessionStorage.getItem(CODE_KEY) || ""; } catch (ex) { return ""; } };
+  const codeSet = v => { try { v ? sessionStorage.setItem(CODE_KEY, v) : sessionStorage.removeItem(CODE_KEY); } catch (ex) { /* private mode */ } };
+  async function callAssistant(data) {
+    const token = await me.getIdToken();
+    let res;
+    try {
+      res = await fetch(ASSISTANT_URL, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ data }) });
+    } catch (ex) { throw new Error("Couldn't reach the assistant. Check your connection."); }
+    const j = await res.json().catch(() => ({}));
+    if (j.error) { const err = new Error(j.error.message || "The assistant couldn't answer."); err.status = j.error.status; throw err; }
+    if (!res.ok || !j.result) throw new Error(res.status === 404 ? "The assistant isn't switched on yet." : "The assistant couldn't answer. Try again.");
+    return j.result;
+  }
+  const fmtReply = t => e(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  const STATUS = { added: "Added", saved: "Saved", deleted: "Deleted", skipped: "Skipped" };
+
+  function drawAssistant() {
+    if (!codeGet()) {
+      pane(`<form class="panel" id="ac-form" novalidate><h2 class="panel-h">${MH.icon("sparkle")} Calendar assistant <span class="nav-tag">Test</span></h2>
+        <p class="small muted">Ask in plain words: "what's on next week?", "add a youth halaqa every Friday after Isha in December", "move the bazaar to Sunday". It suggests changes, and you confirm each one before anything is saved.</p>
+        <p class="small muted">While we test it, you need the test code from the MasjidHub team.</p>
+        <div class="field"><label for="ac-code">Test code</label><input id="ac-code" type="password" autocomplete="off" spellcheck="false"></div>
+        <p class="small" id="ac-err" role="alert" style="color:var(--danger);min-height:1.2em"></p>
+        <button class="btn sm" type="submit">Unlock</button></form>`);
+      $("ac-form").onsubmit = ev => {
+        ev.preventDefault();
+        const v = $("ac-code").value.trim();
+        if (!v) return ($("ac-err").textContent = "Please enter the code.");
+        busy(ev.submitter, async () => {
+          try { await callAssistant({ mosque: current.id, passcode: v, check: true }); }
+          catch (ex) { $("ac-err").textContent = ex.message; return; }
+          codeSet(v); drawAssistant();
+        });
+      };
+      return;
+    }
+    const chat = chats[current.id] = chats[current.id] || { turns: [], cards: [] };
+    const IDEAS = ["What's on this week?", "Which events have no confirmed time?", "Add a family night next Saturday from 6:30 to 8:30 PM"];
+    pane(`<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <h2 class="panel-h" style="margin:0">${MH.icon("sparkle")} Calendar assistant <span class="nav-tag">Test</span></h2>
+        <div class="link-acts" style="margin:0"><button type="button" id="ac-new">New conversation</button><button type="button" id="ac-lock">Forget code</button></div></div>
+      <p class="small muted" style="margin:6px 0 0">It only knows ${e(current.short || current.name)}'s events. Nothing is saved until you confirm it. Messages go to Anthropic's Claude to be answered.</p>
+      <div class="chat-log" id="ac-log" aria-live="polite"></div>
+      <div class="chips" id="ac-ideas" ${chat.turns.length ? "hidden" : ""}>${IDEAS.map(x => `<button type="button" class="chip" data-idea="${e(x)}">${e(x)}</button>`).join("")}</div>
+      <form id="ac-send" class="chat-input" novalidate><label for="ac-text" class="sr-only">Message</label>
+        <textarea id="ac-text" rows="2" maxlength="2000" placeholder="Ask about or change your events"></textarea>
+        <button class="btn sm" type="submit">Send</button></form></div>`);
+    const log = $("ac-log");
+    const cardHtml = c => `<div class="proposal" data-card="${e(c.id)}">
+        <p class="small" style="margin:0 0 2px"><strong>${c.action === "create" ? "Add" : c.action === "update" ? "Change" : "Delete"}:</strong> ${e(c.summary)}</p>
+        ${c.action === "delete" ? `<p class="small muted" style="margin:0">${e(c.before.title)} · ${e(schedule(c.before))}</p>`
+          : `<p class="small muted" style="margin:0">${e(c.after.title)} · ${e(schedule(c.after))}${c.after.place ? " · " + e(c.after.place) : ""}${c.after.cost ? " · " + e(c.after.cost) : ""}</p>
+             ${c.action === "update" ? `<p class="small muted" style="margin:2px 0 0">Was: ${e(schedule(c.before))}${c.before.place ? " · " + e(c.before.place) : ""}</p>` : ""}`}
+        ${c.status ? `<p class="small" style="margin:8px 0 0"><strong>${STATUS[c.status]}</strong></p>`
+          : `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn sm${c.action === "delete" ? " danger" : ""}" type="button" data-ok="${e(c.id)}">${c.action === "create" ? "Add event" : c.action === "update" ? "Save change" : "Delete event"}</button><button class="btn sm ghost" type="button" data-skip="${e(c.id)}">Skip</button></div>`}</div>`;
+    function drawLog() {
+      log.innerHTML = chat.turns.map((t, i) => `<div class="amsg ${t.role === "user" ? "me" : "bot"}"><div class="bubble">${t.role === "user" ? e(t.text) : fmtReply(t.text)}</div>
+        ${t.role === "assistant" ? chat.cards.filter(c => c.turn === i).map(cardHtml).join("") : ""}</div>`).join("")
+        + (chat.waiting ? `<div class="amsg bot"><div class="bubble muted">Thinking…</div></div>` : "");
+      log.querySelectorAll("[data-ok]").forEach(b => b.onclick = () => busy(b, () => apply(chat.cards.find(c => c.id === b.dataset.ok))));
+      log.querySelectorAll("[data-skip]").forEach(b => b.onclick = () => { chat.cards.find(c => c.id === b.dataset.skip).status = "skipped"; drawLog(); });
+      log.scrollTop = log.scrollHeight;
+    }
+    async function apply(c) {
+      if (c.action === "delete") await fs.deleteDoc(ref("events", c.eventId));
+      else {
+        const d = Object.assign({}, c.after, { mosque: current.id, updated: fs.serverTimestamp() });
+        await fs.setDoc(ref("events", c.action === "create" ? `${slug(d.title)}-${rand()}` : c.eventId), d);
+      }
+      c.status = c.action === "create" ? "added" : c.action === "update" ? "saved" : "deleted";
+      MH.toast(STATUS[c.status]); drawLog(); published();
+    }
+    // What the assistant sees of earlier turns: its reply, plus what happened to each change it proposed.
+    const asSent = () => chat.turns.map((t, i) => {
+      const cards = chat.cards.filter(c => c.turn === i);
+      return { role: t.role, text: t.text + (cards.length ? `\n\n[Changes shown to confirm: ${cards.map(c => `${c.summary} (${c.status ? STATUS[c.status].toLowerCase() : "not confirmed yet"})`).join("; ")}]` : "") };
+    });
+    async function send(text) {
+      if (!text || chat.waiting) return;
+      if (chat.turns.length >= 19) return MH.toast("This conversation is long. Start a new one.");
+      chat.turns.push({ role: "user", text }); chat.waiting = true; $("ac-ideas").hidden = true; drawLog();
+      try {
+        const r = await callAssistant({ mosque: current.id, passcode: codeGet(), messages: asSent() });
+        chat.turns.push({ role: "assistant", text: r.reply });
+        (r.proposals || []).forEach(p => chat.cards.push(Object.assign(p, { turn: chat.turns.length - 1 })));
+      } catch (ex) {
+        chat.turns.pop();
+        if (ex.status === "PERMISSION_DENIED" && /code/i.test(ex.message)) { codeSet(""); MH.toast(ex.message); chat.waiting = false; return drawAssistant(); }
+        MH.toast(ex.message); $("ac-text").value = text;
+      } finally { chat.waiting = false; }
+      drawLog();
+    }
+    $("ac-send").onsubmit = ev => { ev.preventDefault(); const t = $("ac-text").value.trim(); $("ac-text").value = ""; send(t); };
+    $("ac-text").onkeydown = ev => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); $("ac-send").requestSubmit(); } };
+    $("ac-ideas").onclick = ev => { const b = ev.target.closest("[data-idea]"); if (b) send(b.dataset.idea); };
+    $("ac-new").onclick = () => { chats[current.id] = { turns: [], cards: [] }; drawAssistant(); };
+    $("ac-lock").onclick = () => { codeSet(""); drawAssistant(); };
+    drawLog();
   }
 
   /* ---------------- Plan and giving (owners) ---------------- */

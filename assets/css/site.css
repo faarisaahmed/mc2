@@ -621,3 +621,15 @@ details.more[open] summary::before{content:"– "}
 @media (max-width:640px){
   .person{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"av who menu" ". chips chips"}
 }
+/* Calendar assistant (admin.html) */
+.chat-log{display:flex;flex-direction:column;gap:12px;max-height:60vh;overflow-y:auto;margin:16px 0 12px;padding:2px}
+.chat-log:empty{display:none}
+.amsg{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.amsg.me{align-items:flex-end}
+.amsg .bubble{max-width:min(85%,620px);padding:10px 14px;border-radius:16px;background:var(--tile);border:1px solid var(--line);white-space:pre-line;overflow-wrap:anywhere;line-height:1.5}
+.amsg.me .bubble{background:var(--soft-green);color:var(--soft-green-ink);border-color:transparent}
+.proposal{width:min(100%,620px);padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--gold)}
+.chat-input{display:flex;gap:10px;align-items:flex-end;margin-top:12px}
+.chat-input textarea{flex:1;min-height:48px;resize:vertical}
+#ac-ideas{margin:14px 0 0}
+#ac-ideas[hidden]{display:none}

@@ -11,6 +11,7 @@ Written, tested locally, and **not deployed**. Cloud Functions need the Firebase
 | `emailAdminInvite` | The top admin invites a site admin (`adminInvites/{email}`) | Emails a MasjidHub-branded invite with a one-tap "Accept the invite" button |
 | `emailApplicationUpdate` | A reviewer asks an "Add your mosque" applicant for more info, or declines | Emails the applicant the reviewer's note; replies go to the sending inbox |
 | `emailEventReminders` | Every day at 6 PM New York time (Cloud Scheduler) | Emails each person the events they signed up for or volunteer at tomorrow, one email each. Skipped for people who turned off "Event reminders by email" on the Account page. Needs the `rsvps.date` index in `firestore.indexes.json` |
+| `assistant` | A mosque team member sends a message in the dashboard's Assistant tab (callable function) | Answers questions about that mosque's events with Claude (`claude-haiku-5-5`) and proposes changes. It can't save anything: the person confirms each change in the browser. See "Calendar assistant" below |
 | `emailMosqueInvite` | Someone is invited to a mosque team (`mosques/{m}/invites/{email}`), including the owner invite when an application is approved | Same, naming the mosque and the role |
 
 The button is a Firebase email sign-in link: it signs the person in (creating their account if needed, with the email
@@ -46,3 +47,25 @@ transport in `index.js` for a service like Resend.
 - `firebase deploy` with no `--only` would now try to deploy functions too; on the free plan it stops with a billing
   error. Keep using `firebase deploy --only firestore` for rules until the plan changes.
 - Functions run with full database access (they skip `firestore.rules`), so keep them small and review changes carefully.
+
+## Calendar assistant (test)
+
+`assistant.js`. The Anthropic API key is a Firebase secret, so it never reaches the browser or this repo.
+
+Who can use it: signed-in people on that mosque's team (or site admins), who also enter the test code. Five wrong codes
+lock that person out for the day. Each person gets 40 messages a day and the whole site 400 (`LIMITS` in
+`assistant.js`); counters live in `assistantUsage/`, which only the server can read or write.
+
+What it can do: read the mosque's events (`list_events`) and propose adds, changes and removals (`propose_changes`).
+Proposals are checked here (real dates, end after start, a known event id) and shown as cards; the person saves each
+one from their own account, so `firestore.rules` still apply. Replies have emoji stripped as a last guard.
+
+Turning it on:
+```bash
+firebase functions:secrets:set ANTHROPIC_API_KEY    # from console.anthropic.com, ideally a key made just for this
+firebase functions:secrets:set ASSISTANT_PASSCODE   # a long random code to share with testers, e.g. 4 random words
+cd server && npm install && cd ..
+firebase deploy --only functions:assistant
+```
+Set a monthly spend limit for that key in the Anthropic Console as well. To change the code, set the secret again
+and redeploy; everyone has to enter the new one. To turn the assistant off, `firebase functions:delete assistant`.
