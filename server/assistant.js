@@ -161,10 +161,10 @@ const TOOLS = [
               },
               start: { ...nul("string"), description: "HH:MM, 24-hour" },
               end: { ...nul("string"), description: "HH:MM, 24-hour" },
-              after_prayer: { type: ["string", "null"], enum: ["fajr", "dhuhr", "asr", "maghrib", "isha", null] },
+              after_prayer: { anyOf: [{ type: "string", enum: ["fajr", "dhuhr", "asr", "maghrib", "isha"] }, { type: "null" }] },
               minutes_after: nul("integer"),
               duration_minutes: nul("integer"),
-              audience: { type: ["string", "null"], enum: ["all", "sisters", "brothers", "girls", null] },
+              audience: { anyOf: [{ type: "string", enum: ["all", "sisters", "brothers", "girls"] }, { type: "null" }] },
               min_age: nul("integer"),
               max_age: nul("integer"),
               rsvp: { ...nul("boolean"), description: "Show an RSVP button" },
@@ -376,7 +376,7 @@ const PLAN_SCHEMA = {
           label: { type: "string", description: "Short name in their words, like School or Soccer practice" },
           start: hhmm, end: hhmm,
           minutes: { type: ["integer", "null"] },
-          after_prayer: { type: ["string", "null"], enum: ["fajr", "dhuhr", "asr", "maghrib", "isha", null] }
+          after_prayer: { anyOf: [{ type: "string", enum: ["fajr", "dhuhr", "asr", "maghrib", "isha"] }, { type: "null" }] }
         },
         required: ["label", "start", "end", "minutes", "after_prayer"],
         additionalProperties: false
