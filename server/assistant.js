@@ -364,7 +364,7 @@ Rules:
 - Wake-up and bedtime go in wake and sleep, not in activities. Estimate them the same way when they hint at them.
 - If they mention prayers ("pray Dhuhr at work"), don't list them as activities; the app handles prayers.
 - unclear: only activities with no hint at all of when they happen, in a few of their own words (like "work on my book"). Never write comments or explanations there, and never list something that's already in activities.
-- note: at most one short, plain sentence for the person, only if it helps (for example: "Times are estimates from what you wrote; add times to make them exact."). Usually that sentence when anything is estimated, otherwise empty. No emoji, no exclamation marks.
+- note: at most one short, plain sentence for the person, only if it adds something the app can't show (the app already says which times are estimates). Usually empty. No emoji, no exclamation marks.
 - If the text isn't about their day at all (a question, a request for something else, nonsense), set off_topic to true and leave the lists empty.`;
 
 const hhmm = { type: ["string", "null"], description: "HH:MM, 24-hour" };

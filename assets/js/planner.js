@@ -167,10 +167,12 @@
       if (start == null) { unplaced.push(a.label); return null; }
       let end = a.end ? mins(a.end) : start + (a.minutes || 60);
       if (end <= start) end += 1440;
-      return { label: a.label, start: hhmm(day, start), end: hhmm(day, end), kind: "busy", raw: a.label, soft: !!a.can_pray_during,
-        why: a.estimated ? "Estimated from what you wrote. Add a time to make it exact." : "" };
+      return { label: a.label, start: hhmm(day, start), end: hhmm(day, end), kind: "busy", raw: a.label, soft: !!a.can_pray_during, est: !!a.estimated };
     }).filter(Boolean);
-    if (ai.note) notes.push({ ic: "sparkle", t: ai.note });
+    if (blocks.some(b => b.est)) notes.push({ ic: "sparkle", t: "Times with ~ are estimates from what you wrote. Add times to make them exact." });
+    if (ai.note && !/estimat/i.test(ai.note)) notes.push({ ic: "sparkle", t: ai.note });
+    const seen = new Set(blocks.map(b => b.label.toLowerCase()));
+    unplaced.splice(0, unplaced.length, ...unplaced.filter(u => { const k = String(u).toLowerCase(); return !seen.has(k) && seen.add(k); }));
     if (unplaced.length) notes.push({ ic: "info", t: `I couldn't find a time for: “${unplaced.join("”, “")}”. Try adding a time, like “at 4pm”.` });
     const sleep = ai.sleep ? mins(ai.sleep) : null;
     return { blocks: blocks.sort((a, b) => a.start - b.start), wake: ai.wake ? hhmm(day, mins(ai.wake)) : null,
@@ -185,6 +187,7 @@
     const items = parsed.blocks.map(b => Object.assign({}, b));
     const notes = parsed.notes.slice();
     let fit = 0;
+    const missed = [];
 
     windows(day, t).forEach(w => {
       const dur = w.id === "dhuhr" && day.getDay() === 5 ? 50 : 10;
@@ -199,8 +202,9 @@
         fit++;
         const delayed = Math.round((placed.start - w.start) / M);
         const before = busy.filter(b => b.end <= placed.start && b.end > w.start).pop();
+        const brk = parsed.blocks.find(b => b.soft && overlaps(b, placed));
         items.push({ kind: "prayer", label: w.t, start: placed.start, end: placed.end,
-          why: delayed > 2 ? `Right after ${before ? before.label.toLowerCase() : "your last activity"}. You have until ${w.endLabel} (${MH.fmtTime(w.end)}).` : `At the adhan, ${MH.fmtTime(w.start)}. Window ends at ${w.endLabel}.` });
+          why: delayed > 2 ? `${brk ? "During " + brk.label.toLowerCase() : "After " + (before ? before.label.toLowerCase() : "your last activity")}. You have until ${w.endLabel} (${MH.fmtTime(w.end)}).` : "", meta: delayed > 2 ? "" : `at the adhan, until ${w.endLabel}` });
         if (w.id === "fajr" && parsed.wake && parsed.wake > w.start && parsed.wake < w.end) notes.push({ ic: "info", t: `You wake at ${MH.fmtTime(parsed.wake)}. Pray Fajr before sunrise (${MH.fmtTime(t.sunrise)}).` });
         if (w.id === "fajr" && parsed.wake && parsed.wake >= w.end) notes.push({ ic: "alert", t: `You wake at ${MH.fmtTime(parsed.wake)}, but Fajr ends at sunrise (${MH.fmtTime(t.sunrise)}). Set an alarm for ${MH.fmtTime(w.start)}, then you can rest again.` });
         if (w.id === "isha" && parsed.sleep && placed.start > parsed.sleep) notes.push({ ic: "info", t: `Pray Isha before bed. It starts at ${MH.fmtTime(w.start)}.` });
@@ -208,8 +212,8 @@
         const cover = busy.find(b => overlaps(b, { start: w.start, end: w.end })) || busy[0];
         const mid = new Date(Math.max(w.start, cover.start));
         items.push({ kind: "prayer", conflict: true, label: w.t, start: mid, end: new Date(mid.getTime() + 10 * M),
-          why: `${cover.label} covers the whole ${w.t} window (${MH.fmtTime(w.start)}–${MH.fmtTime(w.end)}). Ask for a 10-minute break, and look for a quiet room or a clean spot.` });
-        notes.push({ ic: "alert", t: `${w.t} overlaps ${cover.label.toLowerCase()} the whole time. Plan a short break.` });
+          why: `During ${cover.label.toLowerCase()} (window ${MH.fmtTime(w.start)} to ${MH.fmtTime(w.end)}). Take a 10-minute break somewhere quiet.` });
+        missed.push(w.t);
       }
     });
 
@@ -242,7 +246,7 @@
     if (parsed.sleep) items.push({ kind: "free", label: "Sleep", start: parsed.sleep, end: parsed.sleep, why: "Rest well. The Prophet ﷺ disliked sleeping before Isha and talking late after it (Sahih al-Bukhari 568)." });
 
     const summary = [];
-    summary.push(fit === 5 ? { ic: "check", t: "All five prayers fit into your day." } : { ic: "alert", t: `${fit} of 5 prayers fit on their own. See the notes below.` });
+    summary.push(fit === 5 ? { ic: "check", t: "All five prayers fit into your day." } : { ic: "alert", t: `${fit} of 5 prayers fit on their own. ${missed.join(" and ")} need${missed.length > 1 ? "" : "s"} a short break (in red below).` });
     if (day.getDay() === 5) summary.push({ ic: "mosque", t: "It's Friday. Jumu'ah replaces Dhuhr, so I set aside 50 minutes for the khutbah and prayer." });
     if (picked.length) summary.push({ ic: "sparkle", t: `I found ${picked.length} event${picked.length > 1 ? "s" : ""} that fit your free time${MH.prefs.age || MH.prefs.interests.length ? " and your profile" : ""}.` });
     else summary.push({ ic: "info", t: MH.prefs.age || MH.prefs.interests.length ? "No events fit your free time today. Try another day." : "Tip: tap Personalize to add your age and interests, and I'll suggest events." });

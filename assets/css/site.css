@@ -397,9 +397,9 @@ details.more[open] summary::before{content:"– "}
 .legend i{width:14px;height:14px;border-radius:50%;display:inline-block;border:2px solid var(--green)}
 
 /* ---------- Planner ---------- */
-.timeline{position:relative;margin:8px 0 0;padding-inline-start:84px}
-.timeline .slot{position:relative;padding:12px 16px;border-radius:14px;margin-bottom:8px;background:var(--card);border:1px solid var(--line)}
-.timeline .slot .tm{position:absolute;inset-inline-start:-84px;top:12px;width:72px;text-align:end;font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:700}
+.timeline{position:relative;margin:8px 0 0;padding-inline-start:72px}
+.timeline .slot{position:relative;padding:8px 12px;border-radius:12px;margin-bottom:6px;background:var(--card);border:1px solid var(--line)}
+.timeline .slot .tm{position:absolute;inset-inline-start:-72px;top:10px;width:64px;white-space:nowrap;text-align:end;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:700}
 .timeline .slot.prayer{background:var(--green);color:#fff;border-color:var(--green)}
 .timeline .slot.prayer .why{color:#cfe0d5}
 .timeline .slot.conflict{background:#7a2e22;border-color:#7a2e22}
@@ -407,14 +407,16 @@ details.more[open] summary::before{content:"– "}
 .timeline .slot.free{background:transparent;border-style:dashed;color:var(--muted)}
 .timeline .slot .ttl{font-weight:700}
 .timeline .slot .ttl svg{width:18px;height:18px;vertical-align:-3px;margin-inline-end:6px}
-.timeline .slot .why{font-size:.86rem;color:var(--muted);margin-top:2px}
+.timeline .slot .why{font-size:.84rem;color:var(--muted);margin-top:1px}
+.timeline .slot .meta{font-weight:400;font-size:.84rem;opacity:.75}
+@media (min-width:861px){.plan-cols{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.plan-cols>.panel:first-child{position:sticky;top:120px}}
 .ai-badge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(90deg,var(--green),#1d7a50);color:#fff;padding:5px 12px;border-radius:980px;font-size:.8rem;font-weight:700;white-space:nowrap}
 .ai-badge svg{width:15px;height:15px}
 .thinking{display:inline-flex;gap:4px}
 .thinking i{width:8px;height:8px;border-radius:50%;background:var(--gold);animation:blink 1s infinite}
 .thinking i:nth-child(2){animation-delay:.15s}.thinking i:nth-child(3){animation-delay:.3s}
 @keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
-.plan-notes{display:grid;gap:6px;background:var(--soft-green);color:var(--soft-green-ink);border-radius:14px;padding:12px 16px;margin-bottom:16px}
+.plan-notes{display:grid;gap:4px;font-size:.92rem;background:var(--soft-green);color:var(--soft-green-ink);border-radius:14px;padding:12px 16px;margin-bottom:16px}
 .plan-notes div{display:flex;gap:8px;align-items:flex-start}
 .plan-notes svg{width:18px;height:18px;flex:none;margin-top:2px}
 
