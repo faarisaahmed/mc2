@@ -332,7 +332,7 @@ exports.assistant = onCall({
       messages.push({ role: "user", content: results });
     }
   } catch (ex) {
-    logger.error("assistant: Claude API call failed", { status: ex && ex.status, type: ex && ex.name });
+    logger.error("assistant: Claude API call failed", { status: ex && ex.status, type: ex && ex.name, reason: String(ex && ex.message || "").slice(0, 400), request: ex && ex.requestID });
     const busy = ex instanceof Anthropic.RateLimitError || (ex && ex.status >= 500);
     throw new HttpsError("unavailable", busy ? "The assistant is busy. Try again in a minute." : "The assistant couldn't answer. Try again.");
   }
@@ -432,7 +432,7 @@ exports.planner = onCall({
     const raw = res.content.filter(b => b.type === "text").map(b => b.text).join("");
     return cleanPlan(JSON.parse(raw));
   } catch (ex) {
-    logger.error("planner: Claude API call failed", { status: ex && ex.status, type: ex && ex.name });
+    logger.error("planner: Claude API call failed", { status: ex && ex.status, type: ex && ex.name, reason: String(ex && ex.message || "").slice(0, 400), request: ex && ex.requestID });
     const busy = ex instanceof Anthropic.RateLimitError || (ex && ex.status >= 500);
     throw new HttpsError("unavailable", busy ? "The planner is busy. Try again in a minute." : "The planner couldn't read that. Try again.");
   }
