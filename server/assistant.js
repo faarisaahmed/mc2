@@ -353,14 +353,18 @@ const PLAN_SYSTEM = `You read what someone wrote about their day and list their 
 
 Rules:
 - Only list what the person said they're doing. Never add activities, prayers, meals or events they didn't mention.
+- label: a short name of one to four words, like "Work", "Commute", "Lunch", "Dinner and rest", "Write book". Never copy a whole sentence.
 - Times are 24-hour HH:MM. Read times the way people talk: "school 8 to 3" is 08:00 to 15:00, "soccer at 4:30" is 16:30, "dinner at 7" is 19:00, "sleep at 11" is 23:00, "wake up at 6" is 06:00.
+- Most people describe their day without clock times. When the words give a reasonable sense of when (morning, after work, "pretty early", "late"), estimate a typical time and set estimated to true. Typical guides: an office job is about 09:00 to 17:00; a commute of "an hour to two" is about 90 minutes, before work and after it; lunch at work is about 12:00 to 12:45; "early" waking is about 06:00; dinner is about 18:30; going to bed "late" is about 23:30 and "early" about 21:30. Activities that follow one another go back to back in the order they told you.
+- Set estimated to false only when they gave the time themselves.
+- A break inside a longer activity (lunch at work, a break at school) is its own activity. Split the longer one around it: Work 09:00 to 12:00, Lunch 12:00 to 12:45, Work 12:45 to 17:00.
+- can_pray_during: true for meals, lunch breaks, rest and free time; false for work, school, classes, commuting, driving and appointments.
 - If they give a start but no end, leave end null and set minutes when they said how long ("for an hour" is 60); otherwise leave minutes null.
 - For something tied to a prayer ("Quran after Maghrib"), set after_prayer and leave start null.
-- For something tied to another activity ("homework after dinner"), put the start right after that activity ends if you know it; otherwise leave start null and add it to unclear.
-- Wake-up and bedtime go in wake and sleep, not in activities.
+- Wake-up and bedtime go in wake and sleep, not in activities. Estimate them the same way when they hint at them.
 - If they mention prayers ("pray Dhuhr at work"), don't list them as activities; the app handles prayers.
-- If part of it has no time you can work out, put their words for it in unclear instead of guessing.
-- note: at most one short, plain sentence for the person, only if it adds something (for example, that you read "after school" as 15:00). Don't repeat what's in unclear. Usually empty. No emoji, no exclamation marks.
+- unclear: only activities with no hint at all of when they happen, in a few of their own words (like "work on my book"). Never write comments or explanations there, and never list something that's already in activities.
+- note: at most one short, plain sentence for the person, only if it helps (for example: "Times are estimates from what you wrote; add times to make them exact."). Usually that sentence when anything is estimated, otherwise empty. No emoji, no exclamation marks.
 - If the text isn't about their day at all (a question, a request for something else, nonsense), set off_topic to true and leave the lists empty.`;
 
 const hhmm = { type: ["string", "null"], description: "HH:MM, 24-hour" };
@@ -376,9 +380,11 @@ const PLAN_SCHEMA = {
           label: { type: "string", description: "Short name in their words, like School or Soccer practice" },
           start: hhmm, end: hhmm,
           minutes: { type: ["integer", "null"] },
-          after_prayer: { anyOf: [{ type: "string", enum: ["fajr", "dhuhr", "asr", "maghrib", "isha"] }, { type: "null" }] }
+          after_prayer: { anyOf: [{ type: "string", enum: ["fajr", "dhuhr", "asr", "maghrib", "isha"] }, { type: "null" }] },
+          estimated: { type: "boolean", description: "true when you estimated the time from vague words" },
+          can_pray_during: { type: "boolean", description: "true for breaks they could step away from to pray: meals, lunch break, rest, free time" }
         },
-        required: ["label", "start", "end", "minutes", "after_prayer"],
+        required: ["label", "start", "end", "minutes", "after_prayer", "estimated", "can_pray_during"],
         additionalProperties: false
       }
     },
@@ -395,7 +401,7 @@ function cleanPlan(p) {
   const acts = (Array.isArray(p.activities) ? p.activities : []).slice(0, 25).map(a => ({
     label: clip(a.label, 60) || "Busy", start: t(a.start), end: t(a.end),
     minutes: Number.isInteger(a.minutes) && a.minutes > 0 && a.minutes <= 960 ? a.minutes : null,
-    after_prayer: PRAYERS.includes(a.after_prayer) ? a.after_prayer : null
+    after_prayer: PRAYERS.includes(a.after_prayer) ? a.after_prayer : null, estimated: !!a.estimated, can_pray_during: !!a.can_pray_during
   }));
   const strip = s => clip(s, 300).replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "").replace(/!/g, ".").replace(/\s+\./g, ".").trim();
   const unclear = (Array.isArray(p.unclear) ? p.unclear : []).concat(acts.filter(a => !a.start && !a.after_prayer).map(a => a.label));

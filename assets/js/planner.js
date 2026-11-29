@@ -167,9 +167,10 @@
       if (start == null) { unplaced.push(a.label); return null; }
       let end = a.end ? mins(a.end) : start + (a.minutes || 60);
       if (end <= start) end += 1440;
-      return { label: a.label, start: hhmm(day, start), end: hhmm(day, end), kind: "busy", raw: a.label };
+      return { label: a.label, start: hhmm(day, start), end: hhmm(day, end), kind: "busy", raw: a.label, soft: !!a.can_pray_during,
+        why: a.estimated ? "Estimated from what you wrote. Add a time to make it exact." : "" };
     }).filter(Boolean);
-    if (ai.note && !unplaced.length) notes.push({ ic: "sparkle", t: ai.note });   // the line below already says what's missing
+    if (ai.note) notes.push({ ic: "sparkle", t: ai.note });
     if (unplaced.length) notes.push({ ic: "info", t: `I couldn't find a time for: “${unplaced.join("”, “")}”. Try adding a time, like “at 4pm”.` });
     const sleep = ai.sleep ? mins(ai.sleep) : null;
     return { blocks: blocks.sort((a, b) => a.start - b.start), wake: ai.wake ? hhmm(day, mins(ai.wake)) : null,
@@ -180,8 +181,8 @@
     opts = opts || {};
     const t = MH.todayTimes(day);
     const parsed = opts.smart ? fromSmart(opts.smart, day, t) : parseSchedule(text, day, t);
-    const busy = parsed.blocks;
-    const items = busy.map(b => Object.assign({}, b));
+    const busy = parsed.blocks.filter(b => !b.soft);   // soft: a break (like lunch) where a prayer can go
+    const items = parsed.blocks.map(b => Object.assign({}, b));
     const notes = parsed.notes.slice();
     let fit = 0;
 
