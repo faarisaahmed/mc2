@@ -220,8 +220,19 @@
     // Event suggestions
     const dayStart = new Date(day); dayStart.setHours(0, 0, 0, 0);
     const dayEnd = new Date(dayStart.getTime() + 86400000);
-    const evs = MH.occurrences(dayStart, dayEnd).filter(e => MH.fitsAudience(e)).map(e => Object.assign(e, { score: MH.matchScore(e) }));
+    const all = MH.occurrences(dayStart, dayEnd);
+    // Events the person said "I'm going" or "Volunteer" to (mh:rsvps, kept in sync by db.js) are always in the plan,
+    // even if they no longer match the age or interests they picked.
+    const mine = new Set(MH.store.get("rsvps", []));
+    const isMine = e => mine.has(MH.rsvpKey(e));
+    const evs = all.filter(e => !isMine(e) && MH.fitsAudience(e)).map(e => Object.assign(e, { score: MH.matchScore(e) }));
     const taken = items.filter(i => i.kind !== "prayer").slice();
+    const going = all.filter(isMine).sort((a, b) => a.start - b.start).map(e => {
+      const clash = taken.find(b => overlaps(b, e));
+      const said = !e.rsvp && e.volunteer ? "You signed up to volunteer." : "You said you're going.";
+      taken.push(e);
+      return Object.assign({}, e, { going: true, why: clash ? `${said} Heads up: it overlaps ${clash.label.toLowerCase()}.` : said });
+    });
     const picked = [];
     const forced = opts.addKey ? evs.find(e => e.key === opts.addKey) : null;
     if (forced) {
@@ -240,7 +251,7 @@
         picked.push(Object.assign({}, e, { why: `${likes.length ? "Matches your interest in " + likes.join(" & ") + ". " : ""}${MH.ageLabel(e)}. You're free then, with time to get there.` }));
         taken.push(e);
       });
-    picked.forEach(e => items.push({ kind: "event", label: e.title, start: e.start, end: e.end, why: e.why, key: e.key, place: e.place }));
+    going.concat(picked).forEach(e => items.push({ kind: "event", going: !!e.going, label: e.title, start: e.start, end: e.end, why: e.why, key: e.key, place: e.place }));
 
     items.sort((a, b) => a.start - b.start || (a.kind === "prayer" ? -1 : 1));
     if (parsed.sleep) items.push({ kind: "free", label: "Sleep", start: parsed.sleep, end: parsed.sleep, why: "Rest well. The Prophet ﷺ disliked sleeping before Isha and talking late after it (Sahih al-Bukhari 568)." });
@@ -248,6 +259,7 @@
     const summary = [];
     summary.push(fit === 5 ? { ic: "check", t: "All five prayers fit into your day." } : { ic: "alert", t: `${fit} of 5 prayers fit on their own. ${missed.join(" and ")} need${missed.length > 1 ? "" : "s"} a short break (in red below).` });
     if (day.getDay() === 5) summary.push({ ic: "mosque", t: "It's Friday. Jumu'ah replaces Dhuhr, so I set aside 50 minutes for the khutbah and prayer." });
+    if (going.length) summary.push({ ic: "check", t: going.length > 1 ? `You're signed up for ${going.length} events this day, so I added them.` : "You're signed up for an event this day, so I added it." });
     if (picked.length) summary.push({ ic: "sparkle", t: `I found ${picked.length} event${picked.length > 1 ? "s" : ""} that fit your free time${MH.prefs.age || MH.prefs.interests.length ? " and your profile" : ""}.` });
     else summary.push({ ic: "info", t: MH.prefs.age || MH.prefs.interests.length ? "No events fit your free time today. Try another day." : "Tip: tap Personalize to add your age and interests, and I'll suggest events." });
     return { items, notes: summary.concat(notes), times: t };
