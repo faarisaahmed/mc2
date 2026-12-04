@@ -21,7 +21,7 @@ const ASSISTANT_PASSCODE = defineSecret("ASSISTANT_PASSCODE");
 
 const MODEL = "claude-haiku-5-5";
 const TOP_HASH = "6999570343bf5ae6c1bd50b98aa56ab6ad563b513d3a13ebd88e8849fcaea5fc";   // same as firestore.rules
-const LIMITS = { perUser: 40, site: 400, badCodes: 5, turns: 20, chars: 2000, toolRounds: 4 };
+const LIMITS = { perUser: 40, site: 400, badCodes: 5, turns: 20, chars: 2000, toolRounds: 4 };   // site: per feature, per day
 const TZ = "America/New_York";   // every mosque on MasjidHub today is in this zone
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const PRAYERS = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
@@ -45,7 +45,7 @@ function datesOf(ev, from, to) {
   if (!ev.recur || !isDate(ev.recur.from) || !isDate(ev.recur.to)) return [];
   const out = [], start = ev.recur.from, every = ev.recur.every || 1;
   for (let d = from > start ? from : start; d <= to && d <= ev.recur.to && out.length < 60; d = addDays(d, 1)) {
-    if (ev.recur.days.includes(weekday(d)) && Math.floor((toDate(d) - toDate(start)) / (7 * 86400000)) % every === 0) out.push(d);
+    if (ev.recur.days.includes(weekday(d)) && Math.round((toDate(d) - toDate(start)) / (7 * 86400000)) % every === 0) out.push(d);   // rounded, like core.js
   }
   return out;
 }
@@ -74,10 +74,29 @@ function sameSecret(a, b) {
   return crypto.timingSafeEqual(h(a), h(b));
 }
 
-// One counter document per person per day, and one for the whole site. Only this server reads or writes them
+// One counter document per person per day, and one per feature for the whole site ("assistant" or "planner", so
+// public planner testers can't use up the mosque teams' share). Only this server reads or writes them
 // (firestore.rules have no rule for assistantUsage, so browsers are denied).
-async function countUse(db, uid, day, field, limit, siteLimit) {
-  const mine = db.doc(`assistantUsage/${uid}_${day}`), site = db.doc(`assistantUsage/site_${day}`);
+// The test code. Five wrong tries locks that person (or network address) out until tomorrow, even if a later try is right.
+async function checkCode(db, who, day, passcode) {
+  const s = await db.doc(`assistantUsage/${who}_${day}`).get();
+  if (((s.exists && s.get("badCodes")) || 0) >= LIMITS.badCodes) throw new HttpsError("permission-denied", "Too many wrong codes. Try again tomorrow.");
+  if (ASSISTANT_PASSCODE.value() && sameSecret(passcode, ASSISTANT_PASSCODE.value())) return;
+  const allowed = await countUse(db, who, day, "badCodes", LIMITS.badCodes, 0);
+  throw new HttpsError("permission-denied", allowed ? "That test code isn't right." : "Too many wrong codes. Try again tomorrow.");
+}
+
+// The visitor's address for the planner's per-visitor limits. Behind Google's front end, req.ip is the proxy, so use
+// the last public address in X-Forwarded-For: Google appends the real client there, after anything the client sent itself.
+function clientIp(req) {
+  const r = req.rawRequest || {}, h = (r.headers && r.headers["x-forwarded-for"]) || "";
+  const priv = /^(10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|::1$|f[cd][0-9a-f]{2}:|fe80:)/i;
+  const hops = String(h).split(",").map(x => x.trim()).filter(x => x && !priv.test(x));
+  return hops.length ? hops[hops.length - 1] : (r.ip || "unknown");
+}
+
+async function countUse(db, uid, day, field, limit, siteLimit, feature) {
+  const mine = db.doc(`assistantUsage/${uid}_${day}`), site = db.doc(`assistantUsage/site_${feature || "assistant"}_${day}`);
   return db.runTransaction(async t => {
     const [m, s] = await Promise.all([t.get(mine), t.get(site)]);
     const used = (m.exists && m.get(field)) || 0, total = (s.exists && s.get("requests")) || 0;
@@ -275,11 +294,7 @@ exports.assistant = onCall({
   await checkAccess(db, auth, mosque);
   const today = todayIn(TZ);
 
-  // The test code. Five wrong tries locks this person out until tomorrow.
-  if (!ASSISTANT_PASSCODE.value() || !sameSecret(d.passcode, ASSISTANT_PASSCODE.value())) {
-    const allowed = await countUse(db, auth.uid, today, "badCodes", LIMITS.badCodes, 0);
-    throw new HttpsError("permission-denied", allowed ? "That test code isn't right." : "Too many wrong codes. Try again tomorrow.");
-  }
+  await checkCode(db, auth.uid, today, d.passcode);
   if (d.check) return { ok: true };   // the browser checking a code before saving it
 
   const turns = Array.isArray(d.messages) ? d.messages : [];
@@ -291,7 +306,7 @@ exports.assistant = onCall({
     messages.push({ role, content: t.text.trim() });
   }
   if (messages[messages.length - 1].role !== "user") throw new HttpsError("invalid-argument", "Couldn't read the conversation. Start a new one.");
-  if (!(await countUse(db, auth.uid, today, "requests", LIMITS.perUser, LIMITS.site))) {
+  if (!(await countUse(db, auth.uid, today, "requests", LIMITS.perUser, LIMITS.site, "assistant"))) {
     throw new HttpsError("resource-exhausted", "The assistant has reached today's testing limit. Try again tomorrow.");
   }
 
@@ -415,16 +430,13 @@ exports.planner = onCall({
 }, async req => {
   const db = getFirestore(), d = req.data || {}, today = todayIn(TZ);
   // No account needed, so limits are per network address (hashed, never stored as the address itself).
-  const who = "ip_" + crypto.createHash("sha256").update(String(req.rawRequest && req.rawRequest.ip || "unknown")).digest("hex").slice(0, 24);
-  if (!ASSISTANT_PASSCODE.value() || !sameSecret(d.passcode, ASSISTANT_PASSCODE.value())) {
-    const allowed = await countUse(db, who, today, "badCodes", LIMITS.badCodes, 0);
-    throw new HttpsError("permission-denied", allowed ? "That test code isn't right." : "Too many wrong codes. Try again tomorrow.");
-  }
+  const who = "ip_" + crypto.createHash("sha256").update(String(clientIp(req))).digest("hex").slice(0, 24);
+  await checkCode(db, who, today, d.passcode);
   if (d.check) return { ok: true };
   const text = typeof d.text === "string" ? d.text.trim() : "";
   if (!text || text.length > 1500) throw new HttpsError("invalid-argument", "Write a few lines about your day (up to 1500 characters).");
   const day = isDate(d.day) ? d.day : today;
-  if (!(await countUse(db, who, today, "requests", LIMITS.perUser, LIMITS.site))) {
+  if (!(await countUse(db, who, today, "requests", LIMITS.perUser, LIMITS.site, "planner"))) {
     throw new HttpsError("resource-exhausted", "The planner has reached today's testing limit. Try again tomorrow.");
   }
   const client = new Anthropic({ apiKey: ANTHROPIC_API_KEY.value(), maxRetries: 2, timeout: 30000 });
@@ -444,4 +456,5 @@ exports.planner = onCall({
   }
 });
 
-exports._test = { listEvents, buildChange, datesOf, contextBlock, TOOLS, SYSTEM, cleanPlan, PLAN_SCHEMA };
+exports.dates = { todayIn, addDays, datesOf, isDate };
+exports._test = { clientIp, listEvents, buildChange, datesOf, contextBlock, TOOLS, SYSTEM, cleanPlan, PLAN_SCHEMA };

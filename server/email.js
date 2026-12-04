@@ -94,4 +94,29 @@ function reminderEmail({ name, items, accountUrl }) {
   return { subject, html: frame("Event reminder", body, footer), text };
 }
 
-module.exports = { inviteEmail, applicationEmail, reminderEmail };
+// When a mosque moves or cancels an event someone signed up for.
+const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+function longDate(ymd) {
+  const [y, m, d] = ymd.split("-").map(Number), dt = new Date(Date.UTC(y, m - 1, d));
+  return `${DAY_NAMES[dt.getUTCDay()]}, ${MONTHS[m - 1]} ${d}`;
+}
+function changeEmail({ name, items, accountUrl }) {
+  const first = name ? " " + esc(name.split(" ")[0]) : "";
+  const line = i => i.to ? `Moved from ${longDate(i.from)} to ${longDate(i.to)}. Your sign-up moved with it.`
+    : `${longDate(i.from)} is cancelled. We've removed your sign-up.`;
+  const subject = items.length === 1 ? (items[0].to ? `Moved: ${items[0].title}` : `Cancelled: ${items[0].title}`) : `Changes to ${items.length} events you signed up for`;
+  const rows = items.map(i => `<div style="margin:0 0 12px;padding:14px 16px;border-radius:12px;background:${BG}">
+    <div style="font-size:16px;font-weight:700;line-height:1.4">${esc(i.title)}</div>
+    <div style="font-size:15px;line-height:1.6;color:${MUTED}">${esc(line(i))}</div>
+    <div style="font-size:15px;line-height:1.6;color:${MUTED}">${esc(i.mosqueName)}${i.kind === "volunteer" ? " · you're volunteering" : ""}</div></div>`).join("");
+  const body = para(`Assalamu alaikum${first},`) + para(items.length === 1 ? "The mosque changed an event you signed up for:" : "The mosque changed events you signed up for:") + rows
+    + para("Can't make the new date? Cancel from the event's page so the mosque knows.", true);
+  const footer = `You're getting this because you signed up on MasjidHub. <a href="${esc(accountUrl)}" style="color:${MUTED}">Turn off event emails</a> on your Account page.`;
+  const text = `Assalamu alaikum${name ? " " + name.split(" ")[0] : ""},\n\nThe mosque changed an event you signed up for:\n\n`
+    + items.map(i => `${i.title}\n${line(i)}\n${i.mosqueName}${i.kind === "volunteer" ? " (volunteering)" : ""}`).join("\n\n")
+    + `\n\nCan't make the new date? Cancel from the event's page so the mosque knows.\nTurn off these emails: ${accountUrl}`;
+  return { subject, html: frame("Event changed", body, footer), text };
+}
+
+module.exports = { inviteEmail, applicationEmail, reminderEmail, changeEmail };

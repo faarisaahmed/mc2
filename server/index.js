@@ -12,7 +12,7 @@ const { initializeApp } = require("firebase-admin/app");
 const { getAuth } = require("firebase-admin/auth");
 const { getFirestore } = require("firebase-admin/firestore");
 const nodemailer = require("nodemailer");
-const { inviteEmail, applicationEmail, reminderEmail } = require("./email");
+const { inviteEmail, applicationEmail, reminderEmail, changeEmail } = require("./email");
 
 initializeApp();
 const SITE = "https://faarisaahmed.github.io/mc2/";
@@ -112,6 +112,7 @@ exports.emailEventReminders = onSchedule({ schedule: "0 18 * * *", timeZone: "Am
     const d = r.data();
     const ev = await cached(events, `mosques/${d.mosque}/events/${d.event}`);
     if (!ev.exists) continue;   // the event was deleted
+    if (!dates.datesOf(ev.data(), date, date).length) continue;   // no longer on that date (moveSignups handles these)
     const m = await cached(mosques, `mosques/${d.mosque}`);
     const e = ev.data();
     if (!byUser.has(d.uid)) byUser.set(d.uid, []);
@@ -130,6 +131,48 @@ exports.emailEventReminders = onSchedule({ schedule: "0 18 * * *", timeZone: "Am
     } catch (e) { logger.warn("Reminder not sent", { error: e.message }); }
   }
   logger.info("Sent event reminders", { date, sent });
+});
+
+/* Sign-ups follow their event. Sign-up ids hold the date (<event>_<date>_<uid>), so when a mosque moves a one-off
+   event (by hand or with the calendar assistant) its upcoming sign-ups move to the new date, and when an event is
+   deleted or no longer happens on a date, those sign-ups are removed. Either way the people get one email.
+   Only dates the event really had before and doesn't have now are touched. */
+const dates = require("./assistant").dates;
+exports.moveSignups = onDocumentWritten({ document: "mosques/{mosque}/events/{event}", ...opts }, async event => {
+  const before = event.data.before.exists ? event.data.before.data() : null;
+  const after = event.data.after.exists ? event.data.after.data() : null;
+  if (!before) return;   // a new event has no sign-ups yet
+  const fs = getFirestore(), { mosque, event: id } = event.params, today = dates.todayIn("America/New_York");
+  const on = (ev, d) => !!ev && dates.datesOf(ev, d, d).length > 0;
+  const snap = await fs.collection(`mosques/${mosque}/rsvps`).where("event", "==", id).get();
+  const hit = snap.docs.filter(r => { const d = r.get("date"); return d >= today && on(before, d) && !on(after, d); });
+  if (!hit.length) return;
+  const moveTo = after && after.date && before.date && after.date !== before.date && after.date >= today ? after.date : null;
+  const batch = fs.batch(), byUser = new Map(), title = (after || before).title || "Event";
+  const m = await fs.doc(`mosques/${mosque}`).get(), mosqueName = (m.exists && m.get("name")) || "";
+  for (const r of hit) {
+    const d = r.data(), to = moveTo && d.date === before.date ? moveTo : null;
+    if (to) {
+      const dest = fs.doc(`mosques/${mosque}/rsvps/${id}_${to}_${d.uid}`);
+      if (!(await dest.get()).exists) batch.set(dest, Object.assign({}, d, { date: to, title }));
+    }
+    batch.delete(r.ref);
+    if (!byUser.has(d.uid)) byUser.set(d.uid, []);
+    byUser.get(d.uid).push({ title, from: d.date, to, kind: d.kind, mosqueName });
+  }
+  await batch.commit();
+  let sent = 0;
+  for (const [uid, items] of byUser) {
+    try {
+      const prefs = await fs.doc("users/" + uid).get();
+      if (prefs.exists && prefs.get("notify.emailEvents") === false) continue;
+      const u = await getAuth().getUser(uid);
+      if (!u.email) continue;
+      await send(u.email, changeEmail({ name: u.displayName || "", items, accountUrl: SITE + "account.html" }));
+      sent++;
+    } catch (e) { logger.warn("Change email not sent", { error: e.message }); }
+  }
+  logger.info("Moved or removed sign-ups", { mosque, event: id, moved: moveTo ? hit.length : 0, total: hit.length, sent });
 });
 
 // Calendar assistant for mosque teams (a test feature): see assistant.js.

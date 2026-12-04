@@ -11,6 +11,7 @@ Written, tested locally, and **not deployed**. Cloud Functions need the Firebase
 | `emailAdminInvite` | The top admin invites a site admin (`adminInvites/{email}`) | Emails a MasjidHub-branded invite with a one-tap "Accept the invite" button |
 | `emailApplicationUpdate` | A reviewer asks an "Add your mosque" applicant for more info, or declines | Emails the applicant the reviewer's note; replies go to the sending inbox |
 | `emailEventReminders` | Every day at 6 PM New York time (Cloud Scheduler) | Emails each person the events they signed up for or volunteer at tomorrow, one email each. Skipped for people who turned off "Event reminders by email" on the Account page. Needs the `rsvps.date` index in `firestore.indexes.json` |
+| `moveSignups` | An event is changed or deleted | Keeps sign-ups with their event: moving a one-off event moves its upcoming sign-ups to the new date; deleting an event, or dropping a date from a repeating one, removes those sign-ups. Each person gets one email saying what changed (same email setting as reminders) |
 | `assistant` | A mosque team member sends a message in the dashboard's Assistant tab (callable function) | Answers questions about that mosque's events with Claude (`claude-haiku-5-5`) and proposes changes. It can't save anything: the person confirms each change in the browser. See "Calendar assistant" below |
 | `planner` | Someone uses smart mode on the AI Day Planner (callable function) | Claude reads what they wrote about their day and returns their activities as structured data. Prayer times and events are still placed by `assets/js/planner.js` in the browser |
 | `emailMosqueInvite` | Someone is invited to a mosque team (`mosques/{m}/invites/{email}`), including the owner invite when an application is approved | Same, naming the mosque and the role |
@@ -54,7 +55,8 @@ transport in `index.js` for a service like Resend.
 `assistant.js`. The Anthropic API key is a Firebase secret, so it never reaches the browser or this repo.
 
 Who can use it: signed-in people on that mosque's team (or site admins), who also enter the test code. Five wrong codes
-lock that person out for the day. Each person gets 40 messages a day and the whole site 400 (`LIMITS` in
+lock that person out for the day, even if they then enter the right one. Each person gets 40 messages a day and the
+assistant 400 site-wide, counted apart from the planner's 400 (`LIMITS` in
 `assistant.js`); counters live in `assistantUsage/`, which only the server can read or write.
 
 What it can do: read the mosque's events (`list_events`) and propose adds, changes and removals (`propose_changes`).
@@ -74,7 +76,7 @@ and redeploy; everyone has to enter the new one. To turn the assistant off, `fir
 ### Planner smart mode (`planner`)
 
 For demos, so it doesn't need a mosque in the database or an account: the test code is enough. Limits are then per
-network address (stored only as a hash) plus the same site-wide cap. Claude's job is narrow on purpose: turn free
+network address (the visitor's own, from `X-Forwarded-For`; stored only as a hash) plus the planner's own site-wide cap. Claude's job is narrow on purpose: turn free
 text into a list of the person's activities, using structured outputs so the reply always fits the schema. It
 never states prayer times or events; the browser's planner engine adds those, so they're always right. If smart
 mode fails for any reason, the page falls back to the built-in planner.
