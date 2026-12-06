@@ -5,7 +5,7 @@ rules_version = '2';
 //
 // Roles
 //   visitor      no account: reads public mosque info, events and announcements; can apply to add a mosque
-//   member       signed in: own profile and settings, RSVPs and volunteer sign-ups
+//   member       signed in: own profile and settings, RSVPs and volunteer sign-ups, requests to book a mosque's space
 //   editor       mosques/{m}/members/{uid} with role "editor": events, announcements, iqamah times, sees RSVPs
 //   owner        role "owner": everything an editor can, plus the mosque's profile and its team
 //   site admin   admins/{uid}, joined by accepting an adminInvites/{email} from the top admin. perms decide what they do:
@@ -137,12 +137,61 @@ service cloud.firestore {
         allow delete: if canEdit(m);
       }
 
+      // Spaces people can ask to book (hall, classrooms). Public, so the booking page can list them and show
+      // which times are taken. `busy` holds approved times only ("yyyy-mm-dd HH:MM-HH:MM"), never who booked.
+      match /spaces/{s} {
+        allow read: if true;
+        allow create, update: if isOwner(m) && validSpace(request.resource.data, m);
+        // Editors who approve a booking mark its time as taken, and nothing else.
+        allow update: if canEdit(m) && validSpace(request.resource.data, m) && changed().hasOnly(["busy", "updated"]);
+        allow delete: if isOwner(m);
+      }
+
+      // Booking requests (book.html). Signed-in people send them and can see or cancel their own; the mosque's team
+      // reviews them in the dashboard. They hold contact details, so nobody else can read them.
+      match /bookings/{b} {
+        allow read: if canEdit(m) || (signedIn() && resource.data.uid == me());
+        allow create: if signedIn() && validBooking(request.resource.data, m)
+          && request.resource.data.uid == me() && request.resource.data.status == "pending"
+          && request.resource.data.created == request.time
+          && exists(doc("mosques/" + m + "/spaces/" + request.resource.data.space));
+        // The team approves or declines, with an optional reply. The person who asked can only cancel.
+        allow update: if validBooking(request.resource.data, m) && (
+          (canEdit(m) && changed().hasOnly(["status", "reply", "decided", "decidedBy"])
+            && request.resource.data.status in ["pending", "approved", "declined"])
+          || (signedIn() && resource.data.uid == me() && changed().hasOnly(["status"])
+            && request.resource.data.status == "cancelled"));
+        allow delete: if canEdit(m) || (signedIn() && resource.data.uid == me());
+      }
+
       // RSVPs and volunteer sign-ups. id = <event>_<yyyy-mm-dd>_<uid>, so one per person per date.
       match /rsvps/{r} {
         allow read: if canEdit(m) || (signedIn() && resource.data.uid == me());
         allow create, update: if signedIn() && validRsvp(request.resource.data, m, r);
         allow delete: if canEdit(m) || (signedIn() && resource.data.uid == me());
       }
+    }
+
+    function validSpace(d, m) {
+      return d.keys().hasOnly(["mosque", "name", "capacity", "desc", "price", "busy", "order", "updated"])
+        && d.mosque == m && str(d.name, 1, 80) && optStr(d, "desc", 500) && optStr(d, "price", 120)
+        && (!("capacity" in d) || (d.capacity is int && d.capacity >= 1 && d.capacity <= 5000))
+        && (!("order" in d) || d.order is int)
+        && optList(d, "busy", 300);
+    }
+
+    function validBooking(d, m) {
+      return d.keys().hasOnly(["mosque", "space", "spaceName", "date", "start", "end", "purpose", "guests", "name", "email",
+                                "phone", "notes", "uid", "status", "reply", "created", "decided", "decidedBy"])
+        && d.keys().hasAll(["mosque", "space", "date", "start", "end", "purpose", "guests", "name", "email", "uid", "status", "created"])
+        && d.mosque == m && str(d.space, 1, 60) && optStr(d, "spaceName", 80)
+        && d.date is string && d.date.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+        && d.start is string && d.start.matches("^[0-2][0-9]:[0-5][0-9]$")
+        && d.end is string && d.end.matches("^[0-2][0-9]:[0-5][0-9]$") && d.end > d.start
+        && str(d.purpose, 1, 80) && d.guests is int && d.guests >= 1 && d.guests <= 5000
+        && str(d.name, 1, 80) && str(d.email, 5, 200) && d.email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
+        && optStr(d, "phone", 40) && optStr(d, "notes", 1000) && optStr(d, "reply", 1000)
+        && d.status in ["pending", "approved", "declined", "cancelled"];
     }
 
     function validMember(d, uid) {
@@ -182,10 +231,11 @@ service cloud.firestore {
             || get(doc("mosques/" + m + "/events/" + d.event)).data.get("volunteer", false) == true);
     }
 
-    // Collection-group reads: "my mosques", "invites for my email", "my RSVPs", and public events/announcements.
+    // Collection-group reads: "my mosques", "invites for my email", "my RSVPs" and booking requests, and public events/announcements.
     match /{path=**}/members/{uid} { allow read: if signedIn() && resource.data.uid == me(); }
     match /{path=**}/invites/{email} { allow read: if verified() && resource.data.email == myEmail(); }
     match /{path=**}/rsvps/{r} { allow read: if signedIn() && resource.data.uid == me(); }
+    match /{path=**}/bookings/{b} { allow read: if signedIn() && resource.data.uid == me(); }
     match /{path=**}/events/{e} { allow read: if true; }
     match /{path=**}/announcements/{a} { allow read: if true; }
 

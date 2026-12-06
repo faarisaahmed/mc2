@@ -44,6 +44,12 @@ window.MH_DATA = {
         { t: "Parking", url: "https://themuslimcenter.org/parking" },
         { t: "Muhsen Needs Assessment Survey", url: "https://www.muhsen.org/need-survey" }
       ],
+      // Booking page (book.html). MCGP isn't managed on MasjidHub yet, so its page is a preview that sends nothing and
+      // points to MCGP's own hall bookings page. Its site lists no rooms, sizes or prices, so none are given here.
+      bookingUrl: "https://themuslimcenter.org/hall-bookings",
+      spaces: [
+        { id: "hall", name: "Hall", desc: "Sizes, prices and rules are on MCGP's hall bookings page.", sample: true }
+      ],
       contacts: [
         { t: "General", v: "Admin@Themuslimcenter.org" },
         { t: "Programs", v: "programming@themuslimcenter.org" },

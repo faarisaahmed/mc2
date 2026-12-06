@@ -173,6 +173,7 @@ The team asked for a demo that needs no paid keys. Here is exactly what is real.
 | MCGP info, services, education, contacts, dated events | **Real**, from [themuslimcenter.org](https://themuslimcenter.org) |
 | Recurring program times | Some are **placeholders**, and those event cards say "Sample time. Confirm with the mosque." Programs tied to a prayer ("after Isha") follow the real prayer time. Once a mosque's team takes over in the dashboard, they confirm or correct these. |
 | Accounts, mosque dashboard, iqamah times, announcements, RSVPs | **Real** (Firebase Auth and Firestore). What a mosque team saves is live for everyone within seconds. |
+| Booking the hall or rooms (`book.html`) | **Real** for mosques managed on MasjidHub: their team lists spaces in the dashboard, signed-in visitors send requests, and the team approves or declines them in the Bookings tab. MCGP isn't managed yet, so its booking page is a labelled **preview** that sends nothing and links to MCGP's own hall bookings page. |
 | AI Day Planner | **Demo engine.** A rule-based planner that runs in the browser with no API key. It really checks prayer windows, but it is not a large language model. |
 | Community chat | **Demo.** Messages stay in your browser. Sample posts are labelled. "Ask the Imam" never invents answers from a real person. |
 | Donations | **Demo.** No card details are collected and nothing is charged. Every donate screen links to MCGP's real donation page. |

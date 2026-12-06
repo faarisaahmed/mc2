@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Book a space at the Muslim Center of Greater Princeton · MasjidHub</title>
+<meta name="description" content="Ask to book the hall or a room at the Muslim Center of Greater Princeton for a nikah, walima, aqiqah, class or community event.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MasjidHub">
+<meta property="og:title" content="Book a space at the Muslim Center of Greater Princeton · MasjidHub">
+<meta property="og:description" content="Ask to book the hall or a room at the Muslim Center of Greater Princeton for a nikah, walima, aqiqah, class or community event.">
+<meta property="og:image" content="https://faarisaahmed.github.io/mc2/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MasjidHub: One app. Every masjid.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a3622">
+<meta name="apple-mobile-web-app-title" content="MasjidHub">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="color-scheme" content="light dark">
+<script src="assets/js/boot.js"></script>
+<link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<div class="subnav"><div class="wrap"><h1 id="sub-name">Book a space</h1><div class="right"><a class="btn sm ghost" id="back-mosque" href="mosque.html">Mosque page</a></div></div></div>
+<main>
+  <section class="tile dark" style="padding:48px 22px 52px">
+    <p class="eyebrow" id="eyebrow">Book a space</p>
+    <h2 class="headline" style="font-size:clamp(2rem,5vw,3.4rem)">Host your gathering at the masjid.</h2>
+    <p class="lead">Ask for the hall or a room for a nikah, walima, aqiqah, class or community event. The mosque's team reviews every request and replies.</p>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div id="mode-note"></div>
+      <div class="book-grid">
+        <div>
+          <h2 class="title" style="font-size:1.6rem;margin:0 0 14px">Spaces</h2>
+          <div id="spaces" class="space-list"><p class="muted">Loading…</p></div>
+        </div>
+        <form class="panel" id="bf" novalidate hidden>
+          <h2 class="panel-h" id="bf-h"></h2>
+          <div class="field"><label for="b-space">Space</label><select id="b-space" required></select></div>
+          <div class="field"><label for="b-date">Date</label><input id="b-date" type="date" required></div>
+          <div class="row">
+            <div class="field"><label for="b-start">From</label><input id="b-start" type="time" required value="18:00"></div>
+            <div class="field"><label for="b-end">Until</label><input id="b-end" type="time" required value="21:00"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="b-purpose">What for</label><select id="b-purpose" required></select></div>
+            <div class="field"><label for="b-guests">Guests</label><input id="b-guests" type="number" inputmode="numeric" min="1" max="5000" required value="50"></div>
+          </div>
+          <div id="check" class="book-check" aria-live="polite"></div>
+          <div class="field"><label for="b-name">Your name</label><input id="b-name" type="text" autocomplete="name" maxlength="80" required></div>
+          <div class="row">
+            <div class="field"><label for="b-email">Email</label><input id="b-email" type="email" autocomplete="email" maxlength="200" required></div>
+            <div class="field"><label for="b-phone">Phone <span class="muted">(optional)</span></label><input id="b-phone" type="tel" autocomplete="tel" maxlength="40"></div>
+          </div>
+          <div class="field"><label for="b-notes">Anything else? <span class="muted">(optional)</span></label><textarea id="b-notes" maxlength="1000" rows="3" placeholder="Setup time, tables, food, sisters' area, parking…"></textarea></div>
+          <p class="small" id="b-err" role="alert" style="color:var(--danger);min-height:1.2em;margin:0 0 10px"></p>
+          <button class="btn" type="submit" id="b-send">Send request</button>
+          <p class="small muted" style="margin:12px 0 0" id="b-foot"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="mine-sec" hidden>
+    <div class="wrap">
+      <div class="section-head"><p class="eyebrow">Your requests</p><h2 class="title">Track your bookings.</h2></div>
+      <div class="panel" id="mine"></div>
+    </div>
+  </section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/content.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/db.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id), e = MH.esc;
+  const id = new URLSearchParams(location.search).get("id") || "mcgp";
+  const PURPOSES = ["Nikah or wedding", "Walima", "Aqiqah", "Community event", "Class or meeting", "Youth or sports", "Other"];
+  const DRAFT = "mh:book-draft";
+  const FIELDS = ["b-space", "b-date", "b-start", "b-end", "b-purpose", "b-guests", "b-name", "b-email", "b-phone", "b-notes"];
+  let m, spaces = [], mode = "loading";   // live: requests are sent | preview: data.js sample, nothing sent | none
+
+  const mins = s => { const [h, mi] = String(s).split(":").map(Number); return h * 60 + mi; };
+  const at = (date, hhmm) => { const d = MH.parseYmd(date); d.setHours(...hhmm.split(":").map(Number), 0, 0); return d; };
+  const range = (date, a, b) => `${MH.fmtTime(at(date, a))} – ${MH.fmtTime(at(date, b))}`;
+  const dayLabel = date => MH.fmtDate(MH.parseYmd(date), { weekday: "long", month: "long", day: "numeric" });
+  const space = () => spaces.find(s => s.id === $("b-space").value);
+  // Approved times for a space on a date, from its public `busy` list ("yyyy-mm-dd HH:MM-HH:MM").
+  const busyOn = (s, date) => ((s && s.busy) || []).filter(x => x.startsWith(date + " ")).map(x => { const [a, b] = x.slice(11).split("-"); return { a, b }; });
+
+  function setMode(next) {
+    mode = next;
+    const name = m.short || m.name, ext = /^https:\/\//.test(m.bookingUrl || "") ? m.bookingUrl : "";
+    $("mode-note").innerHTML = mode === "preview" ? `<div class="announce news" role="note">${MH.icon("info")}<div><h3>Preview</h3>
+        <p>${e(name)} doesn't take booking requests on MasjidHub yet, so this form sends nothing. ${ext ? `To book, use <a href="${e(ext)}" target="_blank" rel="noopener">${e(name)}'s hall bookings page</a>.` : `To book, contact ${e(name)}.`}</p></div></div>`
+      : mode === "none" ? `<div class="announce news" role="note">${MH.icon("info")}<div><h3>Not taking requests here yet</h3>
+        <p>${ext ? `Book through <a href="${e(ext)}" target="_blank" rel="noopener">${e(name)}'s website</a>` : `Contact ${e(name)} to book`}${m.phone ? `, or call <a href="tel:${e(m.phone.replace(/\D/g, ""))}">${e(m.phone)}</a>` : ""}.</p></div></div>` : "";
+    $("bf").hidden = !spaces.length;
+    $("b-send").textContent = mode === "preview" ? "Try it (nothing is sent)" : "Send request";
+    $("b-foot").textContent = mode === "live" ? `You need a MasjidHub account to send a request, so you can follow its progress here. Only ${name}'s team sees your details.` : "";
+    renderSpaces(); check();
+  }
+
+  function renderSpaces() {
+    if (!spaces.length) { $("spaces").innerHTML = mode === "loading" ? `<p class="muted">Loading…</p>` : `<p class="muted">${e(m.short || m.name)} hasn't listed any spaces yet.</p>`; return; }
+    const sel = $("b-space").value;
+    $("spaces").innerHTML = spaces.map(s => `<button type="button" class="card space-card" data-s="${e(s.id)}" aria-pressed="${s.id === sel}">
+      <span class="space-name">${e(s.name)}${s.sample ? ` <span class="pill gray">Preview</span>` : ""}</span>
+      ${s.capacity ? `<span class="small">${MH.icon("users")} Up to ${s.capacity} people</span>` : ""}
+      ${s.desc ? `<span class="muted small">${e(s.desc)}</span>` : ""}
+      ${s.price ? `<span class="small"><strong>${e(s.price)}</strong></span>` : ""}</button>`).join("");
+    $("spaces").querySelectorAll("[data-s]").forEach(b => b.onclick = () => { $("b-space").value = b.dataset.s; renderSpaces(); check(); $("b-date").focus(); });
+  }
+
+  // Live checks while filling in: taken times, the space's size, and prayers that fall during the booking.
+  function check() {
+    const s = space(), date = $("b-date").value, a = $("b-start").value, b = $("b-end").value, out = [];
+    if (s && date) {
+      const busy = busyOn(s, date);
+      const clash = a && b && busy.find(x => mins(a) < mins(x.b) && mins(x.a) < mins(b));
+      if (clash) out.push(["alert", `${s.name} is already booked ${range(date, clash.a, clash.b)} that day. Try another time.`, true]);
+      else if (busy.length) out.push(["calendar", `Already booked that day: ${busy.map(x => range(date, x.a, x.b)).join(", ")}.`]);
+      else out.push(["check", `${s.name} has no approved bookings on ${dayLabel(date)} yet.`]);
+    }
+    if (a && b && mins(b) <= mins(a)) out.push(["alert", "The end time needs to be after the start time.", true]);
+    const g = +$("b-guests").value;
+    if (s && s.capacity && g > s.capacity) out.push(["alert", `${s.name} holds up to ${s.capacity} people.`, true]);
+    if (date && a && b && mins(b) > mins(a)) {
+      const day = MH.parseYmd(date), t = MH.prayerTimes(day, m.lat, m.lng, Object.assign({}, MH.prefs, m.method ? { method: m.method } : {}));
+      const during = MH.PRAYERS.filter(p => !p.notPrayer && t[p.id] >= at(date, a) && t[p.id] < at(date, b));
+      if (during.length) out.push(["mosque", `${during.map(p => `${p.id === "dhuhr" && day.getDay() === 5 ? "Dhuhr and Jumu'ah" : p.t} (${MH.fmtTime(t[p.id])})`).join(", ")} ${during.length > 1 ? "fall" : "falls"} during your booking. Leave time for guests to pray.`]);
+    }
+    $("check").innerHTML = out.map(([ic, t, bad]) => `<p class="${bad ? "bad" : ""}">${MH.icon(ic)}<span>${e(t)}</span></p>`).join("");
+    return !out.some(x => x[2]);
+  }
+
+  // Kept for this tab only, so what was typed survives signing in.
+  function saveDraft() { try { sessionStorage.setItem(DRAFT, JSON.stringify(Object.fromEntries(FIELDS.map(f => [f, $(f).value])))); } catch (ex) { /* private mode */ } }
+  function loadDraft() {
+    let d = null; try { d = JSON.parse(sessionStorage.getItem(DRAFT) || "null"); } catch (ex) { /* ignore */ }
+    if (d) FIELDS.forEach(f => { if (d[f] && f !== "b-space") $(f).value = d[f]; });
+    return d;
+  }
+
+  async function submit(ev) {
+    ev.preventDefault();
+    const v = f => $(f).value.trim(), err = t => { $("b-err").textContent = t; };
+    err("");
+    const s = space(), date = v("b-date"), today = MH.ymd(new Date());
+    if (!s) return err("Please choose a space.");
+    if (!date || date < today) return err("Please choose a date from today on.");
+    if (!v("b-start") || !v("b-end")) return err("Please add a start and end time.");
+    if (!check()) return err("Please fix the highlighted problem first.");
+    const guests = Math.round(+v("b-guests"));
+    if (!(guests >= 1 && guests <= 5000)) return err("Please add how many guests you expect.");
+    if (!v("b-name")) return err("Please add your name.");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("b-email"))) return err("Please check your email address.");
+    const req = { mosque: m.id, space: s.id, spaceName: s.name, date, start: v("b-start"), end: v("b-end"), purpose: v("b-purpose"), guests, name: v("b-name"), email: v("b-email") };
+    if (v("b-phone")) req.phone = v("b-phone");
+    if (v("b-notes")) req.notes = v("b-notes");
+    if (mode === "preview") {
+      return MH.toast(`Preview only: nothing was sent. ${m.bookingUrl ? `Book on ${m.short || m.name}'s website.` : ""}`);
+    }
+    if (!MH.store.get("account", null)) {
+      saveDraft();
+      $("b-err").innerHTML = `Please <a href="account.html?next=${encodeURIComponent("book.html?id=" + m.id)}">sign in or create an account</a> to send your request. We'll keep what you typed.`;
+      return;
+    }
+    $("b-send").disabled = true;
+    try {
+      await MH_DB.requestBooking(req);
+      try { sessionStorage.removeItem(DRAFT); } catch (ex) { /* ignore */ }
+      $("bf").reset(); fillDefaults();
+      MH.toast(`Request sent. ${m.short || m.name} will reply here.`);
+      loadMine();
+    } catch (ex) { err(ex.message); }
+    finally { $("b-send").disabled = false; }
+  }
+
+  const STATUS = { pending: ["gray", "Waiting for a reply"], approved: ["", "Approved"], declined: ["gold", "Declined"], cancelled: ["gray", "Cancelled"] };
+  async function loadMine() {
+    if (!MH.store.get("account", null) || !location.protocol.startsWith("http")) return;
+    let list = [];
+    try { list = await MH_DB.myBookings(); } catch (ex) { return; }
+    $("mine-sec").hidden = !list.length;
+    const today = MH.ymd(new Date()), mosqueName = mid => { const x = MH_DATA.mosques.find(y => y.id === mid); return x ? x.short || x.name : mid; };
+    $("mine").innerHTML = list.map(r => `<div class="list-row" style="align-items:flex-start"><div>
+        <strong>${e(r.spaceName || r.space)} · ${e(mosqueName(r.mosque))}</strong> <span class="pill ${STATUS[r.status][0]}">${STATUS[r.status][1]}</span>
+        <div class="small muted">${dayLabel(r.date)}, ${range(r.date, r.start, r.end)} · ${e(r.purpose)} · ${r.guests} guests</div>
+        ${r.reply ? `<div class="small" style="margin-top:6px"><strong>Reply:</strong> ${e(r.reply)}</div>` : ""}</div>
+        ${["pending", "approved"].includes(r.status) && r.date >= today ? `<div class="acts"><button class="btn sm ghost" type="button" data-cancel="${e(r.id)}">Cancel</button></div>` : ""}</div>`).join("");
+    $("mine").querySelectorAll("[data-cancel]").forEach(b => b.onclick = async () => {
+      if (!confirm("Cancel this booking request?")) return;
+      b.disabled = true;
+      try { await MH_DB.cancelBooking(list.find(x => x.id === b.dataset.cancel)); MH.toast("Cancelled"); loadMine(); }
+      catch (ex) { MH.toast(ex.message); b.disabled = false; }
+    });
+  }
+
+  function fillDefaults() {
+    const acct = MH.store.get("account", null), today = MH.ymd(new Date()), max = new Date(); max.setFullYear(max.getFullYear() + 1);
+    $("b-date").min = today; $("b-date").max = MH.ymd(max);
+    if (acct) { $("b-name").value = $("b-name").value || acct.name || ""; $("b-email").value = $("b-email").value || acct.email || ""; }
+  }
+
+  document.addEventListener("DOMContentLoaded", async () => {
+    m = MH_DATA.mosques.find(x => x.id === id) || MH_DATA.mosques[0];
+    const name = m.short || m.name;
+    document.title = `Book a space at ${m.name} · MasjidHub`;
+    $("eyebrow").textContent = `Book a space at ${name}`;
+    $("sub-name").textContent = `Book at ${name}`;
+    $("back-mosque").href = `mosque.html?id=${encodeURIComponent(m.id)}`;
+    $("bf-h").innerHTML = `${MH.icon("calendar")} Request a booking`;
+    $("b-purpose").innerHTML = PURPOSES.map(p => `<option>${e(p)}</option>`).join("");
+    fillDefaults();
+    const draft = loadDraft();
+    ["b-space", "b-date", "b-start", "b-end", "b-guests"].forEach(f => $(f).addEventListener("input", () => { if (f === "b-space") renderSpaces(); check(); }));
+    $("bf").onsubmit = submit;
+
+    // Spaces from the database for mosques managed on MasjidHub; otherwise data.js samples (a preview).
+    let live = [];
+    if (m.live && location.protocol.startsWith("http")) { try { live = await MH_DB.spaces(m.id); } catch (ex) { /* offline */ } }
+    spaces = live.length ? live : (m.spaces || []);
+    $("b-space").innerHTML = spaces.map(s => `<option value="${e(s.id)}">${e(s.name)}</option>`).join("");
+    if (draft && spaces.some(s => s.id === draft["b-space"])) $("b-space").value = draft["b-space"];
+    setMode(live.length ? "live" : spaces.length ? "preview" : "none");
+    loadMine();
+  });
+})();
+</script>
+</body>
+</html>
