@@ -33,6 +33,7 @@
     <p class="eyebrow" id="date-line">&nbsp;</p>
     <h2 class="headline"><span id="nx-name">…</span> <span style="color:var(--gold-bright)" id="nx-time"></span></h2>
     <p class="lead">Starts in <strong class="countdown" id="nx-count" style="color:#fff">…</strong></p>
+    <p class="lead" id="nx-iq" hidden></p>
     <p style="margin:18px 0 0"><button class="loc-link" id="loc-btn" type="button"><span id="loc-ic"></span><span id="loc"></span><span class="chg">Change</span></button></p>
     <p class="small" style="color:#c9d8ce;margin-top:12px"><span id="method"></span> · Asr: <span id="asr"></span></p>
     <p class="tz-note" id="tz-note"></p>
@@ -49,10 +50,17 @@
         </div>
         <p class="muted small" id="day-label" style="margin:6px 0 4px"></p>
         <table class="ptable" id="today" aria-label="Prayer times"></table>
-        <p class="small muted" style="margin:14px 0 0">These are adhan (start) times. Your mosque's iqamah (congregation) time is usually 10–20 minutes later. Always confirm with your local masjid.</p>
+        <p class="small muted" style="margin:14px 0 0" id="iq-note"></p>
       </div>
 
       <div style="display:grid;gap:20px">
+        <div class="panel">
+          <h3 style="margin:0 0 4px;font-size:1.2rem">Your mosque</h3>
+          <p class="small muted" style="margin:0 0 12px">Shows its iqamah (congregation) times next to the adhan.</p>
+          <label class="label" for="mosque-sel" style="display:block;margin:0 0 8px">Iqamah times from</label>
+          <select id="mosque-sel"></select>
+          <p class="small muted" style="margin:10px 0 0" id="mosque-hint"></p>
+        </div>
         <div class="panel">
           <h3 style="margin:0 0 4px;font-size:1.2rem">Your school of thought</h3>
           <p class="small muted" style="margin:0 0 12px">Changes the Asr time.</p>
@@ -111,16 +119,32 @@
     $("method").textContent = MH.METHODS[p.method].t;
     $("asr").textContent = p.asr === "hanafi" ? "Hanafi" : "Standard";
     $("tz-note").textContent = MH.tzNote(now);
+    const m = MH.myMosque(), ju = m && next.id === "dhuhr" && next.time.getDay() === 5 ? MH.jumuahAt(m, next.time) : [];
+    const iq = m && !ju.length ? MH.iqamahAt(m, next.id, next.time) : null;
+    $("nx-iq").hidden = !iq && !ju.length;
+    $("nx-iq").textContent = ju.length ? `Jumu'ah khutbah at ${m.short || m.name}: ${ju.map(MH.fmtTime).join(" · ")}`
+      : iq ? `Iqamah at ${m.short || m.name}: ${MH.fmtTime(iq)}` : "";
   }
 
   function renderDay() {
     const now = new Date(), day = new Date(); day.setDate(day.getDate() + dayOff);
-    const t = MH.todayTimes(day), next = MH.nextPrayer(now);
+    const t = MH.todayTimes(day), next = MH.nextPrayer(now), m = MH.myMosque(), showIq = MH.hasIqamah(m) || (m && (m.jumuah || []).length);
+    const friday = day.getDay() === 5;
+    const iqCell = p => {
+      if (!showIq) return "";
+      if (p.notPrayer) return "<td></td>";
+      if (p.id === "dhuhr" && friday && (m.jumuah || []).length) return `<td class="t iqt ju">Jumu'ah ${MH.jumuahAt(m, day).map(MH.fmtTime).join(" · ")}</td>`;
+      const v = MH.iqamahAt(m, p.id, day); return `<td class="t iqt">${v ? MH.fmtTimeHtml(v) : "–"}</td>`;
+    };
+    $("iq-note").textContent = !m ? "These are adhan (start) times. Iqamah (congregation) is usually 10–20 minutes later. Pick your mosque to see its times."
+      : showIq ? `Iqamah times are set by ${m.short || m.name}, at the mosque. Always confirm with your local masjid.`
+      : `These are adhan (start) times. ${m.short || m.name} hasn't added its iqamah times to MasjidHub yet; it's usually 10–20 minutes later.`;
     $("day-label").textContent = `${MH.fmtDate(day)} · ${MH.fmtHijri(day)}`;
-    $("today").innerHTML = MH.PRAYERS.map(p => {
+    $("today").classList.toggle("has-iq", !!showIq);
+    $("today").innerHTML = (showIq ? `<thead><tr><th class="sr-only">Prayer</th><th class="t small muted">Adhan</th><th class="t small muted">Iqamah</th></tr></thead>` : "") + MH.PRAYERS.map(p => {
       let cls = "";
       if (dayOff === 0) cls = p.id === next.id && !next.tomorrow ? "next" : t[p.id] < now ? "past" : "";
-      return `<tr class="${cls}"><td>${p.t}<span class="ar">${p.ar}</span>${p.notPrayer ? ' <span class="pill gray">ends Fajr</span>' : ""}</td><td class="t">${MH.fmtTime(t[p.id])}</td></tr>`;
+      return `<tr class="${cls}"><td>${p.t}<span class="ar">${p.ar}</span>${p.notPrayer ? ' <span class="pill gray">ends Fajr</span>' : ""}</td><td class="t">${MH.fmtTimeHtml(t[p.id])}</td>${iqCell(p)}</tr>`;
     }).join("");
     const mins = Math.round((t.sunset - t.sunrise) / 60000);
     $("daylen").textContent = `${Math.floor(mins / 60)}h ${mins % 60}m of daylight. Sunrise ${MH.fmtTime(t.sunrise)}, sunset ${MH.fmtTime(t.sunset)}.`;
@@ -139,7 +163,19 @@
     $("month").innerHTML = html + "</tbody>";
   }
 
+  function renderMosquePick() {
+    const pref = MH.prefs.mosque, near = pref ? null : MH.myMosque();
+    $("mosque-sel").innerHTML = `<option value="">Nearest${near ? ` (${MH.esc(near.short || near.name)})` : ""}</option>`
+      + MH_DATA.mosques.map(m => `<option value="${MH.esc(m.id)}">${MH.esc(m.name)}</option>`).join("")
+      + `<option value="none">Don't show iqamah</option>`;
+    $("mosque-sel").value = pref || "";
+    const m = MH.myMosque();
+    $("mosque-hint").innerHTML = m ? `<a href="mosque.html?id=${encodeURIComponent(m.id)}">${MH.esc(m.name)}</a>${MH.hasIqamah(m) ? "" : " hasn't added iqamah times yet."}`
+      : pref === "none" ? "" : "No MasjidHub mosque within 25 miles. Pick one above.";
+  }
+
   function renderPrefs() {
+    renderMosquePick();
     document.querySelectorAll("#asr-seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === MH.prefs.asr));
     $("method-sel").value = MH.prefs.method;
   }
@@ -162,6 +198,7 @@
     document.querySelectorAll("[data-off]").forEach(b => b.onclick = () => { dayOff = +b.dataset.off; renderDay(); });
     document.querySelectorAll("#asr-seg button").forEach(b => b.onclick = () => { MH.setPrefs({ asr: b.dataset.v }); MH.toast(`Asr: ${b.dataset.v === "hanafi" ? "Hanafi" : "Shafi'i, Maliki, Hanbali"}`); });
     $("method-sel").onchange = e => MH.setPrefs({ method: e.target.value });
+    $("mosque-sel").onchange = e => MH.setPrefs({ mosque: e.target.value || null });
     $("prev-m").onclick = () => { monthOff--; renderMonth(); };
     $("next-m").onclick = () => { monthOff++; renderMonth(); };
     $("print").onclick = () => window.print();

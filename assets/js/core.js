@@ -25,6 +25,7 @@
     hijriAdj: 0,           // -2..+2 days, to match local moon sighting
     clock: "12",           // 12 | 24
     lang: null,            // null = follow the device; otherwise a LANGS code
+    mosque: null,          // whose iqamah times to show: null = nearest MasjidHub mosque, "none" = off, or a mosque id
     onboarded: false
   };
   // One-time upgrades for saved prefs. PREFS_MIGRATIONS[n] turns version n into n + 1, so each
@@ -320,6 +321,29 @@
     const apps = store.get("applications", []).map(a => Object.assign({ pending: true }, a));
     return MH_DATA.mosques.map(m => Object.assign({ hub: true }, m)).concat(apps);
   }
+
+  /* ---------------- Iqamah (set by each mosque in its dashboard) ---------------- */
+  const NEAR_KM = 40;
+  // The mosque whose iqamah times the visitor sees: the one they picked, or the nearest MasjidHub mosque.
+  function myMosque() {
+    if (prefs.mosque === "none") return null;
+    if (prefs.mosque) { const m = MH_DATA.mosques.find(x => x.id === prefs.mosque); if (m) return m; }
+    const near = MH_DATA.mosques.filter(m => typeof m.lat === "number")
+      .map(m => ({ m, km: distanceKm(prefs.loc, m) })).filter(x => x.km <= NEAR_KM).sort((a, b) => a.km - b.km)[0];
+    return near ? near.m : null;
+  }
+  // Adhan times at the mosque itself, with its own calculation method if it set one.
+  function mosqueTimes(m, date) { return prayerTimes(date || new Date(), m.lat, m.lng, Object.assign({}, prefs, m.method ? { method: m.method } : {})); }
+  // iqamah values: "HH:MM", or "+N" minutes after the mosque's adhan. Returns a Date, or null if not set.
+  function iqamahAt(m, prayerId, date) {
+    const v = m && (m.iqamah || {})[prayerId]; if (!v) return null;
+    const day = date || new Date();
+    if (v[0] === "+") { const a = mosqueTimes(m, day)[prayerId]; return a && !isNaN(a) ? new Date(a.getTime() + (+v.slice(1)) * 60000) : null; }
+    return atTime(day, v);
+  }
+  function hasIqamah(m) { return !!(m && m.iqamah && Object.keys(m.iqamah).length); }
+  // Jumu'ah khutbah times on a given day, as Dates.
+  function jumuahAt(m, date) { return ((m && m.jumuah) || []).map(v => atTime(date || new Date(), v)); }
 
   /* ---------------- Events ---------------- */
   const prayerCache = {};
@@ -1078,7 +1102,7 @@
     METHODS, PRAYERS, prayerTimes, todayTimes, nextPrayer, qiblaBearing, KAABA, distanceKm, fmtDistance, compassWord,
     hijri, fmtHijri, HIJRI_MONTHS, ISLAMIC_DAYS, islamicDay, upcomingIslamicDays,
     uiLocale, fmtTime, fmtTimeHtml, tzName, tzNote, fmtDate, fmtCountdown, ymd, parseYmd, esc,
-    locate, searchPlace, allMosques,
+    locate, searchPlace, allMosques, myMosque, mosqueTimes, iqamahAt, hasIqamah, jumuahAt,
     occurrences, matchScore, fitsAge, fitsAudience, ageLabel, audienceLabel, interestName, icsFor, eventLinks, eventActions, bindEventMenus, download,
     openSettings, toast, icon, LOGO, installCard, redraw, rsvpKey, showNotification, canNotify, checkReminders
   };

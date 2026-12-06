@@ -190,10 +190,16 @@
     $("loc-name").textContent = MH.prefs.loc.name;
     $("tz-note").textContent = MH.tzNote();
     $("next-name").textContent = next.t;
-    $("next-at").textContent = `${next.t} is at ${MH.fmtTime(next.time)}${next.tomorrow ? " tomorrow" : ""}`;
+    // Iqamah from the visitor's mosque (picked on the Prayer page, or the nearest MasjidHub mosque).
+    const m = MH.myMosque(), mName = m ? m.short || m.name : "";
+    const jumuah = d => m && d.getDay() === 5 ? MH.jumuahAt(m, d) : [];
+    const nextJu = next.id === "dhuhr" ? jumuah(next.time) : [], nextIq = m && !nextJu.length ? MH.iqamahAt(m, next.id, next.time) : null;
+    $("next-at").textContent = `${next.t} is at ${MH.fmtTime(next.time)}${next.tomorrow ? " tomorrow" : ""}`
+      + (nextJu.length ? `. Jumu'ah at ${mName}: ${nextJu.map(MH.fmtTime).join(" · ")}` : nextIq ? `. Iqamah at ${mName}: ${MH.fmtTime(nextIq)}` : "");
     $("strip").innerHTML = MH.PRAYERS.map(p => {
       const cls = p.id === next.id && !next.tomorrow ? "next" : (t[p.id] < now ? "past" : "");
-      return `<div class="p ${cls}"><div class="n">${p.t}</div><div class="t">${MH.fmtTimeHtml(t[p.id])}</div></div>`;
+      const ju = p.id === "dhuhr" ? jumuah(now) : [], iq = m && !p.notPrayer && !ju.length ? MH.iqamahAt(m, p.id, now) : null;
+      return `<div class="p ${cls}"><div class="n">${p.t}</div><div class="t">${MH.fmtTimeHtml(t[p.id])}</div>${ju.length ? `<div class="iq">Jumu'ah ${MH.fmtTime(ju[0])}</div>` : iq ? `<div class="iq">Iqamah ${MH.fmtTime(iq)}</div>` : ""}</div>`;
     }).join("");
     const b = MH.qiblaBearing(MH.prefs.loc.lat, MH.prefs.loc.lng);
     $("qibla-lead").textContent = `From ${MH.prefs.loc.name}, the Qibla is ${Math.round(b)}° ${MH.compassWord(b)}.`;

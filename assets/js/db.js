@@ -14,7 +14,7 @@
     appId: "1:75512558302:web:91ca444ee76b9e4561884f"
   };
   // Settings that follow the person between devices. Text size, theme and language stay per device.
-  const SYNCED = ["loc", "method", "asr", "age", "gender", "interests", "hijriAdj", "clock"];
+  const SYNCED = ["loc", "method", "asr", "age", "gender", "interests", "hijriAdj", "clock", "mosque"];
 
   let ready = null, firstUser = null;
   function load() {

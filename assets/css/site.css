@@ -322,6 +322,13 @@ details.more[open] summary::before{content:"– "}
 .ptable tr.next td{color:var(--accent)}
 .ptable tr.next td:first-child::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--gold);margin-inline-end:10px;vertical-align:middle}
 .ptable tr.past td{color:var(--muted);opacity:.7}
+.ptable th{padding:0 6px 4px;font-weight:600;text-align:end}
+.ptable td.iqt{color:var(--accent)}
+.ptable td.iqt.ju{white-space:normal;font-size:.95rem}
+.ptable.has-iq td .ar{display:block;margin-inline-start:0;font-size:.95rem}
+.ptable.has-iq td{padding-inline:4px}
+.ptable.has-iq td.t{font-size:1.05rem}
+.ptable td.t .ap{font-size:.7em;font-weight:600;margin-inline-start:.12em}
 .week{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
 .week th,.week td{padding:10px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
 .week th{font-size:.76rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}

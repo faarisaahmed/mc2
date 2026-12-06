@@ -38,19 +38,15 @@
   const id = new URLSearchParams(location.search).get("id") || "mcgp";
   let m;
   const e = MH.esc;
-  // Iqamah set by the mosque in its dashboard: "HH:MM", or "+N" minutes after the adhan.
-  function iqamah(p, adhan) {
-    const v = (m.iqamah || {})[p]; if (!v || !adhan || isNaN(adhan)) return null;
-    if (v[0] === "+") return new Date(adhan.getTime() + (+v.slice(1)) * 60000);
-    const [h, mi] = v.split(":").map(Number), d = new Date(adhan); d.setHours(h, mi, 0, 0); return d;
-  }
-  function jumuahTimes() { return (m.jumuah || []).map(v => { const [h, mi] = v.split(":").map(Number), d = new Date(); d.setHours(h, mi, 0, 0); return MH.fmtTime(d); }); }
+  // Iqamah set by the mosque in its dashboard (core.js): "HH:MM", or "+N" minutes after the adhan.
+  const iqamah = p => MH.iqamahAt(m, p);
+  function jumuahTimes() { return MH.jumuahAt(m).map(MH.fmtTime); }
 
   let shown = [];   // the event occurrences on the page, for the calendar and share menus
   function render() {
     m = Object.assign({ values: "", about: "", phone: "", website: "", address: "", features: [], pillars: [], education: [], services: [], contacts: [], social: [] },
       MH_DATA.mosques.find(x => x.id === id) || MH_DATA.mosques[0]);
-    const hasIq = m.iqamah && Object.keys(m.iqamah).length, ju = jumuahTimes();
+    const hasIq = MH.hasIqamah(m), ju = jumuahTimes();
     const anns = (MH_DATA.announcements || []).filter(a => a.mosque === m.id);
     document.title = `${m.name} · MasjidHub`;
     document.getElementById("sub-name").textContent = m.short;
@@ -72,7 +68,7 @@
         ${m.phone ? `<a class="btn ghost" href="tel:${m.phone.replace(/\D/g, "")}">Call</a>` : ""}
         ${/^https?:\/\//.test(m.website) ? `<a class="chev" target="_blank" rel="noopener" href="${e(m.website)}">Official website</a>` : ""}
       </div>
-      <div class="prayer-strip wrap" style="padding-bottom:0">${MH.PRAYERS.map(p => `<div class="p ${next && p.id === next.id ? "next" : t[p.id] < now ? "past" : ""}"><div class="n">${p.t}</div><div class="t">${MH.fmtTimeHtml(t[p.id])}</div>${iqamah(p.id, t[p.id]) ? `<div class="iq">Iqamah ${MH.fmtTime(iqamah(p.id, t[p.id]))}</div>` : ""}</div>`).join("")}</div>
+      <div class="prayer-strip wrap" style="padding-bottom:0">${MH.PRAYERS.map(p => `<div class="p ${next && p.id === next.id ? "next" : t[p.id] < now ? "past" : ""}"><div class="n">${p.t}</div><div class="t">${MH.fmtTimeHtml(t[p.id])}</div>${iqamah(p.id) ? `<div class="iq">Iqamah ${MH.fmtTime(iqamah(p.id))}</div>` : ""}</div>`).join("")}</div>
       <p class="small" style="color:#c9d8ce;margin:14px 0 0">Adhan times calculated for the mosque's location, shown in your time zone${MH.tzName(now) ? ` (${e(MH.tzName(now))})` : ""}. ${hasIq ? `Iqamah times are set by ${e(m.short || m.name)}.` : `Iqamah times aren't listed yet; check with ${e(m.short || m.name)}.`}${ju.length ? ` <strong>Jumu'ah khutbah:</strong> ${ju.join(" · ")}.` : ""}</p>
     </section>
 

@@ -189,6 +189,14 @@
     let fit = 0;
     const missed = [];
 
+    // Congregation times at the visitor's mosque (if it set them), shown next to each prayer.
+    const mq = MH.myMosque(), mqName = mq ? mq.short || mq.name : "";
+    const congregation = w => {
+      if (!mq) return "";
+      const ju = w.id === "dhuhr" && day.getDay() === 5 ? MH.jumuahAt(mq, day) : [];
+      if (ju.length) return `Jumu'ah at ${mqName} ${ju.map(MH.fmtTime).join(" · ")}`;
+      const iq = MH.iqamahAt(mq, w.id, day); return iq ? `iqamah at ${mqName} ${MH.fmtTime(iq)}` : "";
+    };
     windows(day, t).forEach(w => {
       const dur = w.id === "dhuhr" && day.getDay() === 5 ? 50 : 10;
       let c = new Date(w.start), placed = null, guard = 0;
@@ -204,7 +212,7 @@
         const before = busy.filter(b => b.end <= placed.start && b.end > w.start).pop();
         const brk = parsed.blocks.find(b => b.soft && overlaps(b, placed));
         items.push({ kind: "prayer", label: w.t, start: placed.start, end: placed.end,
-          why: delayed > 2 ? `${brk ? "During " + brk.label.toLowerCase() : "After " + (before ? before.label.toLowerCase() : "your last activity")}. You have until ${w.endLabel} (${MH.fmtTime(w.end)}).` : "", meta: delayed > 2 ? "" : `at the adhan, until ${w.endLabel}` });
+          why: delayed > 2 ? `${brk ? "During " + brk.label.toLowerCase() : "After " + (before ? before.label.toLowerCase() : "your last activity")}. You have until ${w.endLabel} (${MH.fmtTime(w.end)}).` : "", meta: [delayed > 2 ? "" : `at the adhan, until ${w.endLabel}`, congregation(w)].filter(Boolean).join(" · ") });
         if (w.id === "fajr" && parsed.wake && parsed.wake > w.start && parsed.wake < w.end) notes.push({ ic: "info", t: `You wake at ${MH.fmtTime(parsed.wake)}. Pray Fajr before sunrise (${MH.fmtTime(t.sunrise)}).` });
         if (w.id === "fajr" && parsed.wake && parsed.wake >= w.end) notes.push({ ic: "alert", t: `You wake at ${MH.fmtTime(parsed.wake)}, but Fajr ends at sunrise (${MH.fmtTime(t.sunrise)}). Set an alarm for ${MH.fmtTime(w.start)}, then you can rest again.` });
         if (w.id === "isha" && parsed.sleep && placed.start > parsed.sleep) notes.push({ ic: "info", t: `Pray Isha before bed. It starts at ${MH.fmtTime(w.start)}.` });
