@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Get involved at the Muslim Center of Greater Princeton · MasjidHub</title>
+<meta name="description" content="Volunteer at the Muslim Center of Greater Princeton, or find social services, financial assistance and the free clinic.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MasjidHub">
+<meta property="og:title" content="Get involved at the Muslim Center of Greater Princeton · MasjidHub">
+<meta property="og:description" content="Volunteer at the Muslim Center of Greater Princeton, or find social services, financial assistance and the free clinic.">
+<meta property="og:image" content="https://faarisaahmed.github.io/mc2/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MasjidHub: One app. Every masjid.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a3622">
+<meta name="apple-mobile-web-app-title" content="MasjidHub">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="color-scheme" content="light dark">
+<script src="assets/js/boot.js"></script>
+<link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<div class="subnav"><div class="wrap"><h1>Get involved</h1><div class="right"><a class="btn sm ghost" id="all-vol" href="events.html?volunteer=1">All volunteer events</a></div></div></div>
+<main id="page"></main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/content.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/db.js"></script>
+<script>
+(function () {
+  const id = new URLSearchParams(location.search).get("id") || "mcgp";
+  const e = MH.esc, link = u => /^https:\/\//.test(u || "");
+  let shown = [];   // event occurrences on the page, for the calendar and share menus
+
+  function render() {
+    const m = Object.assign({ help: [], services: [] }, MH_DATA.mosques.find(x => x.id === id) || MH_DATA.mosques[0]);
+    const name = m.short || m.name, ss = m.socialServices, vol = m.volunteer;
+    document.title = `Get involved at ${m.name} · MasjidHub`;
+
+    // Volunteer shifts in the next six weeks: one card per event, at its next date.
+    const now = new Date(), to = new Date(now.getTime() + 42 * 86400000);
+    const all = MH.occurrences(now, to).filter(x => x.mosque.id === m.id && MH.isVolunteer(x));
+    const more = {}; all.forEach(x => { more[x.id] = (more[x.id] || 0) + 1; });
+    const seen = new Set(); shown = all.filter(x => !seen.has(x.id) && seen.add(x.id));
+
+    document.getElementById("page").innerHTML = `
+    <section class="tile dark" style="padding:52px 22px 56px">
+      <p class="eyebrow">Get involved at ${e(name)}</p>
+      <h2 class="headline" style="font-size:clamp(2.1rem,5.4vw,3.6rem)">Give your time.<br class="hide-sm"> Get help when you need it.</h2>
+      <p class="lead">Volunteer shifts, social services, and support from ${e(name)}, all in one place.</p>
+      <div class="cta-row"><a class="btn gold" href="#volunteer">Volunteer</a><a class="btn ghost" href="#help">Get help</a></div>
+    </section>
+
+    <section class="section" id="volunteer" tabindex="-1">
+      <div class="wrap">
+        <div class="section-head"><p class="eyebrow">Volunteer</p><h2 class="title">Lend a hand.</h2>
+          <p class="lead">The Prophet ﷺ said, "The most beloved of people to Allah are those most beneficial to people." <span class="small muted">(at-Tabarani, al-Mu'jam al-Awsat)</span></p></div>
+        <div class="grid" id="vol-list">${shown.length ? shown.map(x => `<div class="card">
+          <span class="pill">${x.start.toLocaleDateString(MH.uiLocale(), { weekday: "short", month: "short", day: "numeric" })} · ${MH.fmtTime(x.start)}</span>
+          <h3 style="margin-top:10px">${e(x.title)}</h3><p class="muted small">${e(x.desc)}</p>
+          <p class="small">${MH.icon("pin")} ${e(x.place)}${more[x.id] > 1 ? ` · ${more[x.id] - 1} more date${more[x.id] > 2 ? "s" : ""} in the next six weeks` : ""}</p>
+          ${x.sample ? `<p class="small muted">Sample time. Confirm with the mosque.</p>` : ""}
+          ${MH.eventActions(x)}</div>`).join("") : `<p class="muted">No volunteer shifts listed in the next six weeks.</p>`}</div>
+        ${vol && link(vol.url) ? `<div class="panel involve-cta">
+          <span class="verify-ic" aria-hidden="true">${MH.icon("hand")}</span>
+          <div><h3>${e(vol.t)}</h3>${vol.d ? `<p class="muted">${e(vol.d)}</p>` : ""}</div>
+          <a class="btn" href="${e(vol.url)}" target="_blank" rel="noopener">Join</a></div>` : ""}
+      </div>
+    </section>
+
+    <section class="section alt" id="help" tabindex="-1">
+      <div class="wrap">
+        <div class="section-head"><p class="eyebrow">Get help</p><h2 class="title">You're not alone.</h2>
+          <p class="lead">If you or someone you know is struggling, ${e(name)} can help. Requests are kept confidential.</p></div>
+        ${ss ? `<div class="panel ss">
+          <h3>${e(ss.t)}</h3><p class="muted">${e(ss.d)}</p>
+          <div class="two-col" style="gap:24px;margin-top:8px">
+            ${(ss.who || []).length ? `<div><p class="label">Who can apply</p><ul class="ticks">${ss.who.map(w => `<li>${MH.icon("check")}<span>${e(w)}</span></li>`).join("")}</ul></div>` : ""}
+            ${(ss.steps || []).length ? `<div><p class="label">How it works</p><ol class="steps">${ss.steps.map(w => `<li>${e(w)}</li>`).join("")}</ol></div>` : ""}
+          </div>
+          <div class="cta-row start">${link(ss.url) ? `<a class="btn" href="${e(ss.url)}" target="_blank" rel="noopener">Apply for assistance</a>` : ""}
+            ${m.phone ? `<a class="chev" href="tel:${e(m.phone.replace(/\D/g, ""))}">Call the office: ${e(m.phone)}</a>` : ""}</div>
+          ${ss.note ? `<p class="small muted" style="margin:12px 0 0">${e(ss.note)}</p>` : ""}
+        </div>` : ""}
+        ${m.help.length ? `<div class="grid" style="margin-top:22px">${m.help.filter(h => link(h.url)).map(h => `<a class="card" href="${e(h.url)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">
+          <h3 style="color:var(--accent)">${MH.icon(h.icon || "hand")} ${e(h.t)} ›</h3>${h.d ? `<p class="muted">${e(h.d)}</p>` : ""}</a>`).join("")}</div>` : ""}
+        ${!ss && !m.help.length ? `<p class="muted">${e(name)} hasn't listed its services on MasjidHub yet. <a href="mosque.html?id=${encodeURIComponent(m.id)}">Contact the mosque</a>.</p>` : ""}
+        <p class="small muted" style="margin:22px 0 0">In an emergency, call 911. For a mental health crisis in the US, call or text 988.</p>
+      </div>
+    </section>`;
+  }
+  document.addEventListener("DOMContentLoaded", () => {
+    render(); MH.onPrefs(render);
+    MH.bindEventMenus(document.getElementById("page"), key => shown.find(x => x.key === key));
+  });
+})();
+</script>
+</body>
+</html>

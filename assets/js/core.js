@@ -393,6 +393,8 @@
     if (b >= 100) return `Ages ${a}+`;
     return `Ages ${a}–${b}`;
   }
+  // Events that ask for volunteers: open for volunteer sign-ups, or described as a volunteer shift.
+  function isVolunteer(ev) { return !!ev.volunteer || /volunteer/i.test(`${ev.title} ${ev.cost || ""}`); }
   function audienceLabel(ev) { return { sisters: "Sisters", brothers: "Brothers", girls: "Girls" }[ev.audience] || ""; }
   function interestName(id) { const i = MH_DATA.interests.find(x => x.id === id); return i ? i.t : id; }
 
@@ -707,7 +709,7 @@
   // Top-bar sections. Pages in the same section share a row of tabs under the page title.
   const NAV = [
     { t: "Prayer", ic: "clock", pages: [["prayer.html", "Times"], ["qibla.html", "Qibla"], ["calendar.html", "Calendar"]] },
-    { t: "Events", ic: "calendar", pages: [["events.html", "Events"]] },
+    { t: "Events", ic: "calendar", pages: [["events.html", "Events"], ["involved.html", "Get involved"]] },
     { t: "AI Planner", ic: "sparkle", pages: [["planner.html", "Planner"]] },
     { t: "Mosques", ic: "pin", pages: [["map.html", "Map"], ["join.html", "For mosques"]], also: ["mosque.html"] },
     { t: "Community", ic: "chat", preview: true, pages: [["community.html", "Community"]] },
@@ -789,7 +791,7 @@
         <div><h2>Pray</h2><a href="prayer.html">Prayer Times</a><a href="qibla.html">Qibla Finder</a><a href="calendar.html">Islamic Calendar</a></div>
         <div><h2>Connect</h2><a href="events.html">Events</a><a href="community.html">Community</a><a href="planner.html">AI Day Planner</a></div>
         <div><h2>Mosques</h2><a href="map.html">Mosques Near You</a><a href="mosque.html">MCGP</a><a href="join.html">For Mosques</a><a href="admin.html">For mosque admins</a></div>
-        <div><h2>Give</h2><a href="donate.html">Donate</a><a href="https://themuslimcenter.org/volunteer">Volunteer</a><a href="https://github.com/faarisaahmed/mc2">About this project</a></div>
+        <div><h2>Give</h2><a href="donate.html">Donate</a><a href="involved.html">Volunteer or get help</a><a href="https://github.com/faarisaahmed/mc2">About this project</a></div>
       </div>
       <div class="legal"><span>MasjidHub is in early access. Muslim Center of Greater Princeton details come from <a style="display:inline" href="https://themuslimcenter.org">themuslimcenter.org</a>. Confirm times with your mosque.</span><span><a style="display:inline" href="privacy.html">Privacy</a> · <a style="display:inline" href="terms.html">Terms</a> · Mosque data © OpenStreetMap contributors · Map tiles © Esri</span></div>
     </div>`;
@@ -1079,7 +1081,7 @@
     hijri, fmtHijri, HIJRI_MONTHS, ISLAMIC_DAYS, islamicDay, upcomingIslamicDays,
     uiLocale, fmtTime, fmtTimeHtml, tzName, tzNote, fmtDate, fmtCountdown, ymd, parseYmd, esc,
     locate, searchPlace, allMosques,
-    occurrences, matchScore, fitsAge, fitsAudience, ageLabel, audienceLabel, interestName, icsFor, eventLinks, eventActions, bindEventMenus, download,
+    occurrences, matchScore, fitsAge, fitsAudience, isVolunteer, ageLabel, audienceLabel, interestName, icsFor, eventLinks, eventActions, bindEventMenus, download,
     openSettings, toast, icon, LOGO, installCard, redraw, rsvpKey, showNotification, canNotify, checkReminders
   };
 
