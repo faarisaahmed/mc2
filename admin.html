@@ -697,7 +697,13 @@
       ${f("mf-addr", "Address", m.address, "text", "To move the map pin, ask the MasjidHub team.")}
       <div class="row">${f("mf-phone", "Phone", m.phone, "tel")}${f("mf-email", "Public email", m.email, "email")}</div>
       ${f("mf-web", "Website", m.website, "url")}${f("mf-don", "Donation page", m.donateUrl, "url", "Where the Donate buttons send people: your own giving page (LaunchGood, PayPal, your website).")}
-      <div class="field"><label for="mf-about">About</label><textarea id="mf-about" maxlength="1000">${e(m.about || "")}</textarea></div>
+      <div class="field"><label for="mf-about">About</label><textarea id="mf-about" maxlength="1000">${e(m.about || "")}</textarea><span class="hint">One or two sentences, shown at the top of your mosque page.</span></div>
+      <div class="field"><label for="mf-story">Your story</label><textarea id="mf-story" maxlength="3000">${e(m.story || "")}</textarea><span class="hint">A longer introduction for your About page. Leave empty to use the About text.</span></div>
+      <fieldset class="field sch-set"><legend>Scholars and imams</legend>
+        <span class="hint">Shown on your <a href="about.html?id=${encodeURIComponent(m.id)}" target="_blank" rel="noopener">About page</a>. Only add what each scholar is happy to have published.</span>
+        <div id="mf-sch"></div>
+        <button class="btn sm ghost" type="button" id="mf-sch-add">${MH.icon("plus")} Add a scholar</button>
+      </fieldset>
       ${f("mf-values", "Tagline", m.values)}
       <div class="field"><label for="mf-feat">What you offer</label><input id="mf-feat" type="text" value="${e((m.features || []).join(", "))}"><span class="hint">Separate with commas, like: Jumu'ah, Parking, Weekend school</span></div>
       <div class="field"><label for="mf-method">Prayer time method</label><select id="mf-method">${Object.entries(MH.METHODS).map(([k, x]) => `<option value="${k}"${(m.method || "ISNA") === k ? " selected" : ""}>${x.t}</option>`).join("")}</select></div>
@@ -706,14 +712,35 @@
         : m.verified ? `<p class="small muted">${MH.icon("shield")} Verified by MasjidHub</p>` : ""}
       <p class="small" id="mf-err" role="alert" style="color:var(--danger);min-height:1.2em"></p>
       <button class="btn" type="submit">Save</button></form>`);
+    // Scholars: one row each. Saved as a list on the mosque: { name, role, bio, url, book, visiting }.
+    const schRow = (x, i) => `<div class="sch-row" data-i="${i}">
+      <div class="row">${f("sc-name-" + i, "Name", x.name)}${f("sc-role-" + i, "Title", x.role, "text", "Like Imam, Resident scholar, Youth director")}</div>
+      <div class="field"><label for="sc-bio-${i}">Short bio</label><textarea id="sc-bio-${i}" maxlength="600" rows="3">${e(x.bio || "")}</textarea></div>
+      <div class="row">${f("sc-url-" + i, "Bio link", x.url, "url")}${f("sc-book-" + i, "Booking link", x.book, "url", "Where people book a session, if they can")}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <label class="check"><input type="checkbox" id="sc-vis-${i}"${x.visiting ? " checked" : ""}> <span>Visiting scholar</span></label>
+        <button class="btn sm ghost" type="button" data-rm="${i}">Remove</button></div></div>`;
+    let sch = (m.scholars || []).map(x => Object.assign({}, x));
+    const readSch = () => [...document.querySelectorAll(".sch-row")].map(r => { const i = r.dataset.i, v = k => $(`sc-${k}-${i}`).value.trim();
+      return { name: v("name"), role: v("role"), bio: v("bio"), url: v("url"), book: v("book"), visiting: $(`sc-vis-${i}`).checked }; });
+    const drawSch = () => {
+      $("mf-sch").innerHTML = sch.map(schRow).join("");
+      $("mf-sch-add").hidden = sch.length >= 20;
+      $("mf-sch").querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { sch = readSch(); sch.splice(+b.dataset.rm, 1); drawSch(); });
+    };
+    drawSch();
+    $("mf-sch-add").onclick = () => { sch = readSch(); sch.push({}); drawSch(); $(`sc-name-${sch.length - 1}`).focus(); };
     $("mf").onsubmit = ev => {
       ev.preventDefault();
       const v = id => $(id).value.trim(), url = s => !s || /^https:\/\//.test(s);
       const d = { name: v("mf-name"), short: v("mf-short") || v("mf-name").slice(0, 28), address: v("mf-addr"), phone: v("mf-phone"), email: v("mf-email"), website: v("mf-web"), donateUrl: v("mf-don"),
-        about: v("mf-about"), values: v("mf-values"), features: v("mf-feat").split(",").map(s => s.trim()).filter(Boolean).slice(0, 30), method: $("mf-method").value,
+        about: v("mf-about"), story: v("mf-story"), values: v("mf-values"), features: v("mf-feat").split(",").map(s => s.trim()).filter(Boolean).slice(0, 30), method: $("mf-method").value,
         updated: fs.serverTimestamp(), updatedBy: me.uid };
       if (d.name.length < 2) return ($("mf-err").textContent = "Please add the mosque's name.");
       if (!url(d.website) || !url(d.donateUrl)) return ($("mf-err").textContent = "Links must start with https://");
+      // Keep only filled-in fields, so the saved list stays small.
+      d.scholars = readSch().filter(x => x.name).map(x => { const o = {}; Object.keys(x).forEach(k => { if (x[k]) o[k] = x[k]; }); return o; });
+      if (d.scholars.some(x => !url(x.url) || !url(x.book))) return ($("mf-err").textContent = "Scholar links must start with https://");
       if ($("mf-pub")) { d.published = $("mf-pub").checked; if ($("mf-ver").checked !== !!m.verified) d.verified = $("mf-ver").checked; }
       busy(ev.submitter, async () => {
         await fs.updateDoc(fs.doc(db, "mosques", current.id), d);

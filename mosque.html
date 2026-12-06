@@ -80,7 +80,7 @@
 
     ${m.pillars.length || m.features.length ? `<section class="section">
       <div class="wrap">
-        <div class="section-head"><p class="eyebrow">About</p><h2 class="title">Faith, community, education, and youth under one roof.</h2></div>
+        <div class="section-head" style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><div><p class="eyebrow">About</p><h2 class="title">Faith, community, education, and youth under one roof.</h2></div><a class="chev" href="about.html?id=${encodeURIComponent(m.id)}">About ${e(m.short)} and our scholars</a></div>
         <div class="grid">${m.pillars.map(p => `<div class="card"><h3>${e(p.t)}</h3><p class="muted">${e(p.d)}</p></div>`).join("")}</div>
         <div class="chips" style="margin-top:22px">${m.features.map(f => `<span class="pill">${e(f)}</span>`).join("")}</div>
       </div>
