@@ -735,7 +735,7 @@
     { t: "Prayer", ic: "clock", pages: [["prayer.html", "Times"], ["qibla.html", "Qibla"], ["calendar.html", "Calendar"]] },
     { t: "Events", ic: "calendar", pages: [["events.html", "Events"], ["involved.html", "Get involved"]] },
     { t: "AI Planner", ic: "sparkle", pages: [["planner.html", "Planner"]] },
-    { t: "Mosques", ic: "pin", pages: [["map.html", "Map"], ["join.html", "For mosques"]], also: ["mosque.html", "about.html"] },
+    { t: "Mosques", ic: "pin", pages: [["map.html", "Map"], ["join.html", "For mosques"]], also: ["mosque.html", "about.html", "book.html"] },
     { t: "Community", ic: "chat", preview: true, pages: [["community.html", "Community"]] },
     { t: "Donate", ic: "heart", preview: true, pages: [["donate.html", "Donate"]] }
   ];

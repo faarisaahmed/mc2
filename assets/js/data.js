@@ -71,6 +71,12 @@ window.MH_DATA = {
         { t: "Social work", d: "Social work services through the free clinic.", url: "https://mcgpfreeclinic.org/socialwork", icon: "users" },
         { t: "Hunger Van", d: "Meals for neighbors in need.", url: "https://themuslimcenter.org/hunger-van", icon: "hand" }
       ],
+      // Booking page (book.html). MCGP isn't managed on MasjidHub yet, so its page is a preview that sends nothing and
+      // points to MCGP's own hall bookings page. Its site lists no rooms, sizes or prices, so none are given here.
+      bookingUrl: "https://themuslimcenter.org/hall-bookings",
+      spaces: [
+        { id: "hall", name: "Hall", desc: "Sizes, prices and rules are on MCGP's hall bookings page.", sample: true }
+      ],
       contacts: [
         { t: "General", v: "Admin@Themuslimcenter.org" },
         { t: "Programs", v: "programming@themuslimcenter.org" },

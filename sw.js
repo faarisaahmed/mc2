@@ -11,7 +11,7 @@ const CACHE = `masjidhub-${VERSION}`;
 
 const SHELL = [
   "./", "index.html", "prayer.html", "qibla.html", "calendar.html", "events.html", "planner.html",
-  "community.html", "map.html", "join.html", "donate.html", "mosque.html", "about.html", "involved.html", "account.html", "admin.html", "privacy.html", "terms.html",
+  "community.html", "map.html", "join.html", "donate.html", "mosque.html", "about.html", "involved.html", "book.html", "account.html", "admin.html", "privacy.html", "terms.html",
   "assets/css/site.css",
   "assets/js/boot.js", "assets/js/data.js", "assets/js/core.js", "assets/js/planner.js", "assets/js/db.js", "assets/js/content.js", "assets/js/import.js",
   "assets/img/icon.svg", "assets/img/icon-192.png", "assets/img/icon-512.png", "assets/img/icon-maskable-512.png",

@@ -131,8 +131,8 @@
   const deleteAccount = wrap(async () => {
     const { au, auth, fs, db } = await load();
     const u = auth.currentUser;
-    const mine = await fs.getDocs(fs.query(fs.collectionGroup(db, "rsvps"), fs.where("uid", "==", u.uid)));
-    await Promise.all(mine.docs.map(d => fs.deleteDoc(d.ref)));
+    const [mine, booked] = await Promise.all(["rsvps", "bookings"].map(c => fs.getDocs(fs.query(fs.collectionGroup(db, c), fs.where("uid", "==", u.uid)))));
+    await Promise.all(mine.docs.concat(booked.docs).map(d => fs.deleteDoc(d.ref)));
     await fs.deleteDoc(fs.doc(db, "users", u.uid));
     await fs.deleteDoc(fs.doc(db, "admins", u.uid));   // allowed (and harmless) even if they weren't an admin
     try { await au.deleteUser(u); }
@@ -203,6 +203,34 @@
       kind: e.rsvp ? "going" : "volunteer", party: 1, title: e.title, created: fs.serverTimestamp() });
     MH.store.set("rsvps", keys.concat(key));
     return true;
+  });
+
+  /* ---------- Booking a mosque's spaces (book.html) ---------- */
+  // The spaces a mosque lets people book. Public; `busy` lists approved times only.
+  async function spaces(mosqueId) {
+    const { fs, db } = await load();
+    const snap = await fs.getDocs(fs.collection(db, "mosques", mosqueId, "spaces"));
+    return snap.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.order || 0) - (b.order || 0) || a.name.localeCompare(b.name));
+  }
+  // Sends a request. The mosque's team approves or declines it in the dashboard.
+  const requestBooking = wrap(async (b) => {
+    const { fs, db, auth } = await load();
+    await firstUser; const u = auth.currentUser;
+    if (!u) throw new Error("Please sign in first.");
+    const ref = await fs.addDoc(fs.collection(db, "mosques", b.mosque, "bookings"),
+      Object.assign({}, b, { uid: u.uid, status: "pending", created: fs.serverTimestamp() }));
+    return ref.id;
+  });
+  // This person's own requests, newest first.
+  async function myBookings() {
+    const { fs, db, auth } = await load();
+    await firstUser; const u = auth.currentUser; if (!u) return [];
+    const snap = await fs.getDocs(fs.query(fs.collectionGroup(db, "bookings"), fs.where("uid", "==", u.uid)));
+    return snap.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (b.date + b.start).localeCompare(a.date + a.start));
+  }
+  const cancelBooking = wrap(async (b) => {
+    const { fs, db } = await load();
+    await fs.updateDoc(fs.doc(db, "mosques", b.mosque, "bookings", b.id), { status: "cancelled" });
   });
 
   /* ---------- Roles ---------- */
@@ -277,7 +305,7 @@
   window.MH_DB = {
     load, user, friendly, SERVER_EMAILS, sendInviteLink, isInviteLink, signInWithInvite, signInGoogle, signInEmail, createAccount, resendVerification, resetPassword, reloadUser, applyEmailCode, checkResetCode, finishReset,
     signOut, setName, deleteAccount, pushPrefs, refreshRsvps, toggleRsvp, roles, acceptInvite, declineInvite, acceptAdminInvite, declineAdminInvite, syncNow: afterSignIn,
-    addApplication, withdrawApplication, SYNCED
+    addApplication, withdrawApplication, spaces, requestBooking, myBookings, cancelBooking, SYNCED
   };
 
   // Signed-in visitors: save setting changes to the account, and pick up changes from other devices

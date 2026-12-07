@@ -115,7 +115,7 @@
     if ($("pick")) $("pick").onchange = ev => { current = mosques.find(m => m.id === ev.target.value); if (SITE_TABS.includes(tab)) tab = "announcements"; setUrl(); draw(); };
     const tabs = siteView ? siteTabs : [];
     if (!siteView && current.inDb) {
-      tabs.push(["announcements", "Announcements"], ["events", "Events"], ["assistant", "Assistant"], ["times", "Prayer times"], ["signups", "Sign-ups"]);
+      tabs.push(["announcements", "Announcements"], ["events", "Events"], ["assistant", "Assistant"], ["times", "Prayer times"], ["signups", "Sign-ups"], ["bookings", "Bookings"]);
       if (canOwn(current.id)) tabs.push(["info", "Mosque info"], ["team", "Team"], ["plan", "Plan"]);
     }
     if (!tabs.some(t => t[0] === tab)) tab = tabs.length ? tabs[0][0] : "";
@@ -129,7 +129,7 @@
     document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; setUrl(); draw(); });
     if ($("view-sw")) $("view-sw").onclick = () => { tab = siteView ? "announcements" : siteTabs[0][0]; setUrl(); draw(); };
     if (!siteView && !current.inDb) return drawStart();
-    Promise.resolve(({ applications: drawApplications, mosques: drawMosques, admins: drawAdmins, announcements: drawAnnouncements, events: drawEvents, times: drawTimes, signups: drawSignups, info: drawInfo, team: drawTeam, plan: drawPlan, assistant: drawAssistant }[tab] || drawStart)())
+    Promise.resolve(({ applications: drawApplications, mosques: drawMosques, admins: drawAdmins, announcements: drawAnnouncements, events: drawEvents, times: drawTimes, signups: drawSignups, bookings: drawBookings, info: drawInfo, team: drawTeam, plan: drawPlan, assistant: drawAssistant }[tab] || drawStart)())
       .catch(ex => pane(`<div class="notice">${MH.icon("alert")}<span>Couldn't load this: ${e(MH_DB.friendly(ex).message)} Reload the page to try again.${ex && ex.code ? ` <span class="small muted">(${e(ex.code)})</span>` : ""}</span></div>`));
   }
   const SITE_TABS = ["applications", "mosques", "admins"];   // about the whole site, not the mosque picked above
@@ -687,6 +687,99 @@
           <div class="small muted">${MH.fmtDate(MH.parseYmd(g.date), { weekday: "short", month: "short", day: "numeric" })} · ${g.people.reduce((n, p) => n + (p.party || 1), 0)} ${g.kind === "volunteer" ? "volunteering" : "going"}</div>
           <div class="small" style="margin-top:6px">${g.people.map(p => e(p.name)).join(", ")}</div></div></div>`).join("")
         : `<p class="muted" style="margin:0">No sign-ups yet. Turn on "Take RSVPs" or "Ask for volunteers" on an event to get them.</p>`}</div>`);
+  }
+
+  /* ---------------- Bookings: requests to use the mosque's spaces (book.html) ---------------- */
+  // Requests hold people's contact details: only the team can read them (firestore.rules). Approving one also adds its
+  // time to the space's public `busy` list, so the booking page shows it as taken without saying who booked.
+  async function drawBookings() {
+    pane(`<p class="muted">Loading…</p>`);
+    const [bs, ss] = await Promise.all([fs.getDocs(col("bookings")), fs.getDocs(col("spaces"))]);
+    const list = bs.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+    const spaces = ss.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.order || 0) - (b.order || 0) || a.name.localeCompare(b.name));
+    const today = MH.ymd(new Date()), owner = canOwn(current.id);
+    const when = b => { const t = x => { const d = MH.parseYmd(b.date); d.setHours(...x.split(":").map(Number)); return MH.fmtTime(d); };
+      return `${MH.fmtDate(MH.parseYmd(b.date), { weekday: "short", month: "short", day: "numeric" })}, ${t(b.start)} – ${t(b.end)}`; };
+    const mins = x => { const [h, mi] = x.split(":").map(Number); return h * 60 + mi; };
+    const clashWith = b => list.find(o => o !== b && o.status === "approved" && o.space === b.space && o.date === b.date && mins(b.start) < mins(o.end) && mins(o.start) < mins(b.end));
+    const toReview = list.filter(b => b.status === "pending" && b.date >= today);
+    const upcoming = list.filter(b => b.status === "approved" && b.date >= today);
+    const closed = list.filter(b => !toReview.includes(b) && !upcoming.includes(b)).reverse().slice(0, 30);
+    const STATUS = { pending: "Waiting", approved: "Approved", declined: "Declined", cancelled: "Cancelled by them" };
+    const row = b => { const c = b.status !== "declined" && b.status !== "cancelled" && clashWith(b);
+      return `<div class="list-row" style="align-items:flex-start;flex-wrap:wrap" data-b="${e(b.id)}"><div style="flex:1;min-width:min(100%,260px)">
+        <strong>${e(b.spaceName || b.space)} · ${e(b.purpose)}</strong> <span class="pill ${b.status === "approved" ? "" : "gray"}">${STATUS[b.status]}</span>
+        ${c ? ` <span class="pill gold">${MH.icon("alert")} Clashes with ${e(c.name)}</span>` : ""}
+        <div class="small">${when(b)} · ${b.guests} guests</div>
+        <div class="small muted">${e(b.name)} · <a href="mailto:${e(b.email)}">${e(b.email)}</a>${b.phone ? ` · <a href="tel:${e(b.phone.replace(/[^\d+]/g, ""))}">${e(b.phone)}</a>` : ""}</div>
+        ${b.notes ? `<div class="small" style="margin-top:6px;white-space:pre-line">${e(b.notes)}</div>` : ""}
+        ${b.reply ? `<div class="small muted" style="margin-top:6px">Your reply: ${e(b.reply)}</div>` : ""}
+        ${b.status === "pending" || b.status === "approved" && b.date >= today ? `<div class="field" style="margin:10px 0 0"><label class="sr-only" for="br-${e(b.id)}">Reply to ${e(b.name)}</label>
+          <input type="text" id="br-${e(b.id)}" maxlength="1000" placeholder="${b.status === "pending" ? "Reply (optional)" : "Reason, if you need to cancel"}"></div>` : ""}</div>
+        <div class="acts">${b.status === "pending" ? `<button class="btn sm" type="button" data-act="approved">Approve</button><button class="btn sm ghost" type="button" data-act="declined">Decline</button>`
+          : b.status === "approved" && b.date >= today ? `<button class="btn sm ghost" type="button" data-act="declined">Cancel booking</button>` : ""}</div></div>`; };
+    const group = (t, items, empty) => `<h3 style="margin:18px 0 4px;font-size:1.05rem">${t} <span class="muted small">(${items.length})</span></h3>${items.length ? items.map(row).join("") : `<p class="small muted" style="margin:4px 0 0">${empty}</p>`}`;
+    const f = (id, label, v, type, hint, extra) => `<div class="field"><label for="${id}">${label}</label><input id="${id}" type="${type || "text"}" value="${e(v == null ? "" : v)}"${extra || ""}>${hint ? `<span class="hint">${hint}</span>` : ""}</div>`;
+
+    pane(`<div class="panel"><h2 class="panel-h">${MH.icon("calendar")} Booking requests</h2>
+        <p class="small muted">From your <a href="book.html?id=${encodeURIComponent(current.id)}" target="_blank" rel="noopener">booking page</a>. People see your answer and reply there when they sign in; email them as well if it's soon. Their details are private to your mosque's team.</p>
+        ${spaces.length ? group("To review", toReview, "Nothing waiting.") + group("Coming up", upcoming, "No approved bookings coming up.") + (closed.length ? group("Past, declined and cancelled", closed, "") : "")
+          : `<p class="muted" style="margin:0">Add a space below to start taking requests.</p>`}</div>
+      <div class="panel" style="margin-top:18px"><h2 class="panel-h">${MH.icon("mosque")} Spaces people can book</h2>
+        ${spaces.map(x => `<div class="list-row"><div><strong>${e(x.name)}</strong><div class="small muted">${[x.capacity ? `Up to ${x.capacity} people` : "", x.price || ""].filter(Boolean).map(e).join(" · ")}</div>${x.desc ? `<div class="small">${e(x.desc)}</div>` : ""}</div>
+          ${owner ? `<div class="acts"><button class="btn sm ghost" type="button" data-edit-space="${e(x.id)}">Edit</button><button class="btn sm ghost" type="button" data-del-space="${e(x.id)}">Remove</button></div>` : ""}</div>`).join("")
+          || `<p class="small muted" style="margin:0 0 8px">No spaces yet.</p>`}
+        ${owner ? `<form id="sp-f" novalidate style="margin-top:14px"><h3 style="margin:0 0 10px;font-size:1.05rem" id="sp-h">Add a space</h3>
+          ${f("sp-name", "Name", "", "text", "Like Main hall, Classroom 2, Gym")}
+          <div class="row">${f("sp-cap", "Holds up to", "", "number", "People. Optional.", ' min="1" max="5000" inputmode="numeric"')}${f("sp-price", "Price", "", "text", "Optional. Like $300 for 4 hours, or Free for members")}</div>
+          <div class="field"><label for="sp-desc">Description</label><textarea id="sp-desc" maxlength="500" rows="3" placeholder="Kitchen, tables and chairs, projector, rules…"></textarea></div>
+          <p class="small" id="sp-err" role="alert" style="color:var(--danger);min-height:1.2em"></p>
+          <button class="btn sm" type="submit">Save space</button> <button class="btn sm ghost" type="button" id="sp-cancel" hidden>Cancel</button></form>`
+          : `<p class="small muted">Only owners can change the spaces.</p>`}</div>`);
+
+    // Approve, decline or cancel. Approved times go on the space's public busy list (past dates are dropped).
+    $("pane").querySelectorAll("[data-act]").forEach(btn => btn.onclick = () => busy(btn, async () => {
+      const b = list.find(x => x.id === btn.closest("[data-b]").dataset.b), status = btn.dataset.act, reply = ($("br-" + b.id) || {}).value || "";
+      if (status === "approved" && clashWith(b) && !confirm(`This overlaps ${clashWith(b).name}'s approved booking. Approve anyway?`)) return;
+      const upd = { status, decided: fs.serverTimestamp(), decidedBy: me.uid };
+      if (reply.trim()) upd.reply = reply.trim();
+      await fs.updateDoc(ref("bookings", b.id), upd);
+      const sp = spaces.find(x => x.id === b.space);
+      if (sp) {
+        const slot = `${b.date} ${b.start}-${b.end}`;
+        let busyList = (sp.busy || []).filter(x => x.slice(0, 10) >= today && x !== slot);
+        if (status === "approved") busyList.push(slot);
+        await fs.updateDoc(ref("spaces", sp.id), { busy: busyList.sort().slice(-300), updated: fs.serverTimestamp() });
+      }
+      MH.toast(status === "approved" ? "Approved" : b.status === "approved" ? "Booking cancelled" : "Declined");
+      drawBookings();
+    }));
+    if (!owner) return;
+    let editing = null;
+    const fillSpace = x => { editing = x; $("sp-h").textContent = x ? `Edit ${x.name}` : "Add a space"; $("sp-cancel").hidden = !x;
+      $("sp-name").value = x ? x.name : ""; $("sp-cap").value = x && x.capacity || ""; $("sp-price").value = x && x.price || ""; $("sp-desc").value = x && x.desc || ""; };
+    $("sp-cancel").onclick = () => fillSpace(null);
+    $("pane").querySelectorAll("[data-edit-space]").forEach(b => b.onclick = () => { fillSpace(spaces.find(x => x.id === b.dataset.editSpace)); $("sp-name").focus(); });
+    $("pane").querySelectorAll("[data-del-space]").forEach(b => b.onclick = () => {
+      const x = spaces.find(y => y.id === b.dataset.delSpace);
+      if (!confirm(`Remove ${x.name}? People can no longer ask to book it. Requests already sent stay here.`)) return;
+      busy(b, async () => { await fs.deleteDoc(ref("spaces", x.id)); MH.toast("Removed"); drawBookings(); });
+    });
+    $("sp-f").onsubmit = ev => {
+      ev.preventDefault();
+      const name = $("sp-name").value.trim(), cap = $("sp-cap").value.trim();
+      if (!name) return ($("sp-err").textContent = "Please give the space a name.");
+      if (cap && !(+cap >= 1 && +cap <= 5000)) return ($("sp-err").textContent = "Capacity should be between 1 and 5000.");
+      const d = { mosque: current.id, name, updated: fs.serverTimestamp(), order: editing ? editing.order || 0 : spaces.length };
+      if (cap) d.capacity = Math.round(+cap);
+      if ($("sp-price").value.trim()) d.price = $("sp-price").value.trim();
+      if ($("sp-desc").value.trim()) d.desc = $("sp-desc").value.trim();
+      if (editing && editing.busy) d.busy = editing.busy;
+      busy(ev.submitter, async () => {
+        await fs.setDoc(ref("spaces", editing ? editing.id : slug(name) + "-" + rand()), d);
+        MH.toast("Saved"); drawBookings();
+      });
+    };
   }
 
   /* ---------------- Mosque info (owners) ---------------- */

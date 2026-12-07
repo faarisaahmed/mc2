@@ -111,7 +111,8 @@
         <div><p class="eyebrow">Visit</p><h2 class="title">Contact &amp; location</h2>
           <p class="lead">${e(m.address)}</p>
           ${m.phone ? `<p style="font-size:1.1rem;margin:16px 0 0;display:flex;gap:8px;align-items:center">${MH.icon("phone")}<a href="tel:${m.phone.replace(/\D/g, "")}">${e(m.phone)}</a></p>` : ""}
-          <p style="margin:10px 0 0">${m.social.map(s => `<a href="${s.url}" target="_blank" rel="noopener">${e(s.t)}</a>`).join(" · ")}</p></div>
+          <p style="margin:10px 0 0">${m.social.map(s => `<a href="${s.url}" target="_blank" rel="noopener">${e(s.t)}</a>`).join(" · ")}</p>
+          ${(m.spaces || []).length || m.live || m.bookingUrl ? `<p style="margin:16px 0 0"><a class="chev" href="book.html?id=${encodeURIComponent(m.id)}">Book the hall or a room</a></p>` : ""}</div>
         <div class="panel">${m.email && !m.contacts.length ? `<div style="padding:10px 0"><div class="small muted">Email</div><a href="mailto:${e(m.email)}">${e(m.email)}</a></div>` : ""}${m.contacts.map(c => `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="small muted">${e(c.t)}</div><a href="mailto:${c.v}">${e(c.v)}</a></div>`).join("")}
           ${m.id === "mcgp" ? `<p class="small muted" style="margin:14px 0 0">© 2018–2026 Muslim Center of Greater Princeton. Not-for-profit organization recognized as tax-exempt under IRS code section 501(c)(3).</p>` : ""}</div>
       </div>
