@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About the Muslim Center of Greater Princeton · MasjidHub</title>
+<meta name="description" content="About the Muslim Center of Greater Princeton: who we are, our scholars, and what we offer.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MasjidHub">
+<meta property="og:title" content="About the Muslim Center of Greater Princeton · MasjidHub">
+<meta property="og:description" content="About the Muslim Center of Greater Princeton: who we are, our scholars, and what we offer.">
+<meta property="og:image" content="https://faarisaahmed.github.io/mc2/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MasjidHub: One app. Every masjid.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a3622">
+<meta name="apple-mobile-web-app-title" content="MasjidHub">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="color-scheme" content="light dark">
+<script src="assets/js/boot.js"></script>
+<link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<div class="subnav"><div class="wrap"><h1 id="sub-name">About</h1><div class="right"><a class="btn sm gold" href="donate.html">Donate</a></div></div></div>
+<main id="page"></main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/content.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+(function () {
+  const id = new URLSearchParams(location.search).get("id") || "mcgp";
+  const e = MH.esc, link = u => /^https:\/\//.test(u || "");
+  // Initials for the avatar, skipping titles like Shaykh or Imam.
+  const TITLES = /^(shaykh|shaykha|sheikh|sh\.?|imam|dr\.?|mufti|ustadh|ustadha|ustaz|hafiz|qari|maulana|moulana)$/i;
+  function initials(name) {
+    const w = String(name).split(/\s+/).filter(x => x && !TITLES.test(x));
+    return ((w[0] || "")[0] || "") + (w.length > 1 ? w[w.length - 1][0] : "");
+  }
+  function scholarCard(s) {
+    return `<div class="card scholar">
+      <div class="scholar-top"><span class="avatar" aria-hidden="true">${e(initials(s.name).toUpperCase())}</span>
+        <div><h3 translate="no">${e(s.name)}</h3>${s.role ? `<p class="muted small">${e(s.role)}</p>` : ""}</div></div>
+      ${s.bio ? `<p class="muted">${e(s.bio)}</p>` : ""}
+      ${link(s.url) || link(s.book) ? `<div class="cta-row start" style="margin-top:14px">
+        ${link(s.book) ? `<a class="btn sm" href="${e(s.book)}" target="_blank" rel="noopener">${MH.icon("calendar")} Book a session${s.bookNote ? `<span class="sr-only"> (${e(s.bookNote)})</span>` : ""}</a>` : ""}
+        ${link(s.url) ? `<a class="chev" href="${e(s.url)}" target="_blank" rel="noopener">Read bio</a>` : ""}</div>
+        ${link(s.book) && s.bookNote ? `<p class="small muted" style="margin:8px 0 0" aria-hidden="true">${e(s.bookNote)}</p>` : ""}` : ""}
+    </div>`;
+  }
+
+  function render() {
+    const m = Object.assign({ about: "", story: "", features: [], pillars: [], education: [], scholars: [], social: [] },
+      MH_DATA.mosques.find(x => x.id === id) || MH_DATA.mosques[0]);
+    const name = m.short || m.name, mosqueUrl = `mosque.html?id=${encodeURIComponent(m.id)}`;
+    const resident = (m.scholars || []).filter(s => s && s.name && !s.visiting), visiting = (m.scholars || []).filter(s => s && s.name && s.visiting);
+    document.title = `About ${m.name} · MasjidHub`;
+    document.getElementById("sub-name").textContent = `About ${name}`;
+
+    document.getElementById("page").innerHTML = `
+    <section class="tile dark" style="padding:52px 22px 56px">
+      <p class="eyebrow">About</p>
+      <h2 class="headline" style="font-size:clamp(2.1rem,5.4vw,3.8rem)">${e(m.name)}</h2>
+      ${m.verified ? `<p style="margin:0 0 14px"><span class="pill gold">${MH.icon("shield")} Verified by MasjidHub</span></p>` : ""}
+      <p class="lead">${e(m.story || m.about)}</p>
+      <div class="cta-row">
+        <a class="btn gold" href="${mosqueUrl}">Prayer times and events</a>
+        ${link(m.aboutUrl) ? `<a class="chev" target="_blank" rel="noopener" href="${e(m.aboutUrl)}">On ${e(name)}'s website</a>` : ""}
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head"><p class="eyebrow">Scholars</p><h2 class="title">Learn from our scholars.</h2>
+          ${resident.some(s => link(s.book)) ? `<p class="lead">Questions about faith, family or life? Book a private session.</p>` : ""}</div>
+        ${resident.length ? `<div class="grid">${resident.map(scholarCard).join("")}</div>` : `<p class="muted">${e(name)} hasn't listed its scholars on MasjidHub yet.</p>`}
+        ${visiting.length ? `<h3 style="margin:34px 0 14px;font-size:1.25rem">Visiting scholars</h3>
+          <ul class="visiting" role="list">${visiting.map(s => `<li><span class="avatar sm" aria-hidden="true">${e(initials(s.name).toUpperCase())}</span><span translate="no">${e(s.name)}</span></li>`).join("")}</ul>` : ""}
+      </div>
+    </section>
+
+    ${m.pillars.length ? `<section class="section alt">
+      <div class="wrap">
+        <div class="section-head"><p class="eyebrow">What we do</p><h2 class="title">Faith, community, education, and youth.</h2></div>
+        <div class="grid">${m.pillars.map(p => `<div class="card"><h3>${e(p.t)}</h3><p class="muted">${e(p.d)}</p></div>`).join("")}</div>
+      </div>
+    </section>` : ""}
+
+    ${m.features.length || m.education.length ? `<section class="section">
+      <div class="wrap">
+        <div class="section-head"><p class="eyebrow">At the center</p><h2 class="title">What you'll find.</h2></div>
+        ${m.features.length ? `<div class="chips">${m.features.map(f => `<span class="pill">${e(f)}</span>`).join("")}</div>` : ""}
+        ${m.education.length ? `<div class="grid" style="margin-top:22px">${m.education.map(x => `<a class="card" href="${e(x.url)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><h3 style="color:var(--accent)">${e(x.t)} ›</h3><p class="muted">${e(x.d)}</p></a>`).join("")}</div>` : ""}
+      </div>
+    </section>` : ""}
+
+    <section class="section alt">
+      <div class="wrap two-col">
+        <div><p class="eyebrow">Visit</p><h2 class="title">Come and see us.</h2>
+          <p class="lead">${e(m.address || "")}</p>
+          <div class="cta-row start">
+            ${m.address ? `<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(m.address)}">Directions</a>` : ""}
+            ${m.phone ? `<a class="btn ghost" href="tel:${e(m.phone.replace(/\D/g, ""))}">${MH.icon("phone")} ${e(m.phone)}</a>` : ""}
+          </div></div>
+        <div class="panel">
+          ${m.email ? `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="small muted">Email</div><a href="mailto:${e(m.email)}">${e(m.email)}</a></div>` : ""}
+          <div style="padding:10px 0"><a class="chev" href="${mosqueUrl}">Iqamah times, events and services</a></div>
+          ${m.social.length ? `<p style="margin:6px 0 0">${m.social.map(s => `<a href="${e(s.url)}" target="_blank" rel="noopener">${e(s.t)}</a>`).join(" · ")}</p>` : ""}
+        </div>
+      </div>
+    </section>`;
+  }
+  document.addEventListener("DOMContentLoaded", () => { render(); MH.onPrefs(render); });
+})();
+</script>
+</body>
+</html>

@@ -16,6 +16,18 @@ window.MH_DATA = {
       paypalUrl: "https://themuslimcenter.org/paypal-new",
       values: "Unity • Compassion • Peace",
       about: "A mosque, youth center, and community center open to all.",
+      // About page (about.html). From themuslimcenter.org/about-3 and /ourscholars. Bios stay on the mosque's own
+      // site (url); never write a bio or title the mosque hasn't published.
+      story: "A diverse community center in Central New Jersey. Our values are driven by the Islamic faith, and we give much of our time and resources to the youth.",
+      aboutUrl: "https://www.themuslimcenter.org/about-3",
+      scholars: [
+        { name: "Shaykha Abeer Mahmoud Mohamed", role: "Scholar", url: "https://www.themuslimcenter.org/about-8-2", book: "https://www.themuslimcenter.org/booking-calendar/shaykha-abeer", bookNote: "15-minute session" },
+        { name: "Shaykh Ismael Essa", role: "Scholar", url: "https://www.themuslimcenter.org/shaykhismaelessa" },
+        { name: "Imam Fode Drame", role: "Visiting scholar", visiting: true },
+        { name: "Sh Yousef Bakeer", role: "Visiting scholar", visiting: true },
+        { name: "Imam Adeyinka Mendes", role: "Visiting scholar", visiting: true },
+        { name: "Imam Nisar Chaudhry", role: "Visiting scholar", visiting: true }
+      ],
       features: ["Five daily prayers", "Jumu'ah", "Sisters' prayer area", "Youth center", "Basketball court", "Free medical clinic", "Weekend school", "Parking"],
       pillars: [
         { t: "Faith", d: "Five daily prayers, Jummah, Family Friday Night, Taraweeh, guest speakers, and Quran reading circles." },
