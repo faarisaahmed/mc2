@@ -101,7 +101,7 @@
 
     ${m.services.length ? `<section class="section alt">
       <div class="wrap">
-        <div class="section-head"><p class="eyebrow">Services</p><h2 class="title">Here for you.</h2></div>
+        <div class="section-head" style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><div><p class="eyebrow">Services</p><h2 class="title">Here for you.</h2></div><a class="chev" href="involved.html?id=${encodeURIComponent(m.id)}">Volunteer or get help</a></div>
         <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${m.services.map(x => `<a class="card" href="${x.url}" target="_blank" rel="noopener" style="padding:18px 20px;font-weight:600">${e(x.t)} ›</a>`).join("")}</div>
       </div>
     </section>` : ""}

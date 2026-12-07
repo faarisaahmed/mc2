@@ -56,6 +56,21 @@ window.MH_DATA = {
         { t: "Parking", url: "https://themuslimcenter.org/parking" },
         { t: "Muhsen Needs Assessment Survey", url: "https://www.muhsen.org/need-survey" }
       ],
+      // Get involved page (involved.html). From themuslimcenter.org/volunteer and mcgpsocialservices.org.
+      volunteer: { url: "https://mcgp.link/Volunteer", t: "Join the MCGP Volunteers WhatsApp group", d: "Hear about the latest chances to help out at events, programs, and special projects." },
+      socialServices: {
+        t: "MCGP Social Services",
+        d: "Confidential financial assistance, based on Islamic principles, for community members facing hardship. Each request is looked at case by case.",
+        url: "https://mcgpsocialservices.org",
+        who: ["The poor and needy", "Those in debt", "Medical hardship", "Stranded travelers", "Reconciliation and new Muslims"],
+        steps: ["Download and fill in the application form on the Social Services website.", "The team usually replies within 2–3 business days.", "A decision is made and you're told the outcome."],
+        note: "Can't open the online form? Contact the MCGP office."
+      },
+      help: [
+        { t: "MCGP Free Clinic", d: "The center's free medical clinic.", url: "https://themuslimcenter.org/mcgp-free-clinic", icon: "heart" },
+        { t: "Social work", d: "Social work services through the free clinic.", url: "https://mcgpfreeclinic.org/socialwork", icon: "users" },
+        { t: "Hunger Van", d: "Meals for neighbors in need.", url: "https://themuslimcenter.org/hunger-van", icon: "hand" }
+      ],
       contacts: [
         { t: "General", v: "Admin@Themuslimcenter.org" },
         { t: "Programs", v: "programming@themuslimcenter.org" },

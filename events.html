@@ -51,7 +51,10 @@
           <div class="group"><span class="label">When</span><div class="seg" id="range-seg"><button type="button" data-v="7">This week</button><button type="button" data-v="14">2 weeks</button><button type="button" data-v="31">Month</button></div></div>
           <div class="group" style="flex:1;min-width:200px"><label class="label" for="q">Search</label><input type="search" id="q" placeholder="Basketball, halaqa, sisters…"></div>
         </div>
-        <label class="small" style="display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer"><input type="checkbox" id="hide-daily"> Hide regular prayer gatherings (Jumu'ah, halaqas)</label>
+        <div style="display:flex;gap:4px 22px;flex-wrap:wrap">
+          <label class="small" style="display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer"><input type="checkbox" id="vol-only"> Only ways to volunteer</label>
+          <label class="small" style="display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer"><input type="checkbox" id="hide-daily"> Hide regular prayer gatherings (Jumu'ah, halaqas)</label>
+        </div>
       </div>
       <p class="muted small" id="count" aria-live="polite"></p>
       <div id="list"></div>
@@ -69,7 +72,7 @@
   const state = {
     age: params.get("age") != null ? params.get("age") : (MH.prefs.age || ""),
     interests: params.get("interest") ? [params.get("interest")] : [],
-    sort: "foryou", range: 14, q: "", hideDaily: false
+    sort: "foryou", range: 14, q: "", hideDaily: false, volunteer: params.get("volunteer") === "1"
   };
   // A shared link (events.html?ev=<id><yyyy-mm-dd>) opens with every age shown and a range that reaches the event.
   let focusKey = params.get("ev") || location.hash.slice(1);
@@ -96,6 +99,7 @@
       .filter(e => MH.fitsAudience(e, profile))
       .filter(e => !state.interests.length || state.interests.some(i => e.interests.includes(i)))
       .filter(e => !state.hideDaily || !ROUTINE.includes(e.id))
+      .filter(e => !state.volunteer || MH.isVolunteer(e))
       .filter(e => !q || (e.title + " " + e.desc + " " + e.place + " " + e.interests.map(MH.interestName).join(" ")).toLowerCase().includes(q))
       .map(e => Object.assign(e, { score: MH.matchScore(e, profile) }));
     current = list;
@@ -143,6 +147,8 @@
     });
     $("q").oninput = e => { state.q = e.target.value; render(); };
     $("hide-daily").onchange = e => { state.hideDaily = e.target.checked; render(); };
+    $("vol-only").checked = state.volunteer;
+    $("vol-only").onchange = e => { state.volunteer = e.target.checked; render(); };
     MH.bindEventMenus($("list"), key => current.find(x => x.key === key));
     $("ics").onclick = () => { MH.download("masjidhub-events.ics", MH.icsFor(current), "text/calendar"); MH.toast(`${current.length} events downloaded`); };
     MH.onPrefs(render);
