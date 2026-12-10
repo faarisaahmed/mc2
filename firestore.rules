@@ -46,7 +46,8 @@ service cloud.firestore {
       allow create: if verified() && me() == uid && validAdmin(request.resource.data, uid)
         && request.resource.data.email == myEmail()
         && exists(doc("adminInvites/" + myEmail()))
-        && get(doc("adminInvites/" + myEmail())).data.perms == request.resource.data.perms;
+        && get(doc("adminInvites/" + myEmail())).data.perms == request.resource.data.perms
+        && !existsAfter(doc("adminInvites/" + myEmail()));   // the same write must use up the invite, so it can't be reused
       allow update: if isTop() && validAdmin(request.resource.data, uid) && changed().hasOnly(["perms", "updated"]);
       allow delete: if isTop() || (signedIn() && me() == uid);
     }
@@ -126,7 +127,8 @@ service cloud.firestore {
           || (verified() && me() == uid && validMember(request.resource.data, uid)
               && request.resource.data.email == myEmail()
               && exists(doc("mosques/" + m + "/invites/" + myEmail()))
-              && get(doc("mosques/" + m + "/invites/" + myEmail())).data.role == request.resource.data.role);
+              && get(doc("mosques/" + m + "/invites/" + myEmail())).data.role == request.resource.data.role
+              && !existsAfter(doc("mosques/" + m + "/invites/" + myEmail())));   // invite used up in the same write
         allow update: if isOwner(m) && validMember(request.resource.data, uid) && me() != uid;
         allow delete: if isOwner(m) || (signedIn() && me() == uid);
       }
