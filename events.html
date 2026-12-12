@@ -132,7 +132,7 @@
       <p class="muted" style="margin:0">${MH.esc(e.desc)}</p>
       <div class="meta">${MH.icon("pin")}<span>${MH.esc(e.place)}${e.cost ? " · " + MH.esc(e.cost) : ""}</span></div>
       ${e.sample ? `<div class="meta">${MH.icon("clock")}<span>${e.after ? "Time follows " + e.after[0].toUpperCase() + e.after.slice(1) + " prayer" : "Sample time"}. Confirm with the mosque.</span></div>` : ""}
-      <div class="tags"><span class="pill">${MH.ageLabel(e)}</span>${aud ? `<span class="pill gold">${aud}</span>` : ""}${e.interests.filter(i => !(aud && i === "sisters")).map(i => `<span class="pill gray">${MH.interestName(i)}</span>`).join("")}</div>
+      <div class="tags">${MH.isVolunteer(e) ? `<span class="pill vol">${MH.icon("hand")} Volunteer</span>` : ""}<span class="pill">${MH.ageLabel(e)}</span>${aud ? `<span class="pill gold">${aud}</span>` : ""}${e.interests.filter(i => !(aud && i === "sisters")).map(i => `<span class="pill gray">${MH.interestName(i)}</span>`).join("")}</div>
       ${MH.eventActions(e, `<a class="btn sm ghost" href="planner.html?add=${encodeURIComponent(e.key)}&date=${MH.ymd(e.start)}">Plan my day around it</a>`)}
     </article>`;
   }
