@@ -817,7 +817,7 @@
         <div><h2>Mosques</h2><a href="map.html">Mosques Near You</a><a href="mosque.html">MCGP</a><a href="join.html">For Mosques</a><a href="admin.html">For mosque admins</a></div>
         <div><h2>Give</h2><a href="donate.html">Donate</a><a href="involved.html">Volunteer or get help</a><a href="https://github.com/faarisaahmed/mc2">About this project</a></div>
       </div>
-      <div class="legal"><span>MasjidHub is in early access. Muslim Center of Greater Princeton details come from <a style="display:inline" href="https://themuslimcenter.org">themuslimcenter.org</a>. Confirm times with your mosque.</span><span><a style="display:inline" href="privacy.html">Privacy</a> · <a style="display:inline" href="terms.html">Terms</a> · Mosque data © OpenStreetMap contributors · Map tiles © Esri</span></div>
+      <div class="legal"><span>MasjidHub is in early access. Muslim Center of Greater Princeton details come from <a style="display:inline" href="https://themuslimcenter.org">themuslimcenter.org</a>. Confirm times with your mosque.</span><span><a style="display:inline" href="privacy.html">Privacy</a> · <a style="display:inline" href="terms.html">Terms</a> · <a style="display:inline" href="mailto:masjidhubteam@gmail.com">Contact us</a> · Mosque data © OpenStreetMap contributors · Map tiles © Esri</span></div>
     </div>`;
     document.body.appendChild(foot);
 
