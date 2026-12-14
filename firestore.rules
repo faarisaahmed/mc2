@@ -92,23 +92,28 @@ service cloud.firestore {
         && optList(d, "features", 30) && optStr(d, "method", 20) && optBool(d, "verified")
         && optBool(d, "published") && optBool(d, "managed")
         && optMap(d, "iqamah") && optList(d, "jumuah", 6)
-        && optStr(d, "story", 3000) && optList(d, "scholars", 20) && validScholars(d);
+        && optStr(d, "story", 3000) && optList(d, "scholars", 30) && validScholars(d);
     }
-    // About page scholars: up to 20 of { name, role, bio, url, book, visiting }. Rules can't loop over a list,
-    // so each possible position is checked in turn.
+    // About page people (stored as `scholars` for history): up to 30 of { name, role, bio, url, book, group, photo },
+    // where group is scholar (or none), visiting, staff, board or volunteer, and photo names a doc in photos/.
+    // Rules can't loop over a list, so each possible position is checked in turn.
     function validScholar(x) {
-      return x is map && x.keys().hasOnly(["name", "role", "bio", "url", "book", "visiting"])
+      return x is map && x.keys().hasOnly(["name", "role", "bio", "url", "book", "visiting", "group", "photo"])
         && str(x.name, 1, 100) && optStr(x, "role", 80) && optStr(x, "bio", 600)
         && (!("url" in x) || (str(x.url, 9, 300) && x.url.matches("^https://.*")))
         && (!("book" in x) || (str(x.book, 9, 300) && x.book.matches("^https://.*")))
-        && optBool(x, "visiting");
+        && optBool(x, "visiting")
+        && (!("group" in x) || x.group in ["scholar", "visiting", "staff", "board", "volunteer"])
+        && (!("photo" in x) || (str(x.photo, 1, 60) && x.photo.matches("^[a-z0-9-]+$")));
     }
     function scholarAt(d, i) { return d.scholars.size() <= i || validScholar(d.scholars[i]); }
     function validScholars(d) {
       return !("scholars" in d) || (scholarAt(d, 0) && scholarAt(d, 1) && scholarAt(d, 2) && scholarAt(d, 3) && scholarAt(d, 4)
         && scholarAt(d, 5) && scholarAt(d, 6) && scholarAt(d, 7) && scholarAt(d, 8) && scholarAt(d, 9)
         && scholarAt(d, 10) && scholarAt(d, 11) && scholarAt(d, 12) && scholarAt(d, 13) && scholarAt(d, 14)
-        && scholarAt(d, 15) && scholarAt(d, 16) && scholarAt(d, 17) && scholarAt(d, 18) && scholarAt(d, 19));
+        && scholarAt(d, 15) && scholarAt(d, 16) && scholarAt(d, 17) && scholarAt(d, 18) && scholarAt(d, 19)
+        && scholarAt(d, 20) && scholarAt(d, 21) && scholarAt(d, 22) && scholarAt(d, 23) && scholarAt(d, 24)
+        && scholarAt(d, 25) && scholarAt(d, 26) && scholarAt(d, 27) && scholarAt(d, 28) && scholarAt(d, 29));
     }
 
     match /mosques/{m} {
@@ -155,6 +160,17 @@ service cloud.firestore {
         allow read: if true;
         allow create, update: if canEdit(m) && validAnnouncement(request.resource.data, m);
         allow delete: if canEdit(m);
+      }
+
+      // Photos of the people on the About page: one small JPEG each (resized in the browser), kept out of the mosque
+      // doc so ordinary pages don't download them. Public, like the About page.
+      match /photos/{p} {
+        allow read: if true;
+        allow create, update: if isOwner(m) && p.matches("^[a-z0-9-]{1,60}$")
+          && request.resource.data.keys().hasOnly(["mosque", "data", "updated"]) && request.resource.data.mosque == m
+          && request.resource.data.data is string && request.resource.data.data.size() <= 60000
+          && request.resource.data.data.matches("^data:image/jpeg;base64,[A-Za-z0-9+/=]+$");
+        allow delete: if isOwner(m);
       }
 
       // Spaces people can ask to book (hall, classrooms). Public, so the booking page can list them and show

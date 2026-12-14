@@ -94,6 +94,18 @@
     if (fresh.length) MH.store.set("ann-seen", seen.concat(fresh.map(a => a.id)).slice(-100));
   }
 
-  window.MH_CONTENT = { refresh, base, get loaded() { return !!saved; } };
+  // About page photos for one mosque: { id: "data:image/jpeg;base64,..." }. Fetched only by the pages that show them.
+  async function photos(mosqueId) {
+    const res = await fetch(`${ROOT}/mosques/${encodeURIComponent(mosqueId)}/photos?pageSize=100&key=${KEY}`);
+    if (!res.ok) throw new Error("photos " + res.status);
+    const out = {};
+    ((await res.json()).documents || []).forEach(d => {
+      const v = fields(d.fields || {}).data;
+      if (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v || "")) out[d.name.split("/").pop()] = v;
+    });
+    return out;
+  }
+
+  window.MH_CONTENT = { refresh, photos, base, get loaded() { return !!saved; } };
   if (location.protocol.startsWith("http")) window.addEventListener("load", () => setTimeout(refresh, 50));
 })();

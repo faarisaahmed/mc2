@@ -42,9 +42,21 @@
     const w = String(name).split(/\s+/).filter(x => x && !TITLES.test(x));
     return ((w[0] || "")[0] || "") + (w.length > 1 ? w[w.length - 1][0] : "");
   }
+  // People are stored on the mosque as `scholars`; group says where they go (older entries use visiting: true).
+  const groupOf = s => s.group || (s.visiting ? "visiting" : "scholar");
+  let pics = {}, picsFor = null;   // photo id -> small JPEG data URL, from MH_CONTENT.photos
+  const avatar = (s, cls) => pics[s.photo] ? `<img class="avatar${cls ? " " + cls : ""}" src="${pics[s.photo]}" alt="" width="52" height="52">`
+    : `<span class="avatar${cls ? " " + cls : ""}" aria-hidden="true">${e(initials(s.name).toUpperCase())}</span>`;
+  function personCard(s) {
+    return `<div class="card team-card"><div class="scholar-top">${avatar(s)}
+      <div><h3 translate="no">${e(s.name)}</h3>${s.role ? `<p class="muted small">${e(s.role)}</p>` : ""}</div></div>
+      ${s.bio ? `<p class="muted small" style="margin:6px 0 0">${e(s.bio)}</p>` : ""}</div>`;
+  }
+  const TEAM = [["staff", "Staff"], ["board", "Board"], ["volunteer", "Volunteers"]];
+
   function scholarCard(s) {
     return `<div class="card scholar">
-      <div class="scholar-top"><span class="avatar" aria-hidden="true">${e(initials(s.name).toUpperCase())}</span>
+      <div class="scholar-top">${avatar(s)}
         <div><h3 translate="no">${e(s.name)}</h3>${s.role ? `<p class="muted small">${e(s.role)}</p>` : ""}</div></div>
       ${s.bio ? `<p class="muted">${e(s.bio)}</p>` : ""}
       ${link(s.url) || link(s.book) ? `<div class="cta-row start" style="margin-top:14px">
@@ -58,7 +70,13 @@
     const m = Object.assign({ about: "", story: "", features: [], pillars: [], education: [], scholars: [], social: [] },
       MH_DATA.mosques.find(x => x.id === id) || MH_DATA.mosques[0]);
     const name = m.short || m.name, mosqueUrl = `mosque.html?id=${encodeURIComponent(m.id)}`;
-    const resident = (m.scholars || []).filter(s => s && s.name && !s.visiting), visiting = (m.scholars || []).filter(s => s && s.name && s.visiting);
+    const people = (m.scholars || []).filter(s => s && s.name), inGroup = g => people.filter(s => groupOf(s) === g);
+    const resident = inGroup("scholar"), visiting = inGroup("visiting"), team = TEAM.map(([g, t]) => [t, inGroup(g)]).filter(x => x[1].length);
+    // Photos live apart from the mosque (they're big), so fetch them once for mosques that have any.
+    if (m.live && picsFor !== m.id && people.some(s => s.photo) && location.protocol.startsWith("http")) {
+      picsFor = m.id;
+      MH_CONTENT.photos(m.id).then(p => { pics = p; render(); }).catch(() => {});
+    }
     document.title = `About ${m.name} · MasjidHub`;
     document.getElementById("sub-name").textContent = `About ${name}`;
 
@@ -80,9 +98,16 @@
           ${resident.some(s => link(s.book)) ? `<p class="lead">Questions about faith, family or life? Book a private session.</p>` : ""}</div>
         ${resident.length ? `<div class="grid">${resident.map(scholarCard).join("")}</div>` : `<p class="muted">${e(name)} hasn't listed its scholars on MasjidHub yet.</p>`}
         ${visiting.length ? `<h3 style="margin:34px 0 14px;font-size:1.25rem">Visiting scholars</h3>
-          <ul class="visiting" role="list">${visiting.map(s => `<li><span class="avatar sm" aria-hidden="true">${e(initials(s.name).toUpperCase())}</span><span translate="no">${e(s.name)}</span></li>`).join("")}</ul>` : ""}
+          <ul class="visiting" role="list">${visiting.map(s => `<li>${avatar(s, "sm")}<span translate="no">${e(s.name)}</span></li>`).join("")}</ul>` : ""}
       </div>
     </section>
+
+    ${team.length ? `<section class="section" style="padding-top:0">
+      <div class="wrap">
+        <div class="section-head"><p class="eyebrow">Our team</p><h2 class="title">The people behind ${e(name)}.</h2></div>
+        ${team.map(([t, list]) => `<h3 style="margin:26px 0 14px;font-size:1.25rem">${t}</h3><div class="grid">${list.map(personCard).join("")}</div>`).join("")}
+      </div>
+    </section>` : ""}
 
     ${m.pillars.length ? `<section class="section alt">
       <div class="wrap">

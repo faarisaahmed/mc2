@@ -566,6 +566,8 @@ details.more[open] summary::before{content:"– "}
 .avatar{flex:none;width:52px;height:52px;border-radius:50%;background:var(--green);color:var(--gold-bright);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:1.3rem}
 /* About page (about.html): scholars */
 .avatar.sm{width:40px;height:40px;font-size:1rem}
+img.avatar{object-fit:cover;background:var(--tile)}
+.team-card{padding:18px 20px}
 .cta-row.start{justify-content:flex-start;gap:16px}
 .scholar-top{display:flex;gap:14px;align-items:center;margin-bottom:6px}
 .scholar-top h3{margin:0}
@@ -575,6 +577,10 @@ details.more[open] summary::before{content:"– "}
 .sch-set{border:0;padding:0;margin:0 0 16px;min-width:0}
 .sch-set legend{font-weight:700;font-size:.97rem;padding:0;margin-bottom:6px}
 .sch-row{border:1px solid var(--line);border-radius:16px;padding:14px 14px 4px;margin:12px 0}
+.sch-photo{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.sch-photo img{width:64px;height:64px;border-radius:50%;object-fit:cover}
+.sch-photo .avatar{width:64px;height:64px}
+.sch-photo>div{display:flex;gap:8px;flex-wrap:wrap}
 /* Get involved page (involved.html) */
 .involve-cta{display:flex;align-items:center;gap:16px;margin-top:22px;flex-wrap:wrap}
 .involve-cta>div{flex:1 1 240px}
