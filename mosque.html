@@ -84,9 +84,9 @@
 
     <section class="section alt">
       <div class="wrap">
-        <div class="section-head" style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><div><p class="eyebrow">Next two weeks</p><h2 class="title">Upcoming at ${e(m.short)}</h2></div><a class="chev" href="events.html">All events</a></div>
+        <div class="section-head" style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><div><p class="eyebrow">Next two weeks</p><h2 class="title">Upcoming at ${e(m.short)}</h2></div><div style="display:flex;gap:6px 18px;flex-wrap:wrap"><a class="chev" href="involved.html?id=${encodeURIComponent(m.id)}">Ways to help</a><a class="chev" href="events.html">All events</a></div></div>
         <div class="grid" id="mosque-events">${upcoming.length ? "" : `<p class="muted">No events in the next two weeks.</p>`}${upcoming.map(x => `<div class="card"><a class="card-link" href="events.html?ev=${encodeURIComponent(x.key)}">
-          <span class="pill">${x.start.toLocaleDateString(MH.uiLocale(), { weekday: "short", month: "short", day: "numeric" })} · ${MH.fmtTime(x.start)}</span>
+          <span class="tags" style="display:flex;flex-wrap:wrap;gap:6px"><span class="pill">${x.start.toLocaleDateString(MH.uiLocale(), { weekday: "short", month: "short", day: "numeric" })} · ${MH.fmtTime(x.start)}</span>${MH.isVolunteer(x) ? `<span class="pill vol">${MH.icon("hand")} Volunteer</span>` : ""}</span>
           <h3 style="margin-top:10px">${e(x.title)}</h3><p class="muted small">${e(x.desc)}</p><p class="small">${MH.ageLabel(x)}${MH.audienceLabel(x) ? " · " + MH.audienceLabel(x) : ""}</p></a>
           ${MH.eventActions(x)}</div>`).join("")}</div>
       </div>
