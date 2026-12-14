@@ -269,8 +269,11 @@
   const acceptInvite = wrap(async inv => {
     const { fs, db, auth } = await load();
     const u = auth.currentUser, email = u.email.toLowerCase();
-    await fs.setDoc(fs.doc(db, "mosques", inv.mosque, "members", u.uid), { uid: u.uid, email, name: u.displayName || "", role: inv.role, added: fs.serverTimestamp() });
-    await fs.deleteDoc(fs.doc(db, "mosques", inv.mosque, "invites", email));
+    // One write: join and use up the invite together, so a leftover invite can't be used to rejoin later.
+    const b = fs.writeBatch(db);
+    b.set(fs.doc(db, "mosques", inv.mosque, "members", u.uid), { uid: u.uid, email, name: u.displayName || "", role: inv.role, added: fs.serverTimestamp() });
+    b.delete(fs.doc(db, "mosques", inv.mosque, "invites", email));
+    await b.commit();
   });
   const declineInvite = wrap(async inv => {
     const { fs, db, auth } = await load();
@@ -280,8 +283,10 @@
   const acceptAdminInvite = wrap(async inv => {
     const { fs, db, auth } = await load();
     const u = auth.currentUser, email = u.email.toLowerCase();
-    await fs.setDoc(fs.doc(db, "admins", u.uid), { uid: u.uid, email, name: u.displayName || "", perms: inv.perms, added: fs.serverTimestamp() });
-    await fs.deleteDoc(fs.doc(db, "adminInvites", email));
+    const b = fs.writeBatch(db);   // one write, like acceptInvite
+    b.set(fs.doc(db, "admins", u.uid), { uid: u.uid, email, name: u.displayName || "", perms: inv.perms, added: fs.serverTimestamp() });
+    b.delete(fs.doc(db, "adminInvites", email));
+    await b.commit();
   });
   const declineAdminInvite = wrap(async () => {
     const { fs, db, auth } = await load();
