@@ -741,6 +741,8 @@
   ];
 
   let fitNav = () => {};   // set by renderChrome
+  // Early-access feedback (the users questionnaire, a Google Form). Linked from the phone menu and the footer on every page.
+  const FEEDBACK = "https://forms.gle/wDNX4bUSS5LfVQRZ8";
   function renderChrome() {
     const here = location.pathname.split("/").pop() || "index.html";
     const section = NAV.find(g => g.pages.some(p => p[0] === here) || (g.also || []).includes(here));
@@ -752,7 +754,7 @@
     if (iosApp) header.classList.add("has-back");
     header.innerHTML = `<div class="wrap">
       ${backBtn}<a class="logo" href="index.html" aria-label="MasjidHub home">${LOGO}<span>MasjidHub</span></a>
-      <nav class="links" id="mh-links" aria-label="Main">${here !== "index.html" ? `<a href="index.html" class="home-link">${icon("home")}Home</a>` : ""}${NAV.map(g => `<a href="${g.pages[0][0]}"${g === section ? ' aria-current="page"' : ""}>${icon(g.ic)}${g.t}${g.preview ? `<span class="nav-tag">Preview</span>` : ""}</a>`).join("")}</nav>
+      <nav class="links" id="mh-links" aria-label="Main">${here !== "index.html" ? `<a href="index.html" class="home-link">${icon("home")}Home</a>` : ""}${NAV.map(g => `<a href="${g.pages[0][0]}"${g === section ? ' aria-current="page"' : ""}>${icon(g.ic)}${g.t}${g.preview ? `<span class="nav-tag">Preview</span>` : ""}</a>`).join("")}<a href="${FEEDBACK}" class="fb-link" target="_blank" rel="noopener">${icon("mail")}Send feedback</a></nav>
       <div class="tools">
         ${READY.length > 1 ? `<button class="icon-btn lang-btn" id="mh-lang" title="Language" aria-label="Change language" aria-haspopup="menu">${icon("globe")}<span class="lbl" translate="no">${langOf().name}</span></button>` : ""}
         <button class="icon-btn" id="mh-text" title="Text size" aria-label="Change text size">${icon("text")}</button>
@@ -770,7 +772,7 @@
       sub.classList.add("sr-only");
     }
     const style = document.createElement("style");
-    style.textContent = "@media (min-width:981px){.gnav:not(.compact) .home-link{display:none}}";
+    style.textContent = "@media (min-width:981px){.gnav:not(.compact) .home-link,.gnav:not(.compact) .fb-link{display:none}}";
     document.head.appendChild(style);
     // On wide screens the menu links sit in the top bar. If they don't fit (larger text, longer
     // translations), switch to the phone menu button instead of letting the bar run off the screen.
@@ -815,7 +817,7 @@
         <div><h2>Pray</h2><a href="prayer.html">Prayer Times</a><a href="qibla.html">Qibla Finder</a><a href="calendar.html">Islamic Calendar</a></div>
         <div><h2>Connect</h2><a href="events.html">Events</a><a href="community.html">Community</a><a href="planner.html">AI Day Planner</a></div>
         <div><h2>Mosques</h2><a href="map.html">Mosques Near You</a><a href="mosque.html">MCGP</a><a href="join.html">For Mosques</a><a href="admin.html">For mosque admins</a></div>
-        <div><h2>Give</h2><a href="donate.html">Donate</a><a href="involved.html">Volunteer or get help</a><a href="https://github.com/faarisaahmed/mc2">About this project</a></div>
+        <div><h2>Give</h2><a href="donate.html">Donate</a><a href="involved.html">Volunteer or get help</a><a href="https://github.com/faarisaahmed/mc2">About this project</a><a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a></div>
       </div>
       <div class="legal"><span>MasjidHub is in early access. Muslim Center of Greater Princeton details come from <a style="display:inline" href="https://themuslimcenter.org">themuslimcenter.org</a>. Confirm times with your mosque.</span><span><a style="display:inline" href="privacy.html">Privacy</a> · <a style="display:inline" href="terms.html">Terms</a> · Mosque data © OpenStreetMap contributors · Map tiles © Esri</span></div>
     </div>`;
