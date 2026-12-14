@@ -119,4 +119,42 @@ function changeEmail({ name, items, accountUrl }) {
   return { subject, html: frame("Event changed", body, footer), text };
 }
 
-module.exports = { inviteEmail, applicationEmail, reminderEmail, changeEmail };
+// A mosque's answer to a request to book its hall or a room (book.html). status: "approved" or "declined";
+// wasApproved: it had been approved, so declining now cancels it.
+function twelveHour(hm) {
+  const [h, m] = hm.split(":").map(Number);
+  return `${(h % 12) || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+}
+function bookingEmail({ status, wasApproved, name, mosqueName, spaceName, date, start, end, purpose, reply, bookUrl, repliesToMosque }) {
+  const first = name ? " " + esc(name.split(" ")[0]) : "";
+  const when = `${longDate(date)}, ${twelveHour(start)} to ${twelveHour(end)}`;
+  const what = `<div style="margin:0 0 16px;padding:14px 16px;border-radius:12px;background:${BG}">
+    <div style="font-size:16px;font-weight:700;line-height:1.4">${esc(spaceName)} · ${esc(mosqueName)}</div>
+    <div style="font-size:15px;line-height:1.6;color:${MUTED}">${esc(when)}${purpose ? " · " + esc(purpose) : ""}</div></div>`;
+  let subject, lead, after, eyebrow;
+  if (status === "approved") {
+    eyebrow = "Booking approved";
+    subject = `Approved: your booking at ${mosqueName}`;
+    lead = `Good news: ${esc(mosqueName)} approved your request.`;
+    after = "If your plans change, cancel from the booking page so the time is free for others.";
+  } else if (wasApproved) {
+    eyebrow = "Booking cancelled";
+    subject = `Cancelled: your booking at ${mosqueName}`;
+    lead = `${esc(mosqueName)} had to cancel your booking. We're sorry for the trouble.`;
+    after = "You can ask for another date on the booking page.";
+  } else {
+    eyebrow = "Booking request";
+    subject = `About your booking request at ${mosqueName}`;
+    lead = `${esc(mosqueName)} isn't able to host this one.`;
+    after = "You can ask for another date or space on the booking page.";
+  }
+  const body = para(`Assalamu alaikum${first},`) + para(lead) + what
+    + (reply ? para(`A note from ${esc(mosqueName)}:`) + quote(reply) : "")
+    + para(`${after} <a href="${esc(bookUrl)}" style="color:${GREEN};font-weight:700">Open the booking page</a>`, true)
+    + (repliesToMosque ? para(`To reply to ${esc(mosqueName)}, just reply to this email.`, true) : "");
+  const text = `Assalamu alaikum${name ? " " + name.split(" ")[0] : ""},\n\n${lead.replace(/<[^>]+>/g, "")}\n\n${spaceName} · ${mosqueName}\n${when}${purpose ? " · " + purpose : ""}\n\n`
+    + (reply ? `A note from ${mosqueName}:\n${reply}\n\n` : "") + `${after}\n${bookUrl}` + (repliesToMosque ? `\n\nTo reply to ${mosqueName}, just reply to this email.` : "");
+  return { subject, html: frame(eyebrow, body, "You're getting this because you asked to book a space through MasjidHub."), text };
+}
+
+module.exports = { inviteEmail, applicationEmail, reminderEmail, changeEmail, bookingEmail };

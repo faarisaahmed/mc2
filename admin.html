@@ -722,7 +722,7 @@
     const f = (id, label, v, type, hint, extra) => `<div class="field"><label for="${id}">${label}</label><input id="${id}" type="${type || "text"}" value="${e(v == null ? "" : v)}"${extra || ""}>${hint ? `<span class="hint">${hint}</span>` : ""}</div>`;
 
     pane(`<div class="panel"><h2 class="panel-h">${MH.icon("calendar")} Booking requests</h2>
-        <p class="small muted">From your <a href="book.html?id=${encodeURIComponent(current.id)}" target="_blank" rel="noopener">booking page</a>. People see your answer and reply there when they sign in; email them as well if it's soon. Their details are private to your mosque's team.</p>
+        <p class="small muted">From your <a href="book.html?id=${encodeURIComponent(current.id)}" target="_blank" rel="noopener">booking page</a>. ${MH_DB.SERVER_EMAILS ? "When you approve, decline or cancel, we email them your answer and reply, and they can reply to your mosque's public email." : "People see your answer and reply there when they sign in; email them as well if it's soon."} Their details are private to your mosque's team.</p>
         ${spaces.length ? group("To review", toReview, "Nothing waiting.") + group("Coming up", upcoming, "No approved bookings coming up.") + (closed.length ? group("Past, declined and cancelled", closed, "") : "")
           : `<p class="muted" style="margin:0">Add a space below to start taking requests.</p>`}</div>
       <div class="panel" style="margin-top:18px"><h2 class="panel-h">${MH.icon("mosque")} Spaces people can book</h2>

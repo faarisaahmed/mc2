@@ -12,7 +12,7 @@ const { initializeApp } = require("firebase-admin/app");
 const { getAuth } = require("firebase-admin/auth");
 const { getFirestore } = require("firebase-admin/firestore");
 const nodemailer = require("nodemailer");
-const { inviteEmail, applicationEmail, reminderEmail, changeEmail } = require("./email");
+const { inviteEmail, applicationEmail, reminderEmail, changeEmail, bookingEmail } = require("./email");
 
 initializeApp();
 const SITE = "https://faarisaahmed.github.io/mc2/";
@@ -176,5 +176,21 @@ exports.moveSignups = onDocumentWritten({ document: "mosques/{mosque}/events/{ev
 });
 
 // Calendar assistant for mosque teams (a test feature): see assistant.js.
+// Booking requests (book.html): when the mosque approves, declines or cancels one, email the person who asked.
+// Replies go to the mosque's public email when it has one.
+exports.emailBookingUpdate = onDocumentUpdated({ document: "mosques/{mosque}/bookings/{id}", ...opts }, async event => {
+  const before = event.data.before.data(), after = event.data.after.data();
+  if (!after || !after.email || before.status === after.status || !["approved", "declined"].includes(after.status)) return;
+  const m = await getFirestore().doc("mosques/" + event.params.mosque).get();
+  const md = m.exists ? m.data() : {};
+  const replyTo = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(md.email || "") ? md.email : undefined;
+  await send(after.email, bookingEmail({
+    status: after.status, wasApproved: before.status === "approved", name: after.name, mosqueName: md.name || "The mosque",
+    spaceName: after.spaceName || "Your space", date: after.date, start: after.start, end: after.end, purpose: after.purpose,
+    reply: after.reply || "", bookUrl: SITE + "book.html?id=" + encodeURIComponent(event.params.mosque), repliesToMosque: !!replyTo
+  }), replyTo);
+  logger.info("Sent booking update", { mosque: event.params.mosque, status: after.status });
+});
+
 exports.assistant = require("./assistant").assistant;
 exports.planner = require("./assistant").planner;
