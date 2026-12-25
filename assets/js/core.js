@@ -737,11 +737,8 @@
     { t: "AI Planner", ic: "sparkle", pages: [["planner.html", "Planner"]] },
     { t: "Mosques", ic: "pin", pages: [["map.html", "Map"], ["join.html", "For mosques"]], also: ["mosque.html", "about.html", "book.html"] },
     { t: "Community", ic: "chat", preview: true, pages: [["community.html", "Community"]] },
-    { t: "Donate", ic: "heart", preview: true, pages: [["donate.html", "Donate"]], also: ["support.html"] }
+    { t: "Donate", ic: "heart", preview: true, pages: [["donate.html", "Your masjid"], ["support.html", "Our team"]] }
   ];
-  // Tips for the team (support.html) appear in the Donate tabs and the footer once data.js has a link for them.
-  const TIPS = /^https:\/\//.test((MH_DATA.team || {}).supportUrl || "");
-  if (TIPS) NAV.find(g => g.t === "Donate").pages = [["donate.html", "Your masjid"], ["support.html", "Our team"]];
 
   let fitNav = () => {};   // set by renderChrome
   // Early-access feedback (the users questionnaire, a Google Form). Linked from the phone menu and the footer on every page.
@@ -757,7 +754,7 @@
     if (iosApp) header.classList.add("has-back");
     header.innerHTML = `<div class="wrap">
       ${backBtn}<a class="logo" href="index.html" aria-label="MasjidHub home">${LOGO}<span>MasjidHub</span></a>
-      <nav class="links" id="mh-links" aria-label="Main">${here !== "index.html" ? `<a href="index.html" class="home-link">${icon("home")}Home</a>` : ""}${NAV.map(g => `<a href="${g.pages[0][0]}"${g === section ? ' aria-current="page"' : ""}>${icon(g.ic)}${g.t}${g.preview ? `<span class="nav-tag">Preview</span>` : ""}</a>`).join("")}<a href="${FEEDBACK}" class="fb-link" target="_blank" rel="noopener">${icon("mail")}Send feedback</a></nav>
+      <nav class="links" id="mh-links" aria-label="Main">${here !== "index.html" ? `<a href="index.html" class="home-link">${icon("home")}Home</a>` : ""}${NAV.map(g => `<a href="${g.pages[0][0]}"${g === section ? ' aria-current="page"' : ""}>${icon(g.ic)}${g.t}${g.preview ? `<span class="nav-tag">Preview</span>` : ""}</a>`).join("")}<a href="support.html" class="fb-link">${icon("smile")}Support our team</a><a href="${FEEDBACK}" class="fb-link" target="_blank" rel="noopener">${icon("mail")}Send feedback</a></nav>
       <div class="tools">
         ${READY.length > 1 ? `<button class="icon-btn lang-btn" id="mh-lang" title="Language" aria-label="Change language" aria-haspopup="menu">${icon("globe")}<span class="lbl" translate="no">${langOf().name}</span></button>` : ""}
         <button class="icon-btn" id="mh-text" title="Text size" aria-label="Change text size">${icon("text")}</button>
@@ -820,7 +817,7 @@
         <div><h2>Pray</h2><a href="prayer.html">Prayer Times</a><a href="qibla.html">Qibla Finder</a><a href="calendar.html">Islamic Calendar</a></div>
         <div><h2>Connect</h2><a href="events.html">Events</a><a href="community.html">Community</a><a href="planner.html">AI Day Planner</a></div>
         <div><h2>Mosques</h2><a href="map.html">Mosques Near You</a><a href="mosque.html">MCGP</a><a href="join.html">For Mosques</a><a href="admin.html">For mosque admins</a></div>
-        <div><h2>Give</h2><a href="donate.html">Donate</a>${TIPS ? `<a href="support.html">Support our team</a>` : ""}<a href="involved.html">Volunteer or get help</a><a href="https://github.com/faarisaahmed/mc2">About this project</a><a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a></div>
+        <div><h2>Give</h2><a href="donate.html">Donate</a><a href="support.html">Support our team</a><a href="involved.html">Volunteer or get help</a><a href="https://github.com/faarisaahmed/mc2">About this project</a><a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a></div>
       </div>
       <div class="legal"><span>MasjidHub is in early access. Muslim Center of Greater Princeton details come from <a style="display:inline" href="https://themuslimcenter.org">themuslimcenter.org</a>. Confirm times with your mosque.</span><span><a style="display:inline" href="privacy.html">Privacy</a> · <a style="display:inline" href="terms.html">Terms</a> · <a style="display:inline" href="mailto:masjidhubteam@gmail.com">Contact us</a> · Mosque data © OpenStreetMap contributors · Map tiles © Esri</span></div>
     </div>`;
