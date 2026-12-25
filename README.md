@@ -177,6 +177,7 @@ The team asked for a demo that needs no paid keys. Here is exactly what is real.
 | AI Day Planner | **Demo engine.** A rule-based planner that runs in the browser with no API key. It really checks prayer windows, but it is not a large language model. |
 | Community chat | **Demo.** Messages stay in your browser. Sample posts are labelled. "Ask the Imam" never invents answers from a real person. |
 | Donations | **Demo.** No card details are collected and nothing is charged. Every donate screen links to MCGP's real donation page. |
+| Tips for the team (`support.html`) | **Off until a link is set.** Put the team's Buy Me a Coffee (or similar) link in `team.supportUrl` in `data.js` and an "Our team" tab appears under Donate. Payment happens on that site, never on MasjidHub. |
 | Languages | **English only for now.** The site is built for translation (right-to-left included), and a language appears in the menu once its translation file exists and a fluent speaker has checked it. |
 | For mosques page, privacy policy, terms | **Real.** `join.html` explains what a mosque gets, how joining works and pricing (free during early access), then holds the application form. `privacy.html` and `terms.html` are linked from the footer and the Account page; update them when what we store changes. |
 | Add your mosque | **Real.** Applications are sent to the MasjidHub team (Firebase Firestore) for review. A copy stays in your browser so the mosque shows on your map as "pending", and you can withdraw it. |
@@ -252,6 +253,7 @@ after: "isha", mins: 60          // starts ~20 min after Isha, lasts 60 min; add
 ├── map.html              Mosques near you (Leaflet)
 ├── join.html             Add your mosque (sends applications to Firestore)
 ├── donate.html           Donations and zakat calculator
+├── support.html          Tips for the MasjidHub team (hidden until data.js has a link)
 ├── mosque.html           Mosque profile page (iqamah, announcements, events)
 ├── account.html          Sign in, synced settings, notifications, your sign-ups
 ├── admin.html            Mosque dashboard (role-based)

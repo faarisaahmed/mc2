@@ -737,8 +737,11 @@
     { t: "AI Planner", ic: "sparkle", pages: [["planner.html", "Planner"]] },
     { t: "Mosques", ic: "pin", pages: [["map.html", "Map"], ["join.html", "For mosques"]], also: ["mosque.html", "about.html", "book.html"] },
     { t: "Community", ic: "chat", preview: true, pages: [["community.html", "Community"]] },
-    { t: "Donate", ic: "heart", preview: true, pages: [["donate.html", "Donate"]] }
+    { t: "Donate", ic: "heart", preview: true, pages: [["donate.html", "Donate"]], also: ["support.html"] }
   ];
+  // Tips for the team (support.html) appear in the Donate tabs and the footer once data.js has a link for them.
+  const TIPS = /^https:\/\//.test((MH_DATA.team || {}).supportUrl || "");
+  if (TIPS) NAV.find(g => g.t === "Donate").pages = [["donate.html", "Your masjid"], ["support.html", "Our team"]];
 
   let fitNav = () => {};   // set by renderChrome
   // Early-access feedback (the users questionnaire, a Google Form). Linked from the phone menu and the footer on every page.
@@ -817,7 +820,7 @@
         <div><h2>Pray</h2><a href="prayer.html">Prayer Times</a><a href="qibla.html">Qibla Finder</a><a href="calendar.html">Islamic Calendar</a></div>
         <div><h2>Connect</h2><a href="events.html">Events</a><a href="community.html">Community</a><a href="planner.html">AI Day Planner</a></div>
         <div><h2>Mosques</h2><a href="map.html">Mosques Near You</a><a href="mosque.html">MCGP</a><a href="join.html">For Mosques</a><a href="admin.html">For mosque admins</a></div>
-        <div><h2>Give</h2><a href="donate.html">Donate</a><a href="involved.html">Volunteer or get help</a><a href="https://github.com/faarisaahmed/mc2">About this project</a><a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a></div>
+        <div><h2>Give</h2><a href="donate.html">Donate</a>${TIPS ? `<a href="support.html">Support our team</a>` : ""}<a href="involved.html">Volunteer or get help</a><a href="https://github.com/faarisaahmed/mc2">About this project</a><a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a></div>
       </div>
       <div class="legal"><span>MasjidHub is in early access. Muslim Center of Greater Princeton details come from <a style="display:inline" href="https://themuslimcenter.org">themuslimcenter.org</a>. Confirm times with your mosque.</span><span><a style="display:inline" href="privacy.html">Privacy</a> · <a style="display:inline" href="terms.html">Terms</a> · <a style="display:inline" href="mailto:masjidhubteam@gmail.com">Contact us</a> · Mosque data © OpenStreetMap contributors · Map tiles © Esri</span></div>
     </div>`;

@@ -2,6 +2,9 @@
    Mosque and event details for MCGP come from themuslimcenter.org.
    Anything marked `sample: true` has a placeholder time because the source didn't list one. */
 window.MH_DATA = {
+  // Tips for the MasjidHub team (support.html), not for a mosque. Paste the team's Buy Me a Coffee, Ko-fi or similar
+  // https:// link here. While it's empty, the "Our team" tab and the footer link stay hidden.
+  team: { supportUrl: "" },
   mosques: [
     {
       id: "mcgp",
