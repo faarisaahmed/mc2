@@ -45,7 +45,7 @@ function datesOf(ev, from, to) {
   if (!ev.recur || !isDate(ev.recur.from) || !isDate(ev.recur.to)) return [];
   const out = [], start = ev.recur.from, every = ev.recur.every || 1;
   for (let d = from > start ? from : start; d <= to && d <= ev.recur.to && out.length < 60; d = addDays(d, 1)) {
-    if (ev.recur.days.includes(weekday(d)) && Math.round((toDate(d) - toDate(start)) / (7 * 86400000)) % every === 0) out.push(d);   // rounded, like core.js
+    if (ev.recur.days.includes(weekday(d)) && Math.floor(Math.round((toDate(d) - toDate(start)) / 86400000) / 7) % every === 0) out.push(d);   // full weeks, like core.js
   }
   return out;
 }

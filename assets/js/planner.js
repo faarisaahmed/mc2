@@ -9,7 +9,7 @@
   const T_OR_WORD = `(?:${TIME}|noon|midnight)`;
   const NUM = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, half: 0.5 };
 
-  function hhmm(day, mins) { const d = new Date(day); d.setHours(0, 0, 0, 0); return new Date(d.getTime() + mins * M); }
+  function hhmm(day, mins) { const d = new Date(day); d.setHours(0, mins, 0, 0); return d; }   // clock time, so it is right on the days the clocks change
   function minsOf(d) { return d.getHours() * 60 + d.getMinutes(); }
 
   // Convert one matched time to minutes after midnight, guessing am/pm the way people talk.
@@ -138,7 +138,7 @@
       return true;
     }).map(b => ({ label: b.label, start: hhmm(day, b.start), end: hhmm(day, b.end), kind: "busy", raw: b.raw }));
     if (unplaced.length) notes.push({ ic: "info", t: `I couldn't find a time for: “${unplaced.join("”, “")}”. Try adding a time, like “at 4pm”.` });
-    return { blocks: out.sort((a, b) => a.start - b.start), wake: wake != null ? hhmm(day, wake) : null, sleep: sleep != null ? hhmm(day, sleep) : null, notes };
+    return { blocks: out.sort((a, b) => a.start - b.start), wake: wake != null ? hhmm(day, wake) : null, sleep: sleep != null ? hhmm(day, sleep) : null, notes, unplaced };
   }
 
   function overlaps(a, b) { return a.start < b.end && b.start < a.end; }
@@ -227,7 +227,7 @@
 
     // Event suggestions
     const dayStart = new Date(day); dayStart.setHours(0, 0, 0, 0);
-    const dayEnd = new Date(dayStart.getTime() + 86400000);
+    const dayEnd = hhmm(day, 1440);
     const all = MH.occurrences(dayStart, dayEnd);
     // Events the person said "I'm going" or "Volunteer" to (mh:rsvps, kept in sync by db.js) are always in the plan,
     // even if they no longer match the age or interests they picked.
@@ -259,7 +259,8 @@
         picked.push(Object.assign({}, e, { why: `${likes.length ? "Matches your interest in " + likes.join(" & ") + ". " : ""}${MH.ageLabel(e)}. You're free then, with time to get there.` }));
         taken.push(e);
       });
-    going.concat(picked).forEach(e => items.push({ kind: "event", going: !!e.going, label: e.title, start: e.start, end: e.end, why: e.why, key: e.key, place: e.place }));
+    // My Day shows suggestions in their own box, so the person decides what goes in: opts.suggestOnly keeps them out.
+    going.concat(opts.suggestOnly ? [] : picked).forEach(e => items.push({ kind: "event", going: !!e.going, label: e.title, start: e.start, end: e.end, why: e.why, key: e.key, place: e.place }));
 
     items.sort((a, b) => a.start - b.start || (a.kind === "prayer" ? -1 : 1));
     if (parsed.sleep) items.push({ kind: "free", label: "Sleep", start: parsed.sleep, end: parsed.sleep, why: "Rest well. The Prophet ﷺ disliked sleeping before Isha and talking late after it (Sahih al-Bukhari 568)." });
@@ -268,9 +269,10 @@
     summary.push(fit === 5 ? { ic: "check", t: "All five prayers fit into your day." } : { ic: "alert", t: `${fit} of 5 prayers fit on their own. ${missed.join(" and ")} need${missed.length > 1 ? "" : "s"} a short break (in red below).` });
     if (day.getDay() === 5) summary.push({ ic: "mosque", t: "It's Friday. Jumu'ah replaces Dhuhr, so I set aside 50 minutes for the khutbah and prayer." });
     if (going.length) summary.push({ ic: "check", t: going.length > 1 ? `You're signed up for ${going.length} events this day, so I added them.` : "You're signed up for an event this day, so I added it." });
-    if (picked.length) summary.push({ ic: "sparkle", t: `I found ${picked.length} event${picked.length > 1 ? "s" : ""} that fit your free time${MH.prefs.age || MH.prefs.interests.length ? " and your profile" : ""}.` });
+    if (opts.suggestOnly) { /* shown separately */ }
+    else if (picked.length) summary.push({ ic: "sparkle", t: `I found ${picked.length} event${picked.length > 1 ? "s" : ""} that fit your free time${MH.prefs.age || MH.prefs.interests.length ? " and your profile" : ""}.` });
     else summary.push({ ic: "info", t: MH.prefs.age || MH.prefs.interests.length ? "No events fit your free time today. Try another day." : "Tip: tap Personalize to add your age and interests, and I'll suggest events." });
-    return { items, notes: summary.concat(notes), times: t };
+    return { items, notes: summary.concat(notes), times: t, suggestions: picked, fit, missed };
   }
 
   window.MHPlanner = { plan, parseSchedule };

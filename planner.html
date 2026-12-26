@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Day Planner · MasjidHub</title>
-<meta name="description" content="Type your schedule and get a day planned around the five prayers and events that suit you.">
+<title>My Day · MasjidHub</title>
+<meta name="description" content="Tap what you are doing today and see your day with every prayer fitted in.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MasjidHub">
-<meta property="og:title" content="AI Day Planner · MasjidHub">
-<meta property="og:description" content="Type your schedule and get a day planned around the five prayers and events that suit you.">
+<meta property="og:title" content="My Day · MasjidHub">
+<meta property="og:description" content="Tap what you are doing today and see your day with every prayer fitted in.">
 <meta property="og:image" content="https://faarisaahmed.github.io/mc2/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -27,63 +27,33 @@
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
-<div class="subnav"><div class="wrap"><h1>AI Day Planner</h1><div class="right"><span class="ai-badge" id="mode-badge"><i data-ic="sparkle"></i> Demo<span class="hide-sm"> mode · no key needed</span></span></div></div></div>
+<div class="subnav"><div class="wrap"><h1>My Day</h1></div></div>
 <main>
-  <section class="tile dark" style="padding:48px 22px 52px">
-    <p class="eyebrow">Your personal planner</p>
-    <h2 class="title">Tell me about your day.<br>I'll fit in every prayer.</h2>
-    <p class="lead">Write it the way you'd text a friend. I'll handle the rest.</p>
-  </section>
-
-  <section class="section" style="padding-top:40px">
-    <div class="wrap two-col plan-cols">
-      <div class="panel">
-        <form id="form">
-          <div class="field">
-            <label for="day">Which day?</label>
-            <input type="date" id="day" required>
-          </div>
-          <div class="field">
-            <label for="text">Your schedule</label>
-            <textarea id="text" placeholder="e.g. School 8 to 3, soccer at 4:30, homework after dinner, sleep at 10:30"></textarea>
-            <span class="hint">Use times like “9-5”, “at 4pm”, “after dinner”, “for 2 hours”, “wake up at 7”, or “sleep at 11”.</span>
-          </div>
-          <div class="field"><span class="label">Or start from an example</span>
-            <div class="chips" id="examples">
-              <button type="button" class="chip" data-t="School 8 to 3, basketball 4-5:30, homework after dinner, sleep at 10"><i data-ic="grad"></i> Student</button>
-              <button type="button" class="chip" data-t="Work 9-5pm, gym at 6 for an hour, sleep at 11"><i data-ic="briefcase"></i> Office job</button>
-              <button type="button" class="chip" data-t="Shift 7am to 7pm, sleep at 10:30"><i data-ic="clock"></i> Long shift</button>
-              <button type="button" class="chip" data-t="Drop kids at school 8:15, groceries at 10, pick up kids at 3, dinner, sleep at 10"><i data-ic="users"></i> Parent</button>
-              <button type="button" class="chip" data-t="Walk in the morning for an hour, doctor at 11:30, nap 2-3, sleep at 9:30"><i data-ic="sun"></i> Retired</button>
-            </div>
-          </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-            <button class="btn" type="submit"><i data-ic="sparkle"></i> Plan my day</button>
-            <button class="btn ghost wrap" type="button" id="profile">Personalize (age &amp; interests)</button>
-          </div>
-          <p class="small muted" id="who" style="margin:12px 0 0"></p>
-          <div class="smart" id="smart"></div>
-        </form>
-      </div>
-
-      <div class="panel" id="out" aria-live="polite">
-        <div class="empty" style="padding:30px 10px">
-          <i data-ic="calendar"></i>
-          <p style="margin:6px 0 0">Your plan will show up here.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section alt" id="how">
+  <section class="section" style="padding:26px 0 56px">
     <div class="wrap">
-      <div class="section-head"><p class="eyebrow">How it works</p><h2 class="title">Smart, simple, and private.</h2></div>
-      <div class="grid">
-        <div class="card"><h3>1. Understands everyday words</h3><p class="muted">“8 to 3” means 8am–3pm. “After dinner” follows Maghrib. “Sleep at 10” means 10pm.</p></div>
-        <div class="card"><h3>2. Knows each prayer's window</h3><p class="muted">Every prayer can be prayed from its adhan until the next time limit. If you're busy at the adhan, it finds the first free moment before the window closes.</p></div>
-        <div class="card"><h3>3. Suggests events for you</h3><p class="muted">It looks at your age, interests, and free time, and leaves 20 minutes to get there. Events you've signed up for are always added.</p></div>
-        <div class="card"><h3>4. Stays on your device</h3><p class="muted">The planner runs in your browser with no account, and your schedule is never sent anywhere. The one exception is smart mode, a test that sends what you type to Claude to read.</p></div>
+      <div class="no-print">
+        <h2 class="title" style="font-size:clamp(1.7rem,4vw,2.5rem)">What are you doing?</h2>
+        <p class="lead" style="margin:6px 0 20px">Tap it below. Every prayer is fitted in for you.</p>
+        <div class="day-strip" id="days" role="group" aria-label="Which day?"></div>
+        <label class="sr-only" for="day">Another day</label><input type="date" id="day" style="margin-top:10px" hidden>
       </div>
+      <div class="day-cols">
+        <div class="no-print">
+          <div class="acts-grid" id="acts" role="group" aria-label="Add something to your day"></div>
+          <form id="type" style="margin-top:18px">
+            <label class="label" for="text">Something else?</label>
+            <div class="type-row"><input type="text" id="text" maxlength="600" autocomplete="off" placeholder="Doctor at 11"><button class="btn" type="submit">Add</button></div>
+            <span class="hint" id="type-hint">Type one thing, or your whole day.</span>
+          </form>
+        </div>
+        <div class="panel" id="out" style="padding:22px 20px" aria-live="polite"></div>
+      </div>
+      <div id="ideas" class="no-print" style="margin-top:28px"></div>
+      <details class="more no-print" style="margin-top:34px"><summary>How My Day works</summary>
+        <p class="muted">Every prayer can be prayed from its adhan until its time ends. If you're busy at the adhan, My Day finds the first free moment before the time runs out. On Fridays it sets aside time for Jumu'ah. Your days are saved on this device only and are never sent anywhere, unless you turn on smart mode below.</p>
+        <p><button class="link-btn" type="button" id="profile">Change my age, interests or location</button></p>
+        <div class="smart" id="smart"></div>
+      </details>
     </div>
   </section>
 </main>
@@ -94,66 +64,234 @@
 <script src="assets/js/planner.js"></script>
 <script>
 (function () {
-  const $ = id => document.getElementById(id);
+  const $ = id => document.getElementById(id), e = MH.esc;
   const params = new URLSearchParams(location.search);
-  let lastPlan = null;
+  // Tap-to-add activities: icon, usual start (minutes after midnight) and usual length. People change both in one tap.
+  const ACTS = [
+    { t: "Work", ic: "briefcase", s: 540, d: 480 }, { t: "School", ic: "grad", s: 480, d: 420 }, { t: "Doctor", ic: "medical", s: 660, d: 60 },
+    { t: "Shopping", ic: "cart", s: 600, d: 60 }, { t: "Family", ic: "users", s: 960, d: 120 }, { t: "Exercise", ic: "walk", s: 510, d: 60 },
+    { t: "Meal", ic: "meal", s: 780, d: 60 }, { t: "Nap", ic: "moon", s: 840, d: 60 }, { t: "Bedtime", ic: "bed", s: 1320, bed: true }
+  ];
+  const GUESS = [[/work|office|shift|meeting|job/i, "briefcase"], [/school|class|homework|study|tutor|exam/i, "grad"], [/doctor|dentist|hospital|clinic|appointment|therapy/i, "medical"],
+    [/shop|grocer|store|errand|costco/i, "cart"], [/gym|walk|run|exercise|swim|soccer|basketball|sport|practice/i, "walk"], [/lunch|dinner|breakfast|meal|eat|cook/i, "meal"],
+    [/nap|rest/i, "moon"], [/drive|pick up|drop|airport/i, "car"], [/family|kids|visit|friend|guest/i, "users"], [/quran|read/i, "book"]];
+  const guess = t => (GUESS.find(g => g[0].test(t)) || [0, "pencil"])[1];
+  const DURS = [30, 60, 120, 180, 240, 360, 480, 600];
+  const durText = d => d < 60 ? `${d} min` : `${+(d / 60).toFixed(1)} hour${d === 60 ? "" : "s"}`;
+  const hm = m => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  const at = m => { const d = new Date(day); d.setHours(0, m, 0, 0); return d; };
+  const minsOf = d => d.getHours() * 60 + d.getMinutes();
+  const rid = () => Math.random().toString(36).slice(2, 9);
 
-  function who() {
-    const p = MH.prefs, age = MH_DATA.ageGroups.find(a => a.id === p.age);
-    $("who").textContent = age || p.interests.length
-      ? `Planning for: ${age ? age.t.toLowerCase() : "any age"}${p.interests.length ? ", into " + p.interests.map(MH.interestName).join(", ") : ""} · ${p.asr === "hanafi" ? "Hanafi" : "Standard"} Asr · ${p.loc.name}`
-      : `Tip: add your age and interests so I can suggest the right events. · ${p.loc.name}`;
+  let day = MH.parseYmd(/^\d{4}-\d\d-\d\d$/.test(params.get("date") || "") ? params.get("date") : MH.ymd(new Date()));
+  let plan = null;
+
+  /* ---------- Saved days ----------
+     mh:days = { "yyyy-mm-dd": { items: [{ id, t, ic, s, d, ev? }], bed? } }, and mh:weekly = the same by weekday (0-6),
+     used on any day that has nothing of its own yet. Only on this device. */
+  const key = () => MH.ymd(day);
+  function getDay(d) {
+    const own = MH.store.get("days", {})[MH.ymd(d || day)];
+    const weekly = MH.store.get("weekly", {})[(d || day).getDay()];
+    return JSON.parse(JSON.stringify(own || weekly || { items: [] }));
+  }
+  function saveDay(v) {
+    const all = MH.store.get("days", {}), old = MH.ymd(new Date(Date.now() - 30 * 86400000));
+    Object.keys(all).forEach(k => { if (k < old) delete all[k]; });   // a month back is plenty
+    all[key()] = v; MH.store.set("days", all);
+    const w = MH.store.get("weekly", {});
+    if (w[day.getDay()]) { w[day.getDay()] = { items: v.items.filter(i => !i.ev), bed: v.bed }; MH.store.set("weekly", w); }
+    draw();
   }
 
-  function render(res, day) {
-    lastPlan = res;
-    const slot = i => {
-      const cls = i.kind === "prayer" ? "prayer" : i.kind === "event" ? "event" : i.kind === "free" ? "free" : "";
-      const icon = i.kind === "prayer" ? MH.icon(i.conflict ? "alert" : "mosque") : i.kind === "event" ? MH.icon(i.going ? "check" : "sparkle") : "";
-      const time = i.kind === "free" ? MH.fmtTime(i.start) : MH.fmtTime(i.start);
-      return `<div class="slot ${cls}${i.conflict ? " conflict" : ""}"><span class="tm">${i.est ? `<span title="Estimated from what you wrote">~</span>` : ""}${time}</span>
-        <div class="ttl">${icon}${MH.esc(i.label)}${i.kind !== "free" && i.kind !== "prayer" ? ` <span class="meta">until ${MH.fmtTime(i.end)}</span>` : i.meta ? ` <span class="meta">${MH.esc(i.meta)}</span>` : ""}</div>
-        ${i.why ? `<div class="why">${MH.esc(i.why)}</div>` : ""}
-        ${i.kind === "event" ? `<div class="why">${MH.icon("pin")} ${MH.esc(i.place || "")}</div>` : ""}</div>`;
+  /* ---------- Page ---------- */
+  function drawDays() {
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const list = Array.from({ length: 7 }, (_, i) => { const d = new Date(today); d.setDate(d.getDate() + i); return d; });
+    const inWeek = list.some(d => MH.ymd(d) === key());
+    $("days").innerHTML = list.map((d, i) => {
+      const on = MH.ymd(d) === key(), g = getDay(d), has = g.items.length || g.bed != null;
+      return `<button type="button" data-d="${MH.ymd(d)}" aria-pressed="${on}"${has ? ' class="has"' : ""} aria-label="${MH.fmtDate(d)}${has ? ", has plans" : ""}"><span>${i === 0 ? "Today" : d.toLocaleDateString(MH.uiLocale(), { weekday: "short" })}</span><b>${d.getDate()}</b></button>`;
+    }).join("") + `<button type="button" id="other" aria-pressed="${!inWeek}">${inWeek ? `${MH.icon("calendar")}<span>Other</span>` : `<span>${day.toLocaleDateString(MH.uiLocale(), { month: "short" })}</span><b>${day.getDate()}</b>`}</button>`;
+    $("days").querySelectorAll("[data-d]").forEach(b => b.onclick = () => { day = MH.parseYmd(b.dataset.d); $("day").hidden = true; draw(); });
+    $("other").onclick = () => { $("day").hidden = false; $("day").value = key(); $("day").focus(); try { $("day").showPicker(); } catch (ex) { /* not supported: the field is there to tap */ } };
+  }
+
+  // Night, dawn, daylight and sunset for this day and place, drawn from the real prayer times.
+  function sky(t, items) {
+    const a = 240, z = 1440, pc = m => Math.max(0, Math.min(100, (m - a) / (z - a) * 100)).toFixed(1);
+    const p = k => pc(minsOf(t[k])), rtl = document.documentElement.dir === "rtl";
+    return `<div class="sky" aria-hidden="true" style="background:linear-gradient(to ${rtl ? "left" : "right"},var(--green-ink) ${p("fajr")}%,var(--gold) ${p("sunrise")}%,var(--soft-green) ${pc(minsOf(t.sunrise) + 90)}%,var(--soft-green) ${pc(minsOf(t.maghrib) - 90)}%,var(--gold) ${p("maghrib")}%,var(--green-ink) ${p("isha")}%)">
+      ${items.filter(i => i.kind === "busy").map(i => { const s = +pc(minsOf(i.start)), n = +pc(minsOf(i.start) + (i.end - i.start) / 60000); return `<span class="blk" style="inset-inline-start:${s}%;width:${(n - s).toFixed(1)}%"></span>`; }).join("")}
+      ${items.filter(i => i.kind === "prayer").map(i => `<span class="dot" style="inset-inline-start:${pc(minsOf(i.start) < 180 ? 1440 : minsOf(i.start))}%"></span>`).join("")}</div>`;
+  }
+
+  function build() {
+    const d = getDay();
+    return MHPlanner.plan("", day, { suggestOnly: true, smart: {
+      activities: d.items.map(i => ({ label: i.t, start: hm(i.s), minutes: i.d, can_pray_during: !!i.ev })), sleep: d.bed != null ? hm(d.bed) : null } });
+  }
+
+  function draw() {
+    drawDays();
+    const d = getDay(); plan = build();
+    const used = new Set();   // match each planned block back to the saved item, so tapping it edits the right one
+    const itemOf = i => { const x = d.items.find(v => !used.has(v.id) && v.t === i.label && at(v.s).getTime() === i.start.getTime()); if (x) used.add(x.id); return x; };
+    const row = i => {
+      const tm = `<span class="tm">${MH.fmtTime(i.start)}</span>`;
+      if (i.kind === "prayer") return `<li><div class="day-item ${i.conflict ? "warn" : "prayer"}">${tm}<span class="bd"><strong>${e(i.label)}</strong><span>${e(i.why || (i.meta || "").replace(/^at the adhan, /, "").replace(/^\w/, c => c.toUpperCase()))}</span></span>${MH.icon(i.conflict ? "alert" : "mosque")}</div></li>`;
+      if (i.kind === "free") return `<li><button type="button" class="day-item" data-bed>${tm}<span class="bd"><strong>Bedtime</strong></span><span class="edit">Change</span></button></li>`;
+      if (i.kind === "event") return `<li><div class="day-item">${tm}<span class="bd"><strong>${e(i.label)}</strong><span>${e(i.why || "")}</span></span>${MH.icon("calendar")}</div></li>`;
+      const x = itemOf(i);
+      return `<li><button type="button" class="day-item"${x ? ` data-id="${x.id}"` : ""}>${tm}<span class="bd"><strong>${e(i.label)}</strong><span>until ${MH.fmtTime(i.end)}</span></span><span class="edit">Change</span></button></li>`;
     };
+    const all5 = plan.fit === 5, any = d.items.length || d.bed != null;
+    const wk = day.toLocaleDateString(MH.uiLocale(), { weekday: "long" });
+    // Friday, a late wake-up and events they signed up for are worth saying; the rest the list already shows.
+    const extra = plan.notes.slice(1).filter(n => n.ic !== "sparkle");
     $("out").innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
-        <h3 style="margin:0;font-size:1.3rem">${MH.fmtDate(day)}</h3><span class="small muted">${MH.fmtHijri(day)}</span></div>
-      <div class="plan-notes">${res.notes.map(n => `<div>${MH.icon(n.ic)}<span>${MH.esc(n.t)}</span></div>`).join("")}</div>
-      <div class="timeline">${res.items.map(slot).join("")}</div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
-        <button class="btn sm" id="dl">${MH.icon("plus")} Add to my calendar</button>
-        <button class="btn sm ghost" id="copy">Copy as text</button>
-      </div>`;
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap"><h2 class="step-h" style="margin:0">${MH.fmtDate(day)}</h2><span class="muted">${MH.fmtHijri(day)}</span></div>
+      ${sky(plan.times, plan.items)}
+      <div class="notice${all5 ? " green" : ""}" style="margin-top:12px">${MH.icon(all5 ? "check" : "alert")}<span><strong>${all5 ? "All five prayers fit your day." : `${e(plan.missed.join(", ").replace(/, ([^,]*)$/, " and $1"))}: take a short break to pray.`}</strong></span></div>
+      ${extra.map(n => `<div class="notice" style="margin-top:8px">${MH.icon(n.ic)}<span>${e(n.t)}</span></div>`).join("")}
+      <ol class="day-list">${plan.items.map(row).join("")}</ol>
+      <div class="no-print">
+        <button class="btn block more-btn" type="button" id="more">${MH.icon("plus")} Add something else</button>
+        ${any ? `<label class="check" style="display:flex;gap:12px;align-items:center;min-height:52px;margin-top:10px"><input type="checkbox" id="weekly" style="width:24px;height:24px;accent-color:var(--green)"${MH.store.get("weekly", {})[day.getDay()] ? " checked" : ""}> <span>Do this every ${wk}</span></label>` : ""}
+        <div class="day-acts"><button class="btn sm" type="button" id="print">${MH.icon("print")} Print</button><button class="btn sm ghost" type="button" id="share">${MH.icon("share")} Send to family</button><button class="btn sm ghost" type="button" id="dl">${MH.icon("calendar")} Put in my phone's calendar</button>
+        ${any ? `<button class="btn sm ghost" type="button" id="clear">${MH.icon("trash")} Start over</button>` : ""}</div></div>`;
+    $("out").querySelectorAll("[data-id]").forEach(b => b.onclick = () => ask(getDay().items.find(i => i.id === b.dataset.id), true));
+    $("out").querySelectorAll("[data-bed]").forEach(b => b.onclick = () => ask({ t: "Bedtime", ic: "bed", bed: true, s: getDay().bed }, true));
+    if ($("weekly")) $("weekly").onchange = ev => {
+      const w = MH.store.get("weekly", {}), v = getDay();
+      if (ev.target.checked) w[day.getDay()] = { items: v.items.filter(i => !i.ev), bed: v.bed }; else { delete w[day.getDay()]; const all = MH.store.get("days", {}); all[key()] = v; MH.store.set("days", all); }
+      MH.store.set("weekly", w); MH.toast(ev.target.checked ? `Saved for every ${wk}` : `Only for this ${wk}`); drawDays();
+    };
+    $("more").onclick = () => { window.scrollTo({ top: 0, behavior: "smooth" }); $("acts").querySelector("button").focus({ preventScroll: true }); };
+    $("print").onclick = () => window.print();
+    const text = () => `${MH.fmtDate(day)}\n` + plan.items.map(i => `${MH.fmtTime(i.start)}  ${i.kind === "free" ? "Bedtime" : i.label}`).join("\n");
+    $("share").onclick = async () => {
+      if (navigator.share) { try { await navigator.share({ title: "My day", text: text() }); } catch (ex) { /* closed the share menu */ } return; }
+      try { await navigator.clipboard.writeText(text()); MH.toast("Copied. Paste it into a message."); } catch (ex) { MH.toast("Couldn't copy on this browser"); }
+    };
     $("dl").onclick = () => {
-      const evs = res.items.filter(i => i.kind !== "free").map((i, n) => ({ key: "plan" + n + MH.ymd(day), title: i.label, start: i.start, end: i.end, place: i.place || "", desc: i.why || "" }));
-      MH.download(`my-day-${MH.ymd(day)}.ics`, MH.icsFor(evs), "text/calendar"); MH.toast("Calendar file downloaded");
+      const evs = plan.items.filter(i => i.kind !== "free").map((i, n) => ({ key: "plan" + n + MH.ymd(day), title: i.label, start: i.start, end: i.end, place: i.place || "", desc: i.why || "" }));
+      MH.download(`my-day-${MH.ymd(day)}.ics`, MH.icsFor(evs), "text/calendar"); MH.toast("Open the file to add it to your calendar");
     };
-    $("copy").onclick = async () => {
-      const txt = `My day: ${MH.fmtDate(day)}\n` + res.items.map(i => `${MH.fmtTime(i.start)}  ${i.label}`).join("\n");
-      try { await navigator.clipboard.writeText(txt); MH.toast("Copied"); } catch (e) { MH.toast("Couldn't copy on this browser"); }
-    };
+    if ($("clear")) $("clear").onclick = () => { if (confirm("Remove everything you added to this day?")) { const w = MH.store.get("weekly", {}); delete w[day.getDay()]; MH.store.set("weekly", w); saveDay({ items: [] }); } };
+    drawIdeas();
   }
 
-  function run() {
-    const text = $("text").value.trim(), day = MH.parseYmd($("day").value);
-    if (!text) { $("text").focus(); MH.toast("Type a little about your day first."); return; }
-    MH.store.set("planner-draft", text);
-    $("out").innerHTML = `<div class="empty"><span class="ai-badge">${MH.icon("sparkle")} Planner</span><p style="margin:14px 0 6px">Reading your schedule and checking prayer windows</p><span class="thinking"><i></i><i></i><i></i></span></div>`;
-    if (!smartCode()) return setTimeout(() => render(MHPlanner.plan(text, day, { addKey: params.get("add") }), day), 700);
-    callPlanner({ passcode: smartCode(), text, day: $("day").value })
-      .then(ai => {
-        if (ai.off_topic) {
-          $("out").innerHTML = `<div class="empty">${MH.icon("info")}<p style="margin:6px 0 0">I can only plan your day. Tell me what you're doing and when, like “school 8 to 3, soccer at 4:30”.</p></div>`;
-          return;
-        }
-        render(MHPlanner.plan(text, day, { addKey: params.get("add"), smart: ai }), day);
-      })
-      .catch(err => {
-        if (err.status === "PERMISSION_DENIED") { setCode(""); drawSmart(); }
-        MH.toast(err.message + " Using the built-in planner instead.");
-        render(MHPlanner.plan(text, day, { addKey: params.get("add") }), day);
+  // Events they're free for. Nothing goes into the day unless they tap Add.
+  function drawIdeas() {
+    const list = plan.suggestions;
+    $("ideas").innerHTML = list.length ? `<h2 class="step-h">${MH.icon("sparkle")} You're free for ${list.length > 1 ? "these" : "this"}</h2>
+      <div class="ev-rows">${list.map((x, n) => `<div class="ev-row"><span><strong>${e(x.title)}</strong><span class="muted">${MH.fmtTime(x.start)}${x.place ? " · " + e(x.place) : ""}</span></span><button class="btn sm" type="button" data-idea="${n}" style="margin-inline-start:auto;flex:none" aria-label="Add ${e(x.title)} to my day">${MH.icon("plus")} Add</button></div>`).join("")}</div>` : "";
+    $("ideas").querySelectorAll("[data-idea]").forEach(b => b.onclick = () => { addEvent(list[+b.dataset.idea]); });
+  }
+  function addEvent(x) {
+    const d = getDay();
+    if (d.items.some(i => i.ev === x.key)) return;
+    d.items.push({ id: rid(), t: x.title, ic: "calendar", s: minsOf(x.start), d: Math.max(15, Math.round((x.end - x.start) / 60000)), ev: x.key });
+    saveDay(d); MH.toast("Added to your day");
+  }
+
+  /* ---------- One question: what time? ----------
+     Opens for a tapped activity, for one already in the day (with Remove), and for anything typed without a time. */
+  function ask(item, editing, done) {
+    let s = item.s, len = item.d || 60; const before = document.activeElement;
+    const bd = document.createElement("div");
+    bd.className = "sheet-backdrop open";
+    bd.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ask-t"><h2 id="ask-t">${MH.icon(item.ic || "pencil")} ${e(item.t)}</h2>
+      <p class="intro" style="margin-bottom:10px">What time?</p>
+      <div class="stepper"><button type="button" data-by="-1" aria-label="Earlier">${MH.icon("minus")}</button><output aria-live="polite"></output><button type="button" data-by="1" aria-label="Later">${MH.icon("plus")}</button></div>
+      ${item.bed ? "" : `<p class="intro" style="margin-bottom:10px">For how long?</p><div class="dur-chips" role="group" aria-label="For how long?"></div>`}
+      <div class="actions"><button class="btn block" type="button" data-ok>${editing ? "Save" : "Add to my day"}</button>
+      <button class="btn ghost block" type="button" ${editing ? "data-rm" : "data-x"}>${editing ? "Remove from my day" : "Cancel"}</button></div></div>`;
+    const q = x => bd.querySelector(x);
+    const paint = () => {
+      q("output").textContent = MH.fmtTime(at(s));
+      if (!item.bed) q(".dur-chips").innerHTML = (DURS.includes(len) ? DURS : DURS.slice(0, 7).concat(len).sort((a, b) => a - b)).map(m => `<button type="button" class="chip" data-len="${m}" aria-pressed="${m === len}">${durText(m)}</button>`).join("");
+    };
+    const close = saved => { bd.remove(); document.removeEventListener("keydown", onKey); if (done) done(saved); if (before && before.isConnected) before.focus(); };
+    const onKey = ev => {
+      if (ev.key === "Escape") return close(false);
+      if (ev.key !== "Tab") return;   // keep the keyboard inside the question
+      const f = [...bd.querySelectorAll("button")], i = f.indexOf(document.activeElement);
+      if (ev.shiftKey ? i <= 0 : i === f.length - 1) { ev.preventDefault(); f[ev.shiftKey ? f.length - 1 : 0].focus(); }
+    };
+    // Steps of 15 minutes. Bedtime may run past midnight (to 3 AM); everything else stays inside the day.
+    const lo = item.bed ? 18 * 60 : 0, hi = item.bed ? 27 * 60 : 1425;
+    const step = by => { s = Math.max(lo, Math.min(hi, (by > 0 ? Math.floor(s / 15) : Math.ceil(s / 15)) * 15 + by * 15)); paint(); };
+    // Holding a button keeps going, so nobody has to tap forty times.
+    bd.querySelectorAll("[data-by]").forEach(b => {
+      let t1, t2; const by = +b.dataset.by, stop = () => { clearTimeout(t1); clearInterval(t2); };
+      b.onpointerdown = () => { stop(); t1 = setTimeout(() => { t2 = setInterval(() => step(by), 110); }, 450); };
+      b.onpointerup = b.onpointerleave = b.onpointercancel = stop; b.oncontextmenu = ev => ev.preventDefault();
+      b.onclick = () => step(by);
+    });
+    bd.onclick = ev => {
+      if (ev.target === bd) return close(false);
+      const l = ev.target.closest("[data-len]"); if (l) { len = +l.dataset.len; paint(); bd.querySelector(`[data-len="${len}"]`).focus(); return; }
+      if (ev.target.closest("[data-x]")) return close(false);
+      const d = getDay();
+      if (ev.target.closest("[data-rm]")) { if (item.bed) delete d.bed; else d.items = d.items.filter(i => i.id !== item.id); close(true); saveDay(d); MH.toast("Removed"); return; }
+      if (ev.target.closest("[data-ok]")) {
+        if (item.bed) d.bed = s;
+        else { const v = { id: item.id || rid(), t: item.t, ic: item.ic, s, d: len }; if (item.ev && s === item.s) v.ev = item.ev; const n = d.items.findIndex(i => i.id === item.id); n >= 0 ? d.items[n] = v : d.items.push(v); }
+        close(true); saveDay(d); MH.toast(editing ? "Saved" : `${item.t} added`); if (!editing) showPlan();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.appendChild(bd); paint(); q("[data-ok]").focus();
+  }
+  // On phones the plan sits below the buttons, so bring it into view once something is added.
+  function showPlan() { if (innerWidth <= 860 && !document.querySelector(".sheet-backdrop")) $("out").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "start" }); }
+  // First free time at or after the usual one, so tapping three things doesn't stack them on top of each other.
+  function freeFrom(s, d) {
+    const busy = getDay().items; let c = s, n = 0;
+    while (n++ < 20) { const hit = busy.find(b => b.s < c + d && c < b.s + b.d); if (!hit) return c; c = hit.s + hit.d; }
+    return s;
+  }
+
+  /* ---------- Typing ---------- */
+  // Adds what was understood straight away, then asks the time of anything that came without one.
+  function addParsed(blocks, bed, unplaced) {
+    const d = getDay();
+    blocks.forEach(b => d.items.push({ id: rid(), t: b.t, ic: guess(b.t), s: b.s, d: b.d }));
+    if (bed != null) d.bed = bed;
+    if (blocks.length || bed != null) { saveDay(d); MH.toast(blocks.length > 1 ? `${blocks.length} things added` : `${blocks.length ? blocks[0].t : "Bedtime"} added`); }
+    $("text").value = "";
+    const queue = unplaced.slice(0, 5), next = () => { const t = queue.shift(); if (!t) return showPlan(); ask({ t: t[0].toUpperCase() + t.slice(1, 80), ic: guess(t), s: freeFrom(600, 60), d: 60 }, false, next); };
+    next();
+  }
+  // Clock minutes from the start of the day (not elapsed time, which is an hour off when the clocks change).
+  const mins = d => minsOf(d) + (MH.ymd(d) > key() ? 1440 : 0);
+  function readText(text) {
+    const t = MH.todayTimes(day), r = MHPlanner.parseSchedule(text, day, t);
+    addParsed(r.blocks.map(b => ({ t: b.label, s: Math.min(1425, mins(b.start)), d: Math.max(15, mins(b.end) - mins(b.start)) })), r.sleep ? mins(r.sleep) : null, r.unplaced);
+  }
+  function submitText() {
+    const text = $("text").value.trim();
+    if (!text) { $("text").focus(); MH.toast("Type what you're doing first."); return; }
+    if (!smartCode()) return readText(text);
+    const btn = $("type").querySelector("button"); btn.disabled = true; btn.textContent = "Reading…";
+    callPlanner({ passcode: smartCode(), text, day: key() }).then(ai => {
+      if (ai.off_topic) return MH.toast("Tell me what you're doing and when, like “doctor at 11”.");
+      const t = MH.todayTimes(day), m = x => { const [h, n] = x.split(":").map(Number); return h * 60 + n; }, blocks = [], un = (ai.unclear || []).slice();
+      (ai.activities || []).forEach(a => {
+        const s = a.start ? m(a.start) : a.after_prayer ? minsOf(t[a.after_prayer]) + 15 : null;
+        if (s == null) return un.push(a.label);
+        let end = a.end ? m(a.end) : s + (a.minutes || 60); if (end <= s) end += 1440;
+        blocks.push({ t: a.label, s, d: end - s });
       });
+      const b = ai.sleep ? m(ai.sleep) : null;
+      const have = new Set(blocks.map(x => x.t.toLowerCase()));
+      addParsed(blocks, b == null ? null : b < 300 ? b + 1440 : b, [...new Set(un.map(String))].filter(u => u && !have.has(u.toLowerCase())));
+    }).catch(err => {
+      if (err.status === "PERMISSION_DENIED") { setCode(""); drawSmart(); }
+      MH.toast(err.message + " Using the built-in reader instead."); readText(text);
+    }).finally(() => { btn.disabled = false; btn.textContent = "Add"; });
   }
 
   /* Smart mode: a test of Claude reading the schedule (server/assistant.js, planner). It needs the test code from
@@ -174,7 +312,6 @@
   }
   function drawSmart() {
     const on = !!smartCode();
-    $("mode-badge").innerHTML = on ? `${MH.icon("sparkle")} Smart mode<span class="hide-sm"> · test</span>` : `${MH.icon("sparkle")} Demo<span class="hide-sm"> mode · no key needed</span>`;
     $("smart").innerHTML = on
       ? `<p class="small muted" style="margin:14px 0 0">${MH.icon("sparkle")} <strong>Smart mode is on.</strong> Claude reads what you write; prayer times and events still come from MasjidHub. What you type is sent to Anthropic to be read. <button type="button" class="link-btn" id="smart-off">Turn off</button></p>`
       : `<details class="smart-box"><summary class="small">Have a test code? Try smart mode</summary>
@@ -197,15 +334,22 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    $("day").value = params.get("date") || MH.ymd(new Date());
-    $("text").value = MH.store.get("planner-draft", "");
-    who(); drawSmart(); MH.onPrefs(() => { who(); if (lastPlan) run(); });
-    $("form").onsubmit = e => { e.preventDefault(); run(); };
+    $("acts").innerHTML = ACTS.map((a, i) => `<button type="button" data-a="${i}">${MH.icon(a.ic)}<span>${a.t}</span></button>`).join("");
+    $("acts").onclick = ev => {
+      const b = ev.target.closest("[data-a]"); if (!b) return;
+      const a = ACTS[+b.dataset.a], bed = getDay().bed;
+      a.bed ? ask({ t: a.t, ic: a.ic, bed: true, s: bed != null ? bed : a.s }, bed != null) : ask({ t: a.t, ic: a.ic, s: freeFrom(a.s, a.d), d: a.d });
+    };
+    $("day").onchange = () => { if ($("day").value) { day = MH.parseYmd($("day").value); $("day").hidden = true; draw(); } };
+    $("type").onsubmit = ev => { ev.preventDefault(); submitText(); };
     $("profile").onclick = () => MH.openSettings();
-    document.querySelectorAll("#examples .chip").forEach(c => c.onclick = () => { $("text").value = c.dataset.t; run(); });
-    if (params.get("add")) {
-      if (!$("text").value) $("text").value = "Sleep at 10:30";
-      run();
+    draw(); drawSmart(); MH.onPrefs(draw);
+    // "Add to my day" from an event: planner.html?add=<event key>&date=<day>
+    const add = params.get("add");
+    if (add) {
+      const x = MH.occurrences(at(0), at(1440)).find(o => o.key === add);
+      if (x && !new Set(MH.store.get("rsvps", [])).has(MH.rsvpKey(x))) addEvent(x);
+      history.replaceState(null, "", "planner.html");   // so reloading doesn't add it back after it's removed
     }
   });
 })();
