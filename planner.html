@@ -33,26 +33,32 @@
     <div class="wrap">
       <div class="no-print">
         <h2 class="title" style="font-size:clamp(1.7rem,4vw,2.5rem)">What are you doing?</h2>
-        <p class="lead" style="margin:6px 0 20px">Pick a day, then write it or tap it. Every prayer is fitted in for you.</p>
+        <p class="lead" style="margin:6px 0 20px">Tap it below. Every prayer is fitted in for you.</p>
         <div class="day-strip" id="days" role="group" aria-label="Which day?"></div>
         <label class="sr-only" for="day">Another day</label><input type="date" id="day" style="margin-top:10px" hidden>
       </div>
-      <form id="type" class="ai-box no-print">
-        <label for="text"><i data-ic="sparkle"></i> Tell the AI planner about your day</label>
-        <textarea id="text" maxlength="1500" rows="2" autocomplete="off" placeholder="Doctor at 11, lunch with my daughter at 1, bed at 10"></textarea>
-        <div class="ai-foot"><button class="btn gold" type="submit" id="plan-it">Plan my day</button><span id="mic-tip" hidden>Or tap the microphone on your keyboard and just talk.</span></div>
-        <div id="smart" class="ai-state"></div>
-      </form>
       <div class="day-cols">
         <div class="no-print">
-          <p class="label" style="margin:0 0 10px">Or tap what you're doing</p>
           <div class="acts-grid" id="acts" role="group" aria-label="Add something to your day"></div>
+          <form id="type" style="margin-top:18px">
+            <label class="label" for="text">Something else?</label>
+            <div class="type-row"><input type="text" id="text" maxlength="600" autocomplete="off" placeholder="Doctor at 11"><button class="btn" type="submit" id="plan-it">Add</button></div>
+          </form>
         </div>
         <div class="panel" id="out" style="padding:22px 20px" aria-live="polite"></div>
+          <section class="helper no-print" id="helper" aria-labelledby="help-t" hidden>
+            <h2 id="help-t"><i data-ic="sparkle"></i> Day not going to plan?</h2>
+            <div class="help-chips" id="help-chips"></div>
+            <form id="help-form" hidden>
+              <label for="help-text">What's going on?</label>
+              <div class="type-row"><input type="text" id="help-text" maxlength="400" autocomplete="off" placeholder="My knee hurts, make it easier"><button class="btn" type="submit" id="help-go">Help me</button></div>
+              <div id="smart" class="ai-state"></div>
+            </form>
+          </section>
       </div>
       <div id="ideas" class="no-print" style="margin-top:28px"></div>
       <details class="more no-print" style="margin-top:34px"><summary>How My Day works</summary>
-        <p class="muted">Every prayer can be prayed from its adhan until its time ends. If you're busy at the adhan, My Day finds the first free moment before the time runs out. On Fridays it sets aside time for Jumu'ah. Your days are saved on this device only and are never sent anywhere, unless you turn on the AI. Then what you type is sent to Anthropic (Claude) to be read, and nothing else.</p>
+        <p class="muted">Every prayer can be prayed from its adhan until its time ends. If you're busy at the adhan, My Day finds the first free moment before the time runs out. On Fridays it sets aside time for Jumu'ah. Your days are saved on this device only and are never sent anywhere, unless you turn on the AI. Then what you type, and that day's plan when you ask for help, is sent to Anthropic (Claude).</p>
         <p><button class="link-btn" type="button" id="profile">Change my age, interests or location</button></p>
       </details>
     </div>
@@ -101,7 +107,7 @@
     Object.keys(all).forEach(k => { if (k < old) delete all[k]; });   // a month back is plenty
     all[key()] = v; MH.store.set("days", all);
     const w = MH.store.get("weekly", {});
-    if (w[day.getDay()]) { w[day.getDay()] = { items: v.items.filter(i => !i.ev), bed: v.bed }; MH.store.set("weekly", w); }
+    if (w[day.getDay()] && !v.once) { w[day.getDay()] = { items: v.items.filter(i => !i.ev), bed: v.bed }; MH.store.set("weekly", w); }
     draw();
   }
 
@@ -146,7 +152,7 @@
     const extra = plan.notes.slice(1).filter(n => n.ic !== "sparkle");
     $("out").innerHTML = `
       <header class="day-head"><p>${MH.fmtHijri(day)}</p><h2>${MH.fmtDate(day)}</h2>${SKYLINE}</header>
-      <div class="notice${all5 ? " green" : ""}" style="margin-top:12px">${MH.icon(all5 ? "check" : "alert")}<span><strong>${all5 ? "All five prayers fit your day." : `${e(plan.missed.join(", ").replace(/, ([^,]*)$/, " and $1"))}: take a short break to pray.`}</strong></span></div>
+      <div class="notice${all5 ? " green" : ""}" style="margin-top:12px">${MH.icon(all5 ? "check" : "alert")}<span><strong>${all5 ? "All five prayers fit your day." : `${e(plan.missed.join(", ").replace(/, ([^,]*)$/, " and $1"))}: take a short break to pray.`}</strong>${!all5 && blocked().length ? ` <button type="button" class="btn sm no-print" id="fix" style="margin-top:10px;display:flex">Fix it for me</button>` : ""}</span></div>
       ${extra.map(n => `<div class="notice" style="margin-top:8px">${MH.icon(n.ic)}<span>${e(n.t)}</span></div>`).join("")}
       <ol class="day-list">${plan.items.map(row).join("")}</ol>
       <div class="no-print">
@@ -161,6 +167,8 @@
       if (ev.target.checked) w[day.getDay()] = { items: v.items.filter(i => !i.ev), bed: v.bed }; else { delete w[day.getDay()]; const all = MH.store.get("days", {}); all[key()] = v; MH.store.set("days", all); }
       MH.store.set("weekly", w); MH.toast(ev.target.checked ? `Saved for every ${wk}` : `Only for this ${wk}`); drawDays();
     };
+    if ($("fix")) $("fix").onclick = () => help("pray");
+    drawHelp(d);
     $("more").onclick = () => { window.scrollTo({ top: 0, behavior: "smooth" }); $("acts").querySelector("button").focus({ preventScroll: true }); };
     $("print").onclick = () => window.print();
     const text = () => `${MH.fmtDate(day)}\n` + plan.items.map(i => `${MH.fmtTime(i.start)}  ${i.kind === "free" ? "Bedtime" : i.label}`).join("\n");
@@ -248,6 +256,96 @@
     return s;
   }
 
+  /* ---------- When the day isn't working ----------
+     Quick buttons use planner.js (adjust), so they work for everyone. "Something else" asks the AI when it's on.
+     Nothing changes until the person says yes. */
+  const HELP = [["tired", "bed", "I'm tired"], ["less", "alert", "It's too much"], ["late", "clock", "I'm running late"], ["other", "chat", "Something else"]];
+  const isToday = () => key() === MH.ymd(new Date());
+  const fmtMin = m => MH.fmtTime(at(m));
+  // The things in the way of a prayer that has no room.
+  const blocked = () => {
+    const hit = plan.items.filter(i => i.kind === "prayer" && i.conflict).map(i => minsOf(i.start));
+    return getDay().items.filter(x => !x.p && hit.some(m => x.s <= m && m < x.s + x.d)).map(x => x.id);
+  };
+  function drawHelp(d) {
+    $("helper").hidden = !d.items.length;
+    $("help-chips").innerHTML = HELP.filter(h => h[0] !== "late" || isToday()).map(([k, ic, t]) => `<button type="button" class="chip" data-h="${k}">${MH.icon(ic)} ${t}</button>`).join("");
+  }
+  const state = () => { const d = getDay(); return { items: d.items, bed: d.bed, now: isToday() ? minsOf(new Date()) : -1, isha: minsOf(MH.todayTimes(day).isha), blocked: blocked(), fmt: fmtMin }; };
+  const NOTHING = { tired: "Your day already looks gentle. Rest when you can.", less: "Nothing here is easy to move. Tap Change on anything to shorten it.", late: "Nothing left today that can move. Tap Change to set a new time.", pray: "Tap Change on what's in the way to shorten it." };
+  function help(kind) {
+    if (kind === "other") { $("help-form").hidden = false; $("help-text").focus(); return; }
+    const r = MHPlanner.adjust(kind, state());
+    r ? propose(r) : MH.toast(NOTHING[kind]);
+  }
+  function propose(r) {
+    const before = document.activeElement, bd = document.createElement("div");
+    bd.className = "sheet-backdrop open";
+    bd.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="prop-t"><h2 id="prop-t">${MH.icon("sparkle")} How about this?</h2>
+      ${r.reply ? `<p class="intro">${e(r.reply)}</p>` : ""}<ul class="prop">${r.lines.map(l => `<li>${MH.icon("check")}<span>${e(l)}</span></li>`).join("")}</ul>
+      <div class="actions"><button class="btn block" type="button" data-ok>Yes, change my day</button><button class="btn ghost block" type="button" data-x>No, keep it</button></div></div>`;
+    const close = () => { bd.remove(); document.removeEventListener("keydown", onKey); if (before && before.isConnected) before.focus(); };
+    const onKey = ev => {
+      if (ev.key === "Escape") return close();
+      if (ev.key !== "Tab") return;
+      const f = [...bd.querySelectorAll("button")], i = f.indexOf(document.activeElement);
+      if (ev.shiftKey ? i <= 0 : i === f.length - 1) { ev.preventDefault(); f[ev.shiftKey ? f.length - 1 : 0].focus(); }
+    };
+    bd.onclick = ev => {
+      if (ev.target === bd || ev.target.closest("[data-x]")) return close();
+      if (!ev.target.closest("[data-ok]")) return;
+      close();
+      const was = { d: MH.store.get("days", {}), w: MH.store.get("weekly", {}) };
+      if (r.tomorrow.length) {
+        const t = new Date(day); t.setDate(t.getDate() + 1);
+        const all = MH.store.get("days", {}), v = getDay(t); r.tomorrow.forEach(x => v.items.push(x)); all[MH.ymd(t)] = v; MH.store.set("days", all);
+      }
+      // One hard day shouldn't change every week: save it for this date only.
+      const all = MH.store.get("days", {}), v = { items: r.items, once: 1 }; if (r.bed != null) v.bed = r.bed;
+      all[key()] = v; MH.store.set("days", all); draw(); showPlan();
+      $("help-form").hidden = true; $("help-text").value = "";
+      const u = document.createElement("p"); u.className = "undo no-print"; u.innerHTML = `Your day is changed. <button type="button" class="link-btn">Undo</button>`;
+      u.querySelector("button").onclick = () => { MH.store.set("days", was.d); MH.store.set("weekly", was.w); draw(); MH.toast("Back to how it was"); };
+      $("out").querySelector(".day-list").before(u);
+    };
+    document.addEventListener("keydown", onKey); document.body.appendChild(bd); bd.querySelector("[data-ok]").focus();
+  }
+  // In their own words. With the AI on, Claude suggests changes (server/assistant.js checks them, and so does this).
+  // Without it, or if it can't be reached, look for the words behind the quick buttons.
+  function guessHelp(text) {
+    const k = /tired|sleepy|exhaust|sick|ill\b|hurt|pain|sore|rest|headache|unwell|slept/i.test(text) ? "tired" : /late|behind|delay|traffic|overslept/i.test(text) ? "late" : /much|busy|stress|overwhelm|cancel|less|can't/i.test(text) ? "less" : /pray|salah|dhuhr|asr|maghrib|isha|fajr/i.test(text) ? "pray" : "";
+    k ? help(k) : MH.toast("Try the buttons above, or tap Change on anything in your day.");
+  }
+  function submitHelp() {
+    const text = $("help-text").value.trim();
+    if (!text) { $("help-text").focus(); return; }
+    if (!smartCode()) return guessHelp(text);
+    const st = state(), btn = $("help-go"); btn.disabled = true; btn.textContent = "Thinking…";
+    const t = MH.todayTimes(day), prayers = {}; ["fajr", "dhuhr", "asr", "maghrib", "isha"].forEach(p => { prayers[p] = hm(minsOf(t[p])); });
+    callPlanner({ passcode: smartCode(), adjust: true, text, day: key(), now: st.now >= 0 ? hm(st.now) : null, bed: st.bed != null ? hm(st.bed) : null, prayers,
+      items: st.items.map(i => ({ id: i.id, label: i.t, start: hm(i.s), minutes: i.d, fixed: !!i.ev })) }).then(a => {
+      if (!a.adjusted) throw new Error("The AI helper isn't switched on yet.");
+      const r = fromAdjust(a, st);
+      r ? propose(r) : MH.toast(a.reply || "I'd leave your day as it is.");
+    }).catch(err => {
+      if (err.status === "PERMISSION_DENIED") { setCode(""); drawSmart(); }
+      MH.toast(err.message); guessHelp(text);
+    }).finally(() => { btn.disabled = false; btn.textContent = "Help me"; });
+  }
+  function fromAdjust(a, st) {
+    const items = st.items.map(i => Object.assign({}, i)), tomorrow = [], lines = [], m = x => { const [h, n] = x.split(":").map(Number); return h * 60 + n; };
+    (a.changes || []).forEach(c => {
+      const n = items.findIndex(i => i.id === c.id), x = items[n];
+      if (c.do === "add" && c.label && c.start) { const y = { id: rid(), t: c.label, ic: guess(c.label), s: m(c.start), d: c.minutes || 30, p: /rest|nap|break/i.test(c.label) ? 1 : undefined }; items.push(y); lines.push(`${y.t} at ${fmtMin(y.s)} for ${durText(y.d)}`); }
+      else if (!x || x.ev) return;
+      else if (c.do === "remove") { items.splice(n, 1); lines.push(`Skip ${x.t}`); }
+      else if (c.do === "tomorrow") { items.splice(n, 1); tomorrow.push(x); lines.push(`Move ${x.t} to tomorrow`); }
+      else if (c.do === "change") { const s = c.start ? m(c.start) : x.s, d = c.minutes || x.d; if (s === x.s && d === x.d) return; x.s = s; x.d = d; lines.push(`${x.t} at ${fmtMin(s)} for ${durText(d)}`); }
+    });
+    let bed = st.bed; if (a.bed) { const b = m(a.bed), v = b < 300 ? b + 1440 : b; if (v !== bed) { bed = v; lines.push(`Go to bed at ${fmtMin(v)}`); } }
+    return lines.length ? { items, bed, tomorrow, lines, reply: a.reply } : null;
+  }
+
   /* ---------- Typing ---------- */
   // Adds what was understood straight away, then asks the time of anything that came without one.
   function addParsed(blocks, bed, unplaced) {
@@ -269,7 +367,7 @@
     const text = $("text").value.trim();
     if (!text) { $("text").focus(); MH.toast("Type what you're doing first."); return; }
     if (!smartCode()) return readText(text);
-    const btn = $("plan-it"); btn.disabled = true; btn.textContent = "Planning…";
+    const btn = $("plan-it"); btn.disabled = true; btn.textContent = "Reading…";
     callPlanner({ passcode: smartCode(), text, day: key() }).then(ai => {
       if (ai.off_topic) return MH.toast("Tell me what you're doing and when, like “doctor at 11”.");
       const t = MH.todayTimes(day), m = x => { const [h, n] = x.split(":").map(Number); return h * 60 + n; }, blocks = [], un = (ai.unclear || []).slice();
@@ -285,7 +383,7 @@
     }).catch(err => {
       if (err.status === "PERMISSION_DENIED") { setCode(""); drawSmart(); }
       MH.toast(err.message + " Using the built-in reader instead."); readText(text);
-    }).finally(() => { btn.disabled = false; btn.textContent = "Plan my day"; });
+    }).finally(() => { btn.disabled = false; btn.textContent = "Add"; });
   }
 
   /* Smart mode: a test of Claude reading the schedule (server/assistant.js, planner). It needs the test code from
@@ -307,11 +405,11 @@
   function drawSmart() {
     const on = !!smartCode();
     $("smart").innerHTML = on
-      ? `<p><strong>AI is on.</strong> Write it any way you like. Claude reads it; prayer times always come from MasjidHub. <button type="button" class="link-btn" id="smart-off">Turn off</button></p>`
+      ? `<p><strong>AI is on.</strong> Say it any way you like. Claude suggests, you decide; prayer times always come from MasjidHub. <button type="button" class="link-btn" id="smart-off">Turn off</button></p>`
       : `<details class="smart-box"><summary><span><strong>AI preview.</strong> Have a code? Turn on the AI</span></summary>
-          <p>With the AI on, you can describe your day in any words, and what you type is sent to Anthropic (Claude) to be read. Without it, short phrases with times work best, like “doctor at 11”.</p>
+          <p>With the AI on, you can explain in any words. What you type and this day's plan are sent to Anthropic (Claude). Without it, the buttons above still work.</p>
           <div class="ai-code"><label for="smart-code">Test code</label><input id="smart-code" type="password" autocomplete="off" spellcheck="false">
-          <button class="btn sm gold" type="button" id="smart-on">Turn on</button></div>
+          <button class="btn sm" type="button" id="smart-on">Turn on</button></div>
           <p id="smart-err" role="alert"></p></details>`;
     if ($("smart-off")) $("smart-off").onclick = () => { setCode(""); drawSmart(); };
     if ($("smart-on")) {
@@ -335,9 +433,8 @@
       a.bed ? ask({ t: a.t, ic: a.ic, bed: true, s: bed != null ? bed : a.s }, bed != null) : ask({ t: a.t, ic: a.ic, s: freeFrom(a.s, a.d), d: a.d });
     };
     $("day").onchange = () => { if ($("day").value) { day = MH.parseYmd($("day").value); $("day").hidden = true; draw(); } };
-    // On a computer Enter plans the day (Shift+Enter for a new line). On phones Enter stays a new line.
-    const touch = matchMedia("(pointer:coarse)").matches; $("mic-tip").hidden = !touch;
-    $("text").onkeydown = ev => { if (ev.key === "Enter" && !ev.shiftKey && !touch && !ev.isComposing) { ev.preventDefault(); submitText(); } };
+    $("help-chips").onclick = ev => { const b = ev.target.closest("[data-h]"); if (b) help(b.dataset.h); };
+    $("help-form").onsubmit = ev => { ev.preventDefault(); submitHelp(); };
     $("type").onsubmit = ev => { ev.preventDefault(); submitText(); };
     $("profile").onclick = () => MH.openSettings();
     draw(); drawSmart(); MH.onPrefs(draw);

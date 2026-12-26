@@ -157,6 +157,39 @@
     ];
   }
 
+  /* When the day isn't working: "I'm tired", "too much today", "running late", or a prayer that needs a break.
+     Works without the AI. It only suggests: returns { items, bed, tomorrow, lines } for the page to show, or null if
+     there's nothing sensible to change. Times are minutes from midnight. Fixed things (work, school, doctor, events)
+     are never moved.
+       st: { items: [{ id, t, ic, s, d, ev?, p? }], bed, now (-1 if not today), isha, blocked: [ids], fmt(minutes) } */
+  const FIXED = /work|shift|school|class|exam|doctor|dentist|hospital|clinic|appointment|meeting|interview|flight|airport/i;
+  function adjust(kind, st) {
+    const items = st.items.map(i => Object.assign({}, i)), lines = [], tomorrow = [], now = st.now == null ? -1 : st.now;
+    const free = i => !i.ev && !FIXED.test(i.t), ahead = i => i.s > now;
+    let bed = st.bed;
+    if (kind === "pray") {
+      items.filter(i => (st.blocked || []).includes(i.id)).forEach(i => { i.p = 1; lines.push(`Take a 10-minute prayer break during ${i.t}`); });
+    } else if (kind === "tired") {
+      items.filter(i => ahead(i) && free(i) && i.d > 30 && (i.ic === "walk" || i.ic === "cart")).forEach(i => { i.d = 30; lines.push(`Keep ${i.t} to 30 minutes`); });
+      if (!items.some(i => ahead(i) && /\b(nap|rest)\b/i.test(i.t))) {
+        for (let s = Math.max(780, Math.ceil((now + 1) / 15) * 15); s <= 1110; s += 15) {
+          if (items.some(i => i.s < s + 30 && s < i.s + i.d)) continue;
+          items.push({ id: "rest" + s, t: "Rest", ic: "moon", s, d: 30, p: 1 }); lines.push(`Rest for 30 minutes at ${st.fmt(s)}`); break;
+        }
+      }
+      // An hour earlier than planned, but always after Isha and after the last thing in the day.
+      const last = Math.max(st.isha + 45, ...items.map(i => i.s + i.d)), early = Math.max(Math.ceil(last / 15) * 15, bed != null ? bed - 60 : 1260);
+      if (early > now && (bed == null ? early <= 1380 : early < bed)) { bed = early; lines.push(`Go to bed at ${st.fmt(bed)}`); }
+    } else if (kind === "less") {
+      const rank = i => i.ic === "cart" ? 0 : i.ic === "walk" ? 1 : i.ic === "meal" || i.ic === "moon" ? 9 : 2;
+      const x = items.filter(i => ahead(i) && free(i) && rank(i) < 9).sort((a, b) => rank(a) - rank(b) || b.d - a.d)[0];
+      if (x) { items.splice(items.indexOf(x), 1); tomorrow.push(x); lines.push(`Move ${x.t} to tomorrow`); }
+    } else if (kind === "late") {
+      items.filter(i => ahead(i) && free(i)).forEach(i => { i.s = Math.min(1425, i.s + 30); lines.push(`${i.t} at ${st.fmt(i.s)} instead`); });
+    }
+    return lines.length ? { items, bed, tomorrow, lines } : null;
+  }
+
   // Smart mode (planner.html): Claude has already read the text and returned the person's activities as data
   // (server/assistant.js, planner). Only the schedule comes from it; prayers and events are placed below as usual.
   function fromSmart(ai, day, t) {
@@ -275,5 +308,5 @@
     return { items, notes: summary.concat(notes), times: t, suggestions: picked, fit, missed };
   }
 
-  window.MHPlanner = { plan, parseSchedule };
+  window.MHPlanner = { plan, parseSchedule, adjust };
 })();

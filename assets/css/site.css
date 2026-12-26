@@ -732,6 +732,8 @@ ol.steps{margin:8px 0 0;padding-inline-start:22px;display:grid;gap:8px}
 .day-strip button[aria-pressed="true"] svg{color:inherit}
 .day-strip .has::after{content:"";position:absolute;top:8px;inset-inline-end:10px;width:9px;height:9px;border-radius:50%;background:var(--gold)}
 .day-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:start;margin-top:26px}
+/* Computers: buttons, then the helper, on one side and the plan on the other. Phones: buttons, plan, helper. */
+@media (min-width:861px){.day-cols{grid-template-rows:auto 1fr}#out{grid-column:2;grid-row:1/span 2}.helper{grid-column:1}}
 @media (max-width:860px){.day-cols{grid-template-columns:minmax(0,1fr)}}
 .step-h{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:1.3rem;letter-spacing:-.02em;font-weight:800}
 .acts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -742,19 +744,22 @@ ol.steps{margin:8px 0 0;padding-inline-start:22px;display:grid;gap:8px}
 .type-row input{flex:1;min-width:0}
 .type-row .btn{flex:none;min-height:52px}
 /* The day as one picture: night, dawn, daylight and sunset, with the prayers as gold dots. */
-/* The AI planner box: first thing on My Day. */
-.ai-box{margin:22px 0 26px;padding:22px 20px 14px;border-radius:24px;background:linear-gradient(color-mix(in srgb,var(--green) 70%,var(--green-ink)),var(--green));color:var(--btn-ink);box-shadow:var(--shadow)}
-.ai-box>label{display:flex;align-items:center;gap:10px;font-size:1.3rem;font-weight:800;letter-spacing:-.01em;line-height:1.25}
-.ai-box>label svg{width:28px;height:28px;flex:none;color:var(--gold-bright)}
-.ai-box textarea{min-height:max(84px,6.2em);margin-top:14px;font-size:1.1rem;border-color:transparent}
-.ai-foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:12px}
-.ai-foot .btn{min-height:54px;font-size:1.08rem;padding-inline:28px}
+/* The helper under the plan: quick fixes, or the AI in their own words. */
+.helper{padding:18px 20px;border-radius:20px;background:var(--soft-green);color:var(--soft-green-ink)}
+.helper h2{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:1.15rem}.helper h2 svg{width:24px;height:24px;flex:none}
+.help-chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.help-chips .chip:last-child:nth-child(odd){grid-column:1/-1}
+.help-chips .chip{justify-content:flex-start;min-height:54px;padding:8px 14px;font-weight:700;text-align:start;gap:10px}
+.help-chips .chip svg{width:20px;height:20px;flex:none}
+html.text-xl .help-chips{grid-template-columns:1fr}
+#help-form{margin-top:16px}#help-form>label{font-weight:700}
 .ai-state{font-size:.95rem;margin-top:6px}.ai-state p{margin:8px 0}
 .ai-state .smart-box{margin:0}.ai-state .smart-box>summary{color:inherit;width:auto;font-weight:500}
-.ai-state .link-btn{color:var(--gold-bright)}
 .ai-code{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.ai-code input{flex:1 1 150px;max-width:260px}
-#smart-err{color:var(--gold-bright);font-weight:600}#smart-err:empty{display:none}
-@media (max-width:480px){.ai-foot .btn{width:100%}}
+#smart-err{color:var(--danger);font-weight:600}#smart-err:empty{display:none}
+.prop{list-style:none;margin:16px 0 22px;padding:0;display:grid;gap:12px;font-size:1.1rem}
+.prop li{display:flex;gap:12px;align-items:flex-start}.prop svg{width:24px;height:24px;flex:none;color:var(--accent)}
+.undo{margin:14px 0 0;font-weight:600}
 .day-head{position:relative;overflow:hidden;text-align:center;padding:24px 16px 0;border-radius:20px;background:linear-gradient(color-mix(in srgb,var(--green) 55%,var(--green-ink)),var(--green));color:var(--btn-ink)}
 /* Large text on a phone: the time goes on its own line so nothing is squeezed. */
 @media (max-width:480px){html.text-xl .day-item{flex-wrap:wrap;gap:2px 12px}html.text-xl .day-item .tm{width:100%}}
