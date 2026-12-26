@@ -33,26 +33,27 @@
     <div class="wrap">
       <div class="no-print">
         <h2 class="title" style="font-size:clamp(1.7rem,4vw,2.5rem)">What are you doing?</h2>
-        <p class="lead" style="margin:6px 0 20px">Tap it below. Every prayer is fitted in for you.</p>
+        <p class="lead" style="margin:6px 0 20px">Pick a day, then write it or tap it. Every prayer is fitted in for you.</p>
         <div class="day-strip" id="days" role="group" aria-label="Which day?"></div>
         <label class="sr-only" for="day">Another day</label><input type="date" id="day" style="margin-top:10px" hidden>
       </div>
+      <form id="type" class="ai-box no-print">
+        <label for="text"><i data-ic="sparkle"></i> Tell the AI planner about your day</label>
+        <textarea id="text" maxlength="1500" rows="2" autocomplete="off" placeholder="Doctor at 11, lunch with my daughter at 1, bed at 10"></textarea>
+        <div class="ai-foot"><button class="btn gold" type="submit" id="plan-it">Plan my day</button><span id="mic-tip" hidden>Or tap the microphone on your keyboard and just talk.</span></div>
+        <div id="smart" class="ai-state"></div>
+      </form>
       <div class="day-cols">
         <div class="no-print">
+          <p class="label" style="margin:0 0 10px">Or tap what you're doing</p>
           <div class="acts-grid" id="acts" role="group" aria-label="Add something to your day"></div>
-          <form id="type" style="margin-top:18px">
-            <label class="label" for="text">Something else?</label>
-            <div class="type-row"><input type="text" id="text" maxlength="600" autocomplete="off" placeholder="Doctor at 11"><button class="btn" type="submit">Add</button></div>
-            <span class="hint" id="type-hint">Type one thing, or your whole day.</span>
-          </form>
         </div>
         <div class="panel" id="out" style="padding:22px 20px" aria-live="polite"></div>
       </div>
       <div id="ideas" class="no-print" style="margin-top:28px"></div>
       <details class="more no-print" style="margin-top:34px"><summary>How My Day works</summary>
-        <p class="muted">Every prayer can be prayed from its adhan until its time ends. If you're busy at the adhan, My Day finds the first free moment before the time runs out. On Fridays it sets aside time for Jumu'ah. Your days are saved on this device only and are never sent anywhere, unless you turn on smart mode below.</p>
+        <p class="muted">Every prayer can be prayed from its adhan until its time ends. If you're busy at the adhan, My Day finds the first free moment before the time runs out. On Fridays it sets aside time for Jumu'ah. Your days are saved on this device only and are never sent anywhere, unless you turn on the AI. Then what you type is sent to Anthropic (Claude) to be read, and nothing else.</p>
         <p><button class="link-btn" type="button" id="profile">Change my age, interests or location</button></p>
-        <div class="smart" id="smart"></div>
       </details>
     </div>
   </section>
@@ -123,7 +124,7 @@
   function build() {
     const d = getDay();
     return MHPlanner.plan("", day, { suggestOnly: true, smart: {
-      activities: d.items.map(i => ({ label: i.t, start: hm(i.s), minutes: i.d, can_pray_during: !!i.ev })), sleep: d.bed != null ? hm(d.bed) : null } });
+      activities: d.items.map(i => ({ label: i.t, start: hm(i.s), minutes: i.d, can_pray_during: !!(i.ev || i.p) })), sleep: d.bed != null ? hm(d.bed) : null } });
   }
 
   function draw() {
@@ -137,7 +138,7 @@
       if (i.kind === "free") return `<li><button type="button" class="day-item" data-bed>${tm}<span class="bd"><strong>Bedtime</strong></span><span class="edit">Change</span></button></li>`;
       if (i.kind === "event") return `<li><div class="day-item">${tm}<span class="bd"><strong>${e(i.label)}</strong><span>${e(i.why || "")}</span></span>${MH.icon("calendar")}</div></li>`;
       const x = itemOf(i);
-      return `<li><button type="button" class="day-item"${x ? ` data-id="${x.id}"` : ""}>${tm}<span class="bd"><strong>${e(i.label)}</strong><span>until ${MH.fmtTime(i.end)}</span></span><span class="edit">Change</span></button></li>`;
+      return `<li><button type="button" class="day-item"${x ? ` data-id="${x.id}"` : ""}>${tm}<span class="bd"><strong>${e(i.label)}</strong><span>until ${MH.fmtTime(i.end)}${x && x.g ? ". Our guess, tap to change" : ""}</span></span><span class="edit">Change</span></button></li>`;
     };
     const all5 = plan.fit === 5, any = d.items.length || d.bed != null;
     const wk = day.toLocaleDateString(MH.uiLocale(), { weekday: "long" });
@@ -231,7 +232,7 @@
       if (ev.target.closest("[data-rm]")) { if (item.bed) delete d.bed; else d.items = d.items.filter(i => i.id !== item.id); close(true); saveDay(d); MH.toast("Removed"); return; }
       if (ev.target.closest("[data-ok]")) {
         if (item.bed) d.bed = s;
-        else { const v = { id: item.id || rid(), t: item.t, ic: item.ic, s, d: len }; if (item.ev && s === item.s) v.ev = item.ev; const n = d.items.findIndex(i => i.id === item.id); n >= 0 ? d.items[n] = v : d.items.push(v); }
+        else { const v = { id: item.id || rid(), t: item.t, ic: item.ic, s, d: len }; if (item.p) v.p = 1; if (item.ev && s === item.s) v.ev = item.ev; const n = d.items.findIndex(i => i.id === item.id); n >= 0 ? d.items[n] = v : d.items.push(v); }
         close(true); saveDay(d); MH.toast(editing ? "Saved" : `${item.t} added`); if (!editing) showPlan();
       }
     };
@@ -251,7 +252,7 @@
   // Adds what was understood straight away, then asks the time of anything that came without one.
   function addParsed(blocks, bed, unplaced) {
     const d = getDay();
-    blocks.forEach(b => d.items.push({ id: rid(), t: b.t, ic: guess(b.t), s: b.s, d: b.d }));
+    blocks.forEach(b => d.items.push({ id: rid(), t: b.t, ic: guess(b.t), s: b.s, d: b.d, ...(b.g && { g: 1 }), ...(b.p && { p: 1 }) }));
     if (bed != null) d.bed = bed;
     if (blocks.length || bed != null) { saveDay(d); MH.toast(blocks.length > 1 ? `${blocks.length} things added` : `${blocks.length ? blocks[0].t : "Bedtime"} added`); }
     $("text").value = "";
@@ -268,7 +269,7 @@
     const text = $("text").value.trim();
     if (!text) { $("text").focus(); MH.toast("Type what you're doing first."); return; }
     if (!smartCode()) return readText(text);
-    const btn = $("type").querySelector("button"); btn.disabled = true; btn.textContent = "Reading…";
+    const btn = $("plan-it"); btn.disabled = true; btn.textContent = "Planning…";
     callPlanner({ passcode: smartCode(), text, day: key() }).then(ai => {
       if (ai.off_topic) return MH.toast("Tell me what you're doing and when, like “doctor at 11”.");
       const t = MH.todayTimes(day), m = x => { const [h, n] = x.split(":").map(Number); return h * 60 + n; }, blocks = [], un = (ai.unclear || []).slice();
@@ -276,7 +277,7 @@
         const s = a.start ? m(a.start) : a.after_prayer ? minsOf(t[a.after_prayer]) + 15 : null;
         if (s == null) return un.push(a.label);
         let end = a.end ? m(a.end) : s + (a.minutes || 60); if (end <= s) end += 1440;
-        blocks.push({ t: a.label, s, d: end - s });
+        blocks.push({ t: a.label, s, d: end - s, g: !!a.estimated, p: !!a.can_pray_during });
       });
       const b = ai.sleep ? m(ai.sleep) : null;
       const have = new Set(blocks.map(x => x.t.toLowerCase()));
@@ -284,7 +285,7 @@
     }).catch(err => {
       if (err.status === "PERMISSION_DENIED") { setCode(""); drawSmart(); }
       MH.toast(err.message + " Using the built-in reader instead."); readText(text);
-    }).finally(() => { btn.disabled = false; btn.textContent = "Add"; });
+    }).finally(() => { btn.disabled = false; btn.textContent = "Plan my day"; });
   }
 
   /* Smart mode: a test of Claude reading the schedule (server/assistant.js, planner). It needs the test code from
@@ -297,28 +298,28 @@
   async function callPlanner(data) {
     let res;
     try { res = await fetch(PLANNER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data }) }); }
-    catch (e) { throw Object.assign(new Error("Couldn't reach smart mode."), { status: "UNAVAILABLE" }); }
+    catch (e) { throw Object.assign(new Error("Couldn't reach the AI."), { status: "UNAVAILABLE" }); }
     const j = await res.json().catch(() => ({}));
-    if (j.error) throw Object.assign(new Error(j.error.message || "Smart mode couldn't answer."), { status: j.error.status });
-    if (!res.ok || !("result" in j)) throw Object.assign(new Error(res.status === 404 ? "Smart mode isn't switched on yet." : "Smart mode couldn't answer."), { status: "UNAVAILABLE" });
+    if (j.error) throw Object.assign(new Error(j.error.message || "The AI couldn't answer."), { status: j.error.status });
+    if (!res.ok || !("result" in j)) throw Object.assign(new Error(res.status === 404 ? "The AI isn't switched on yet." : "The AI couldn't answer."), { status: "UNAVAILABLE" });
     return j.result;
   }
   function drawSmart() {
     const on = !!smartCode();
     $("smart").innerHTML = on
-      ? `<p class="small muted" style="margin:14px 0 0">${MH.icon("sparkle")} <strong>Smart mode is on.</strong> Claude reads what you write; prayer times and events still come from MasjidHub. What you type is sent to Anthropic to be read. <button type="button" class="link-btn" id="smart-off">Turn off</button></p>`
-      : `<details class="smart-box"><summary class="small">Have a test code? Try smart mode</summary>
-          <p class="small muted" style="margin:8px 0">Smart mode uses Claude to understand your day in any words. What you type is sent to Anthropic to be read.</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><div class="field" style="margin:0;flex:1 1 180px"><label for="smart-code">Test code</label><input id="smart-code" type="password" autocomplete="off" spellcheck="false"></div>
-          <button class="btn sm" type="button" id="smart-on">Turn on</button></div>
-          <p class="small" id="smart-err" role="alert" style="color:var(--danger);min-height:1.2em;margin:6px 0 0"></p></details>`;
+      ? `<p><strong>AI is on.</strong> Write it any way you like. Claude reads it; prayer times always come from MasjidHub. <button type="button" class="link-btn" id="smart-off">Turn off</button></p>`
+      : `<details class="smart-box"><summary><span><strong>AI preview.</strong> Have a code? Turn on the AI</span></summary>
+          <p>With the AI on, you can describe your day in any words, and what you type is sent to Anthropic (Claude) to be read. Without it, short phrases with times work best, like “doctor at 11”.</p>
+          <div class="ai-code"><label for="smart-code">Test code</label><input id="smart-code" type="password" autocomplete="off" spellcheck="false">
+          <button class="btn sm gold" type="button" id="smart-on">Turn on</button></div>
+          <p id="smart-err" role="alert"></p></details>`;
     if ($("smart-off")) $("smart-off").onclick = () => { setCode(""); drawSmart(); };
     if ($("smart-on")) {
       const go = () => {
         const v = $("smart-code").value.trim(), b = $("smart-on");
         if (!v) return ($("smart-err").textContent = "Please enter the code.");
         b.disabled = true;
-        callPlanner({ passcode: v, check: true }).then(() => { setCode(v); drawSmart(); MH.toast("Smart mode is on"); },
+        callPlanner({ passcode: v, check: true }).then(() => { setCode(v); drawSmart(); MH.toast("AI is on"); },
           err => { $("smart-err").textContent = err.message; }).finally(() => { b.disabled = false; });
       };
       $("smart-on").onclick = go;
@@ -334,6 +335,9 @@
       a.bed ? ask({ t: a.t, ic: a.ic, bed: true, s: bed != null ? bed : a.s }, bed != null) : ask({ t: a.t, ic: a.ic, s: freeFrom(a.s, a.d), d: a.d });
     };
     $("day").onchange = () => { if ($("day").value) { day = MH.parseYmd($("day").value); $("day").hidden = true; draw(); } };
+    // On a computer Enter plans the day (Shift+Enter for a new line). On phones Enter stays a new line.
+    const touch = matchMedia("(pointer:coarse)").matches; $("mic-tip").hidden = !touch;
+    $("text").onkeydown = ev => { if (ev.key === "Enter" && !ev.shiftKey && !touch && !ev.isComposing) { ev.preventDefault(); submitText(); } };
     $("type").onsubmit = ev => { ev.preventDefault(); submitText(); };
     $("profile").onclick = () => MH.openSettings();
     draw(); drawSmart(); MH.onPrefs(draw);
