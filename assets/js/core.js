@@ -368,8 +368,9 @@
         const lim = new Date(Math.min(end, to));
         while (d <= lim) {
           if (ev.recur.days.includes(d.getDay())) {
-            const wk = Math.round((d - start) / (7 * 86400000));
-            if (!ev.recur.every || Math.floor(wk) % ev.recur.every === 0) days.push(new Date(d));
+            // Full weeks since the start date. Days are rounded first: clock changes make some 23 or 25 hours long.
+            const wk = Math.floor(Math.round((d - start) / 86400000) / 7);
+            if (!ev.recur.every || wk % ev.recur.every === 0) days.push(new Date(d));
           }
           d.setDate(d.getDate() + 1);
         }
@@ -601,6 +602,16 @@
     shield: '<path d="M12 3 5 6v5.5c0 4.3 2.9 7.9 7 9.5 4.1-1.6 7-5.2 7-9.5V6z"/><path d="m9 12 2 2 4-4"/>',
     mobile: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
     more: '<circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/>',
+    cart: '<path d="M3 4.5h2.2l2.3 11h10l2.2-8H6.2"/><circle cx="9" cy="19.2" r="1.4"/><circle cx="16.2" cy="19.2" r="1.4"/>',
+    medical: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/>',
+    walk: '<circle cx="13" cy="4.5" r="1.8"/><path d="M12.5 8.5 10 14l3.5 2.5L15 21M10 14l-2.5 7M12.5 8.5l-4 2L7.5 13M12.5 8.5l2 3 3 1"/>',
+    meal: '<path d="M7 3.5v17M4.5 3.5v4.2a2.5 2.5 0 0 0 5 0V3.5M17 20.5v-7M17 13.5c-2 0-3-1.8-3-4.8s1.4-5.2 3-5.2z"/>',
+    bed: '<path d="M3.5 18.5v-12M3.5 15.5h17v3M20.5 15.5v-2.7a3 3 0 0 0-3-3h-7v5.7"/><circle cx="7" cy="11.7" r="1.7"/>',
+    print: '<path d="M7 8.5v-5h10v5M7 17H4.5v-6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2V17H17"/><rect x="7" y="14" width="10" height="6.5"/>',
+    pencil: '<path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z"/><path d="m13.8 6.7 3.5 3.5"/>',
+    minus: '<path d="M5 12h14"/>',
+    trash: '<path d="M4.5 6.5h15M9 6.5v-2h6v2M6.5 6.5l1 14h9l1-14M10.5 10.5v6M13.5 10.5v6"/>',
+    chart: '<path d="M4 20.5h16M7 17v-5M12 17V6M17 17v-8"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
     download: '<path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/>'
   };
@@ -734,14 +745,23 @@
   const NAV = [
     { t: "Prayer", ic: "clock", pages: [["prayer.html", "Times"], ["qibla.html", "Qibla"], ["calendar.html", "Calendar"]] },
     { t: "Events", ic: "calendar", pages: [["events.html", "Events"], ["involved.html", "Get involved"]] },
-    { t: "AI Planner", ic: "sparkle", pages: [["planner.html", "Planner"]] },
-    { t: "Mosques", ic: "pin", pages: [["map.html", "Map"], ["join.html", "For mosques"]], also: ["mosque.html", "about.html", "book.html"] },
-    { t: "Community", ic: "chat", preview: true, pages: [["community.html", "Community"]] },
-    { t: "Donate", ic: "heart", preview: true, pages: [["donate.html", "Your masjid"], ["support.html", "Our team"]] }
+    { t: "My Day", ic: "sun", pages: [["planner.html", "My Day"]] },
+    { t: "Mosques", ic: "pin", pages: [["map.html", "Map"], ["join.html", "Add a mosque"]], also: ["mosque.html", "about.html", "book.html"] },
+    { t: "Chat", ic: "chat", pages: [["community.html", "Chat"]] },
+    { t: "Donate", ic: "heart", pages: [["donate.html", "Your masjid"], ["support.html", "Our team"]] }
   ];
+  // The eight things people come for. The home page and the phone menu both show exactly this list, in this
+  // order, with the same words and icons, so someone who has learned one already knows the other.
+  const MAIN = [
+    ["prayer.html", "clock", "Prayer times"], ["qibla.html", "compass", "Qibla"], ["events.html", "calendar", "Events"], ["planner.html", "sun", "My Day"],
+    ["map.html", "pin", "Find a mosque"], ["calendar.html", "moon", "Islamic calendar"], ["community.html", "chat", "Chat"], ["donate.html", "heart", "Donate"]
+  ];
+  // The bar along the bottom of phones. The last button opens the menu.
+  const TABS = [["index.html", "home", "Home"], ["prayer.html", "clock", "Prayer"], ["events.html", "calendar", "Events"], ["planner.html", "sun", "My Day"]];
+  const mainGrid = here => MAIN.map(([h, ic, t]) => `<a href="${h}"${h === here ? ' aria-current="page"' : ""}><span class="q-ic">${icon(ic)}</span>${t}</a>`).join("");
 
   let fitNav = () => {};   // set by renderChrome
-  // Early-access feedback (the users questionnaire, a Google Form). Linked from the phone menu and the footer on every page.
+  // Early-access feedback (the users questionnaire, a Google Form). Linked from the menu and the footer on every page.
   const FEEDBACK = "https://forms.gle/wDNX4bUSS5LfVQRZ8";
   function renderChrome() {
     const here = location.pathname.split("/").pop() || "index.html";
@@ -754,15 +774,35 @@
     if (iosApp) header.classList.add("has-back");
     header.innerHTML = `<div class="wrap">
       ${backBtn}<a class="logo" href="index.html" aria-label="MasjidHub home">${LOGO}<span>MasjidHub</span></a>
-      <nav class="links" id="mh-links" aria-label="Main">${here !== "index.html" ? `<a href="index.html" class="home-link">${icon("home")}Home</a>` : ""}${NAV.map(g => `<a href="${g.pages[0][0]}"${g === section ? ' aria-current="page"' : ""}>${icon(g.ic)}${g.t}${g.preview ? `<span class="nav-tag">Preview</span>` : ""}</a>`).join("")}<a href="support.html" class="fb-link">${icon("smile")}Support our team</a><a href="${FEEDBACK}" class="fb-link" target="_blank" rel="noopener">${icon("mail")}Send feedback</a></nav>
+      <nav class="links" id="mh-links" aria-label="Main">${NAV.map(g => `<a href="${g.pages[0][0]}"${g === section ? ' aria-current="page"' : ""}>${icon(g.ic)}${g.t}</a>`).join("")}</nav>
       <div class="tools">
         ${READY.length > 1 ? `<button class="icon-btn lang-btn" id="mh-lang" title="Language" aria-label="Change language" aria-haspopup="menu">${icon("globe")}<span class="lbl" translate="no">${langOf().name}</span></button>` : ""}
         <button class="icon-btn" id="mh-text" title="Text size" aria-label="Change text size">${icon("text")}</button>
         <button class="icon-btn" id="mh-settings" title="My settings" aria-label="Open my settings">${icon("gear")}</button>
         <a class="icon-btn${store.get("account", null) ? " signed-in" : ""}" id="mh-account" href="account.html" title="Account" aria-label="${store.get("account", null) ? "My account" : "Sign in"}"${here === "account.html" ? ' aria-current="page"' : ""}>${icon("user")}</a>
-        <button class="icon-btn menu-btn" id="mh-menu" aria-label="Open menu" aria-expanded="false" aria-controls="mh-links">${icon("menu")}</button>
+        <button class="icon-btn menu-btn" id="mh-menu" aria-label="Open menu" aria-expanded="false" aria-controls="mh-sheet">${icon("menu")}</button>
       </div></div>`;
     document.body.prepend(header);
+    // Phones: a labelled bar at the bottom, within reach of a thumb, and a menu of big icons that opens above it.
+    const tabbar = document.createElement("nav");
+    tabbar.className = "tabbar"; tabbar.setAttribute("aria-label", "Main");
+    const secPage = section ? section.pages[0][0] : here;
+    const onTab = TABS.some(([h]) => h === secPage);
+    tabbar.innerHTML = TABS.map(([h, ic, t]) => `<a href="${h}"${h === secPage ? ' aria-current="page"' : ""}>${icon(ic)}<span>${t}</span></a>`).join("")
+      + `<button type="button" id="mh-more" aria-expanded="false" aria-controls="mh-sheet"${onTab ? "" : ' class="here"'}>${icon("menu")}<span>Menu</span></button>`;
+    const sheet = document.createElement("div");
+    sheet.className = "menu-sheet"; sheet.id = "mh-sheet"; sheet.hidden = true;
+    sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-label", "Menu"); sheet.tabIndex = -1;
+    sheet.innerHTML = `<div class="wrap"><nav class="quick" aria-label="All pages">${mainGrid(here)}</nav>
+      <div class="menu-more">
+        <button type="button" id="mh-settings2">${icon("gear")}Settings and text size</button>
+        <a href="join.html">${icon("mosque")}Add your mosque</a>
+        <a href="involved.html">${icon("hand")}Volunteer or get help</a>
+        <a href="support.html">${icon("smile")}Support our team</a>
+        <a href="${FEEDBACK}" target="_blank" rel="noopener">${icon("mail")}Send feedback</a>
+        <a href="admin.html">${icon("shield")}Mosque and team sign-in</a>
+      </div></div>`;
+    header.after(sheet); document.body.append(tabbar);
     const sub = document.querySelector(".subnav h1");
     if (sub && section && section.pages.length > 1 && section.pages.some(p => p[0] === here)) {
       const tabs = document.createElement("nav");
@@ -771,9 +811,6 @@
       sub.after(tabs);
       sub.classList.add("sr-only");
     }
-    const style = document.createElement("style");
-    style.textContent = "@media (min-width:981px){.gnav:not(.compact) .home-link,.gnav:not(.compact) .fb-link{display:none}}";
-    document.head.appendChild(style);
     // On wide screens the menu links sit in the top bar. If they don't fit (larger text, longer
     // translations), switch to the phone menu button instead of letting the bar run off the screen.
     const navWrap = header.querySelector(".wrap"), wide = matchMedia("(min-width:981px)");
@@ -786,17 +823,27 @@
         header.classList.remove("compact");
         const compact = wide.matches && navWrap.scrollWidth > navWrap.clientWidth + 1;
         header.classList.toggle("compact", compact);
-        if (compact !== was && header.classList.contains("open")) header.querySelector("#mh-menu").click();
+        if (compact !== was && !sheet.hidden) setMenu(false);
       });
     };
     fitNav();
     window.addEventListener("resize", fitNav);
     onPrefs(fitNav);
     if (document.fonts) document.fonts.ready.then(fitNav);
-    header.querySelector("#mh-menu").onclick = e => {
-      const o = header.classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded", o);
-      e.currentTarget.innerHTML = icon(o ? "close" : "menu");
-    };
+    const menuBtns = [header.querySelector("#mh-menu"), tabbar.querySelector("#mh-more")];
+    function setMenu(open, refocus) {
+      sheet.hidden = !open;
+      document.documentElement.classList.toggle("menu-open", open);
+      menuBtns.forEach(b => b.setAttribute("aria-expanded", open));
+      menuBtns[0].innerHTML = icon(open ? "close" : "menu"); menuBtns[0].setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      menuBtns[1].innerHTML = `${icon(open ? "close" : "menu")}<span>${open ? "Close" : "Menu"}</span>`;
+      if (open) { sheet.scrollTop = 0; sheet.focus({ preventScroll: true }); }
+      else if (refocus) (menuBtns.find(b => b.offsetParent) || menuBtns[1]).focus();
+    }
+    menuBtns.forEach(b => { b.onclick = () => setMenu(sheet.hidden); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !sheet.hidden) setMenu(false, true); });
+    window.addEventListener("pageshow", e => { if (e.persisted) setMenu(false); });   // back button: don't come back to an open menu
+    sheet.querySelector("#mh-settings2").onclick = () => { setMenu(false); openSettings(); };
     header.querySelector("#mh-settings").onclick = () => openSettings();
     if (iosApp) header.querySelector("#mh-back").onclick = () => {
       const fromHere = document.referrer && new URL(document.referrer).origin === location.origin;
@@ -814,10 +861,10 @@
     foot.className = "gfoot";
     foot.innerHTML = `<div class="wrap">
       <div class="cols">
-        <div><h2>Pray</h2><a href="prayer.html">Prayer Times</a><a href="qibla.html">Qibla Finder</a><a href="calendar.html">Islamic Calendar</a></div>
-        <div><h2>Connect</h2><a href="events.html">Events</a><a href="community.html">Community</a><a href="planner.html">AI Day Planner</a></div>
-        <div><h2>Mosques</h2><a href="map.html">Mosques Near You</a><a href="mosque.html">MCGP</a><a href="join.html">For Mosques</a><a href="admin.html">For mosque admins</a></div>
-        <div><h2>Give</h2><a href="donate.html">Donate</a><a href="support.html">Support our team</a><a href="involved.html">Volunteer or get help</a><a href="https://github.com/faarisaahmed/mc2">About this project</a><a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a></div>
+        <div><h2>Pray</h2><a href="prayer.html">Prayer times</a><a href="qibla.html">Qibla</a><a href="calendar.html">Islamic calendar</a></div>
+        <div><h2>Community</h2><a href="events.html">Events</a><a href="planner.html">My Day</a><a href="community.html">Chat</a><a href="involved.html">Volunteer or get help</a></div>
+        <div><h2>Mosques</h2><a href="map.html">Find a mosque</a><a href="join.html">Add your mosque</a><a href="admin.html">Mosque and team sign-in</a></div>
+        <div><h2>MasjidHub</h2><a href="donate.html">Donate</a><a href="support.html">Support our team</a><a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><a href="https://github.com/faarisaahmed/mc2">About this project</a></div>
       </div>
       <div class="legal"><span>MasjidHub is in early access. Muslim Center of Greater Princeton details come from <a style="display:inline" href="https://themuslimcenter.org">themuslimcenter.org</a>. Confirm times with your mosque.</span><span><a style="display:inline" href="privacy.html">Privacy</a> · <a style="display:inline" href="terms.html">Terms</a> · <a style="display:inline" href="mailto:masjidhubteam@gmail.com">Contact us</a> · Mosque data © OpenStreetMap contributors · Map tiles © Esri</span></div>
     </div>`;
@@ -1108,7 +1155,7 @@
     uiLocale, fmtTime, fmtTimeHtml, tzName, tzNote, fmtDate, fmtCountdown, ymd, parseYmd, esc,
     locate, searchPlace, allMosques, myMosque, mosqueTimes, iqamahAt, hasIqamah, jumuahAt,
     occurrences, matchScore, fitsAge, fitsAudience, isVolunteer, ageLabel, audienceLabel, interestName, icsFor, eventLinks, eventActions, bindEventMenus, download,
-    openSettings, toast, icon, LOGO, installCard, redraw, rsvpKey, showNotification, canNotify, checkReminders
+    openSettings, toast, icon, LOGO, MAIN, mainGrid, installCard, redraw, rsvpKey, showNotification, canNotify, checkReminders
   };
 
   document.addEventListener("DOMContentLoaded", () => {
