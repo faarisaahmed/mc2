@@ -742,13 +742,16 @@ ol.steps{margin:8px 0 0;padding-inline-start:22px;display:grid;gap:8px}
 .type-row input{flex:1;min-width:0}
 .type-row .btn{flex:none;min-height:52px}
 /* The day as one picture: night, dawn, daylight and sunset, with the prayers as gold dots. */
-.sky{position:relative;height:58px;border-radius:16px;overflow:hidden;margin:14px 0 6px}
-.sky .blk{position:absolute;bottom:0;height:22px;background:var(--card);opacity:.92;border-radius:6px 6px 0 0}
-.sky .dot{position:absolute;top:10px;width:14px;height:14px;margin-inline-start:-7px;border-radius:50%;background:var(--gold-bright);border:2px solid var(--green-ink)}
-.day-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.day-head{position:relative;overflow:hidden;text-align:center;padding:24px 16px 0;border-radius:20px;background:linear-gradient(color-mix(in srgb,var(--green) 55%,var(--green-ink)),var(--green));color:var(--btn-ink)}
+/* Large text on a phone: the time goes on its own line so nothing is squeezed. */
+@media (max-width:480px){html.text-xl .day-item{flex-wrap:wrap;gap:2px 12px}html.text-xl .day-item .tm{width:100%}}
+.day-head p{margin:0;color:var(--gold-bright);font-weight:700}
+.day-head h2{margin:2px 0 0;font-size:clamp(1.45rem,4.5vw,1.9rem);line-height:1.2;letter-spacing:-.02em;color:inherit}
+.day-head .skyline{width:calc(100% + 32px);height:clamp(58px,9vw,72px);margin:12px -16px -1px;color:var(--card)}
+.day-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
 .day-item{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%;text-align:start;font:inherit}
 .day-item .tm{flex:none;width:5.1em;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
-.day-item .bd{flex:1;min-width:0}
+.day-item .bd{flex:1;min-width:0;overflow-wrap:anywhere}
 .day-item .bd strong{display:block;font-size:1.08rem;line-height:1.3}
 .day-item .bd span{font-size:.92rem;color:var(--muted)}
 .day-item>svg{width:24px;height:24px;color:var(--accent);flex:none}
@@ -766,7 +769,7 @@ button.day-item .edit{flex:none;color:var(--accent);font-weight:700;text-decorat
 .dur-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .dur-chips .chip{justify-content:center;min-height:52px;padding:8px 4px;font-weight:700}
 .day-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-@media print{.no-print{display:none!important}.day-cols{display:block}.day-item,.day-item.prayer{background:#fff;color:#000;border:1px solid #999;min-height:0;break-inside:avoid}.day-item.prayer .bd span,.day-item .bd span{color:#333}}
+@media print{.no-print,.day-item .edit,.day-head .skyline{display:none!important}.day-head{background:none;color:#000;padding:0;text-align:start}.day-head p{color:#333}.day-cols{display:block}.day-item,.day-item.prayer{background:#fff;color:#000;border:1px solid #999;min-height:0;break-inside:avoid}.day-item.prayer .bd span,.day-item .bd span{color:#333}}
 
 /* ---------- Chat (community.html) ---------- */
 .chat-top{display:flex;align-items:center;gap:18px}

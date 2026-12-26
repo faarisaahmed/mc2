@@ -117,14 +117,8 @@
     $("other").onclick = () => { $("day").hidden = false; $("day").value = key(); $("day").focus(); try { $("day").showPicker(); } catch (ex) { /* not supported: the field is there to tap */ } };
   }
 
-  // Night, dawn, daylight and sunset for this day and place, drawn from the real prayer times.
-  function sky(t, items) {
-    const a = 240, z = 1440, pc = m => Math.max(0, Math.min(100, (m - a) / (z - a) * 100)).toFixed(1);
-    const p = k => pc(minsOf(t[k])), rtl = document.documentElement.dir === "rtl";
-    return `<div class="sky" aria-hidden="true" style="background:linear-gradient(to ${rtl ? "left" : "right"},var(--green-ink) ${p("fajr")}%,var(--gold) ${p("sunrise")}%,var(--soft-green) ${pc(minsOf(t.sunrise) + 90)}%,var(--soft-green) ${pc(minsOf(t.maghrib) - 90)}%,var(--gold) ${p("maghrib")}%,var(--green-ink) ${p("isha")}%)">
-      ${items.filter(i => i.kind === "busy").map(i => { const s = +pc(minsOf(i.start)), n = +pc(minsOf(i.start) + (i.end - i.start) / 60000); return `<span class="blk" style="inset-inline-start:${s}%;width:${(n - s).toFixed(1)}%"></span>`; }).join("")}
-      ${items.filter(i => i.kind === "prayer").map(i => `<span class="dot" style="inset-inline-start:${pc(minsOf(i.start) < 180 ? 1440 : minsOf(i.start))}%"></span>`).join("")}</div>`;
-  }
+  // The same mosque skyline as the home page, cut out of the bottom of the day's green header.
+  const SKYLINE = `<svg class="skyline" viewBox="0 0 1200 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true" fill="currentColor"><path d="M0 128h1200v22H0z"/><path d="M438 150V92h324v58z"/><path d="M600 18c-8 22-74 34-74 78h148c0-44-66-56-74-78z"/><path d="M598.6 4h2.8v18h-2.8z"/><path d="M482 70c-4 9-32 15-32 34h64c0-19-28-25-32-34zM718 70c-4 9-32 15-32 34h64c0-19-28-25-32-34z"/><path d="M396 150V46h16v104zM392 60h24v7h-24zM404 16c-3 9-10 14-10 30h20c0-16-7-21-10-30zM788 150V46h16v104zM784 60h24v7h-24zM796 16c-3 9-10 14-10 30h20c0-16-7-21-10-30z"/><path d="M150 150v-34h130v34zM302 150V84h10v66zM307 66c-2 6-7 9-7 18h14c0-9-5-12-7-18z"/><path d="M920 150v-34h130v34zM888 150V84h10v66zM893 66c-2 6-7 9-7 18h14c0-9-5-12-7-18z"/><path d="M215 78c-4 11-38 18-38 40h76c0-22-34-29-38-40zM985 78c-4 11-38 18-38 40h76c0-22-34-29-38-40z"/><path d="M20 150v-14h90v14zM1090 150v-14h90v14zM340 150v-26h40v26zM820 150v-26h40v26z"/></svg>`;
 
   function build() {
     const d = getDay();
@@ -150,8 +144,7 @@
     // Friday, a late wake-up and events they signed up for are worth saying; the rest the list already shows.
     const extra = plan.notes.slice(1).filter(n => n.ic !== "sparkle");
     $("out").innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap"><h2 class="step-h" style="margin:0">${MH.fmtDate(day)}</h2><span class="muted">${MH.fmtHijri(day)}</span></div>
-      ${sky(plan.times, plan.items)}
+      <header class="day-head"><p>${MH.fmtHijri(day)}</p><h2>${MH.fmtDate(day)}</h2>${SKYLINE}</header>
       <div class="notice${all5 ? " green" : ""}" style="margin-top:12px">${MH.icon(all5 ? "check" : "alert")}<span><strong>${all5 ? "All five prayers fit your day." : `${e(plan.missed.join(", ").replace(/, ([^,]*)$/, " and $1"))}: take a short break to pray.`}</strong></span></div>
       ${extra.map(n => `<div class="notice" style="margin-top:8px">${MH.icon(n.ic)}<span>${e(n.t)}</span></div>`).join("")}
       <ol class="day-list">${plan.items.map(row).join("")}</ol>
