@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://faarisaahmed.github.io/mc2/"><img src="docs/readme/banner.jpg" alt="MasjidHub: prayer times, Qibla, events for every age, AI day planner, and mosques near you" width="100%"></a>
+  <a href="https://faarisaahmed.github.io/mc2/"><img src="docs/readme/banner.jpg" alt="MasjidHub: prayer times, Qibla, events for every age, day planner, and mosques near you" width="100%"></a>
 </p>
 
 <p align="center">
@@ -17,7 +17,7 @@
 
 <br>
 
-**MasjidHub** gives a mosque one clean, simple home for everything its community needs: accurate prayer times, the Qibla, events sorted by age and interest, an AI day planner that fits every salah into your schedule, a community space, a map of nearby mosques, an Islamic calendar, and donations. It is designed for every age, from grandparents to kids.
+**MasjidHub** gives a mosque one clean, simple home for everything its community needs: accurate prayer times, the Qibla, events sorted by age and interest, a day planner that fits every salah into your schedule, a community space, a map of nearby mosques, an Islamic calendar, and donations. It is designed for every age, from grandparents to kids.
 
 The demo is built around the **[Muslim Center of Greater Princeton (MCGP)](https://themuslimcenter.org)** in West Windsor, NJ.
 
@@ -91,7 +91,7 @@ The demo is built around the **[Muslim Center of Greater Princeton (MCGP)](https
   </tr>
   <tr>
     <td width="50%"><img src="docs/readme/events.jpg" alt="Events page with age tabs and interest filters"><p align="center"><b>Events</b><br><sub>Sorted by age group and interest</sub></p></td>
-    <td width="50%"><img src="docs/readme/planner.jpg" alt="AI day planner placing prayers around a student's schedule"><p align="center"><b>AI Day Planner</b><br><sub>Prayers placed around school and sports</sub></p></td>
+    <td width="50%"><img src="docs/readme/planner.jpg" alt="My Day placing the five prayers around school and family time"><p align="center"><b>My Day</b><br><sub>Tap what you're doing; every prayer is fitted in</sub></p></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/readme/calendar.jpg" alt="Islamic calendar with Hijri and Gregorian dates"><p align="center"><b>Islamic calendar</b><br><sub>Hijri and Gregorian dates, fasting guidance</sub></p></td>
@@ -107,11 +107,12 @@ The demo is built around the **[Muslim Center of Greater Princeton (MCGP)](https
 | **School of thought** | Hanafi by default (Asr when shadow = 2×), or Shafi'i, Maliki, and Hanbali (shadow = 1×). Seven Fajr and Isha methods: ISNA, MWL, Egypt, Umm al-Qura, Karachi, Tehran, and Jafari. |
 | **Qibla finder** | Great-circle bearing to the Kaaba and a live phone compass (iOS and Android) that says "turn left" or "turn right", and vibrates when you face the Qibla (Android; iPhones don't allow vibration from websites). Shows the distance to Makkah. |
 | **Events** | Adults, Teens, and Kids tabs (from the team's original sketch), plus Young adults and Seniors. Interest filters, a "Best for me" ranking, search, and `.ics` export. |
-| **AI Day Planner** | Understands schedules like "School 8 to 3, soccer at 4:30, homework after dinner, sleep at 10:30". Places every prayer in its valid window, handles Jumu'ah on Fridays, and suggests matching events. |
-| **Community** | Chat channels: General, Ask the Imam, Events & Carpools, Youth, Sisters, and Volunteers. |
+| **My Day** | Pick a day, tap what you're doing (work, doctor, family), and set the time with big plus and minus buttons, or type it. Every prayer is placed in its valid window, Jumu'ah included, and matching events are suggested. A day can repeat weekly, print, or go to a phone's calendar. |
+| **Chat** | Rooms for everyone, questions for the imam, events and rides, youth, sisters and volunteers. Opens read-only; writing takes a deliberate tap and a "Send this message?" step. Every message is checked for links, contact details, scams, insults and spam first. |
 | **Mosques near you** | Live map of real mosques from OpenStreetMap, with MasjidHub mosques pinned in gold. Distance, directions, and each mosque's next prayer. |
-| **Add your mosque** | An application form that finds the address and sends it to the MasjidHub team for review. Approved mosques go on the map and get a dashboard. |
+| **Add your mosque** | Two choices: "I help run it" (full application) or "I pray there" (a one-minute suggestion). Both wait for the MasjidHub team; nothing is public until someone approves it. Approving a suggestion puts the mosque on the map without giving the sender its page. |
 | **Accounts** | Optional sign-in with Google or email. Your settings follow you to every device, and you can sign up for events and volunteer shifts. |
+| **Team dashboard** | The MasjidHub team signs in to see what's waiting, applications by week, live mosques, events and sign-ups, and what needs attention. |
 | **Mosque dashboard** | Mosque teams update iqamah and Jumu'ah times, events, and announcements, and see who signed up. Owners manage the mosque's info and invite editors. |
 | **Announcements** | News, urgent notices, and janazah announcements on the home page and the mosque's page, between the dates the mosque picks. |
 | **Islamic calendar** | Gregorian and Hijri side by side, Islamic holidays, sunnah fasts (and the days fasting is not allowed), and prayer times for any day. |
@@ -174,8 +175,8 @@ The team asked for a demo that needs no paid keys. Here is exactly what is real.
 | Recurring program times | Some are **placeholders**, and those event cards say "Sample time. Confirm with the mosque." Programs tied to a prayer ("after Isha") follow the real prayer time. Once a mosque's team takes over in the dashboard, they confirm or correct these. |
 | Accounts, mosque dashboard, iqamah times, announcements, RSVPs | **Real** (Firebase Auth and Firestore). What a mosque team saves is live for everyone within seconds. |
 | Booking the hall or rooms (`book.html`) | **Real** for mosques managed on MasjidHub: their team lists spaces in the dashboard, signed-in visitors send requests, and the team approves or declines them in the Bookings tab. MCGP isn't managed yet, so its booking page is a labelled **preview** that sends nothing and links to MCGP's own hall bookings page. |
-| AI Day Planner | **Demo engine.** A rule-based planner that runs in the browser with no API key. It really checks prayer windows, but it is not a large language model. |
-| Community chat | **Demo.** Messages stay in your browser. Sample posts are labelled. "Ask the Imam" never invents answers from a real person. |
+| My Day (planner) | **Demo engine.** A rule-based planner that runs in the browser with no API key. It really checks prayer windows, but it is not a large language model. |
+| Chat | **Demo.** The safety checks (`moderation.js`) run in the browser only; a real shared chat needs sign-in and the same checks on a server. Messages stay in your browser. Sample posts are labelled. "Ask the Imam" never invents answers from a real person. |
 | Donations | **Demo.** No card details are collected and nothing is charged. Every donate screen links to MCGP's real donation page. |
 | Tips for the team (`support.html`) | **Not open yet.** The page says so until the team's Buy Me a Coffee (or similar) link is in `team.supportUrl` in `data.js`; then it shows a "Leave a tip" button. Payment happens on that site, never on MasjidHub. |
 | Languages | **English only for now.** The site is built for translation (right-to-left included), and a language appears in the menu once its translation file exists and a fluent speaker has checked it. |
@@ -248,15 +249,15 @@ after: "isha", mins: 60          // starts ~20 min after Isha, lasts 60 min; add
 ├── qibla.html            Qibla compass
 ├── calendar.html         Islamic calendar
 ├── events.html           Events by age and interest   (?age=kids, ?interest=sports)
-├── planner.html          AI day planner              (?add=<eventKey>&date=YYYY-MM-DD)
-├── community.html        Community chat
+├── planner.html          My Day, the planner           (?add=<eventKey>&date=YYYY-MM-DD)
+├── community.html        Chat
 ├── map.html              Mosques near you (Leaflet)
 ├── join.html             Add your mosque (sends applications to Firestore)
 ├── donate.html           Donations and zakat calculator
 ├── support.html          Tips for the MasjidHub team (the tip link is in data.js)
 ├── mosque.html           Mosque profile page (iqamah, announcements, events)
 ├── account.html          Sign in, synced settings, notifications, your sign-ups
-├── admin.html            Mosque dashboard (role-based)
+├── admin.html            Team and mosque dashboards (role-based)
 ├── firestore.rules       Database security rules: who can read and write what
 ├── manifest.webmanifest  App name, icons and shortcuts for installing
 ├── sw.js                 Service worker: saves the site's files so pages open offline
@@ -266,6 +267,7 @@ after: "isha", mins: 60          // starts ~20 min after Isha, lasts 60 min; add
 │   ├── js/core.js        Shared engine: settings, prayer math, Hijri, Qibla, icons, nav, setup
 │   ├── js/data.js        Mosques, events, interests, age groups   ← edit content here
 │   ├── js/planner.js     Day planner engine (schedule parser and prayer placement)
+│   ├── js/moderation.js  Chat safety checks
 │   ├── js/content.js     Live mosque content from the database, cached for offline
 │   ├── js/db.js          Accounts and database (loads Firebase only when needed)
 │   └── img/              Logo (icon.svg) and app icons (PNG)

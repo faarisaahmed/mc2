@@ -38,6 +38,7 @@ There is no test suite. Verify changes by loading the affected pages in a browse
 | `assets/js/core.js` | Shared engine: settings, prayer math, Hijri, Qibla, icons, nav, setup, i18n |
 | `assets/js/data.js` | **Content**: mosques, events, interests, age groups, causes. Edit content here, not in HTML |
 | `assets/js/planner.js` | Day planner engine (rule-based, runs in the browser) |
+| `assets/js/moderation.js` | Chat safety checks (`MHMod.check`), used by `community.html`. Browser only: a real chat must repeat them on a server |
 | `assets/css/site.css` | All styles. Design tokens at the top |
 | `assets/i18n/<lang>.json` | Translations: maps English text to translated text (see i18n below) |
 | `docs/readme/` | README images only |
@@ -118,7 +119,7 @@ code and daily limits; the assistant can only propose event changes that the per
   visitor (no account) · member (signed in) · editor and owner (`mosques/{id}/members/{uid}`, joined by accepting an
   invite sent to their verified email) · site admin (`admins/{uid}` with `perms.mosques` / `perms.applications`, joined by
   accepting an `adminInvites/{email}`) · top admin (one account, matched in `firestore.rules` by the SHA-256 of its email so
-  the address isn't in the repo; only they invite, change and remove site admins in the dashboard's "Site admins" tab).
+  the address isn't in the repo; only they invite, change and remove site admins in the dashboard's "Our team" tab).
 - Collections:
   - `users/{uid}`: name, synced prefs and notification choices. Only that person can read or write it.
   - `admins/{uid}`: site admins: email, name, `perms`. Created only by accepting an invite with exactly its perms; only the
@@ -132,6 +133,8 @@ code and daily limits; the assistant can only propose event changes that the per
     rejected. Anyone creates; site admins with `perms.applications` review and may edit details first; signed-in applicants see their own.
     Applicants name a reference at the mosque (`refName`, `refContact`). Reviewers tick `checks` (`listing`, `phone`, `reference`,
     `email`); the dashboard only enables Approve after a phone call or the reference, plus one more check.
+    `role` "Suggested by a visitor" (`SUGGEST` in `join.html` and `admin.html`) is someone who only prays there: no reference is asked,
+    approving needs `listing` only, and it must never invite the sender or mark the mosque verified.
 - Public pages read content through `assets/js/content.js` (Firestore REST, no SDK, cached in `mh:content`) and
   redraw through `MH.onPrefs` listeners when it changes. `data.js` stays the fallback for mosques not yet managed.
 - Server code lives in `server/` (Cloud Functions, Node 22; not named `functions/`, because Cloudflare Pages would
