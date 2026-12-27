@@ -92,8 +92,10 @@
 <script>
 (function () {
   const $ = id => document.getElementById(id);
+  let shownNext = "", shownDay = "";
   function renderPrayers() {
     const now = new Date(), t = MH.todayTimes(now), next = MH.nextPrayer(now);
+    shownNext = String(+next.time); shownDay = MH.ymd(now);
     $("hero-date").textContent = `${MH.fmtDate(now)} · ${MH.fmtHijri(now)}`;
     $("loc-name").textContent = MH.prefs.loc.name;
     $("tz-note").textContent = MH.tzNote();
@@ -110,10 +112,13 @@
       return `<div class="p ${cls}"><div class="n">${p.t}</div><div class="t">${MH.fmtTimeHtml(t[p.id])}</div>${ju.length ? `<div class="iq">Jumu'ah ${MH.fmtTime(ju[0])}</div>` : iq ? `<div class="iq">Iqamah ${MH.fmtTime(iq)}</div>` : ""}</div>`;
     }).join("");
   }
+  // Redraw when the next prayer or the date is no longer the one on the page. Comparing them (instead of waiting for the
+  // countdown to hit zero) also works after the device slept through a prayer.
   function tick() {
-    const next = MH.nextPrayer();
-    $("next-count").textContent = MH.fmtCountdown(next.time - new Date());
-    if (next.time - new Date() < 1000) renderPrayers();
+    const now = new Date(), next = MH.nextPrayer(now);
+    $("next-count").textContent = MH.fmtCountdown(next.time - now);
+    if (MH.ymd(now) !== shownDay) renderAll();
+    else if (String(+next.time) !== shownNext) renderPrayers();
   }
 
   // Announcements from mosques within about 40 km of the visitor's location.
