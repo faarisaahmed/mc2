@@ -64,8 +64,7 @@ test("an activity covering a whole prayer window is flagged, not hidden", () => 
   assert.deepEqual(p, ["Dhuhr", "Asr"]);   // Maghrib still fits after 6pm
 });
 
-// Known bug: hhmm() adds minutes to midnight, so on the two clock-change days everything is an hour off.
-test("times are right on the days the clocks change", { todo: "planner.js hhmm()" }, () => {
+test("times are right on the days the clocks change", () => {
   assert.deepEqual(blocks("work 9am to 5pm", new Date(2027, 2, 14)), ["Work 09:00-17:00"]);
   assert.deepEqual(blocks("work 9am to 5pm", new Date(2027, 10, 7)), ["Work 09:00-17:00"]);
 });

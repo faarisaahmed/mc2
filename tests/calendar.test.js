@@ -61,8 +61,7 @@ test("repeating events: weekly, and every two weeks on one day", () => {
   assert.deepEqual(dates({ days: [3], from: "2027-01-06", to: "2027-01-27" }), ["01-06", "01-13", "01-20", "01-27"]);
   assert.deepEqual(dates({ days: [3], from: "2027-01-06", to: "2027-01-27", every: 2 }), ["01-06", "01-20"]);
 });
-// Known bug: occurrences() rounds the week number, so later days of the first week count as the next week.
-test("repeating events: every two weeks on two days keeps both in the same week", { todo: "core.js occurrences()" }, () => {
+test("repeating events: every two weeks on two days keeps both in the same week", () => {
   assert.deepEqual(dates({ days: [1, 5], from: "2027-01-04", to: "2027-01-31", every: 2 }), ["01-04", "01-08", "01-18", "01-22"]);
 });
 
