@@ -1,8 +1,7 @@
 # Worshiply server code (Cloud Functions)
 
-Written, tested locally, and **not deployed**. Cloud Functions need the Firebase project on the Blaze
-(pay-as-you-go) plan, which needs a card. Until then the site works without it: invites send Firebase's plain
-"Sign in to Worshiply" email instead.
+**Live** on the Firebase project, which is on the Blaze (pay-as-you-go) plan. A change here does nothing until the owner
+runs `firebase deploy --only functions`; pushing to `main` only updates the website.
 
 ## What it does
 
@@ -47,8 +46,8 @@ transport in `index.js` for a service like Resend.
 
 ## Notes
 
-- `firebase deploy` with no `--only` would now try to deploy functions too; on the free plan it stops with a billing
-  error. Keep using `firebase deploy --only firestore` for rules until the plan changes.
+- `firebase deploy` with no `--only` deploys the database rules and the functions together. Use `--only firestore` or
+  `--only functions` so only what you meant to change goes live.
 - Functions run with full database access (they skip `firestore.rules`), so keep them small and review changes carefully.
 
 ## Calendar assistant (test)

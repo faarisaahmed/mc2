@@ -141,8 +141,8 @@ code and daily limits; the assistant can only propose event changes that the per
 - Public pages read content through `assets/js/content.js` (Firestore REST, no SDK, cached in `mh:content`) and
   redraw through `MH.onPrefs` listeners when it changes. `data.js` stays the fallback for mosques not yet managed.
 - Server code lives in `server/` (Cloud Functions, Node 22; not named `functions/`, because Cloudflare Pages would
-  try to run a folder with that name). It is written but not deployed until the project is on the
-  Blaze plan; `server/README.md` has the steps. It sends branded invite emails. Functions bypass `firestore.rules`, so
+  try to run a folder with that name). It is live; the owner deploys changes with
+  `firebase deploy --only functions` (see `server/README.md`), since pushing to `main` doesn't. It sends branded invite emails. Functions bypass `firestore.rules`, so
   changes there need the same care as rule changes.
 - Rules can't be tested in the emulator on machines without Java 11+. Test against the live project with throwaway
   accounts that the test deletes afterwards, and never leave test data behind.

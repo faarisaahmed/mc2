@@ -1,7 +1,7 @@
 {
   "name": "masjidhub-functions",
   "private": true,
-  "description": "Server code for Worshiply (Firebase Cloud Functions). Not deployed until the project is on the Blaze plan; see README.md.",
+  "description": "Server code for Worshiply (Firebase Cloud Functions). See README.md.",
   "main": "index.js",
   "engines": {
     "node": "22"
