@@ -866,7 +866,7 @@
         <div><h2>Mosques</h2><a href="map.html">Find a mosque</a><a href="join.html">Add your mosque</a><a href="admin.html">Mosque and team sign-in</a></div>
         <div><h2>Worshiply</h2><a href="donate.html">Donate</a><a href="support.html">Support our team</a><a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><a href="https://github.com/faarisaahmed/mc2">About this project</a></div>
       </div>
-      <div class="legal"><span>Worshiply is in early access. Muslim Center of Greater Princeton details come from <a style="display:inline" href="https://themuslimcenter.org">themuslimcenter.org</a>. Confirm times with your mosque.</span><span><a style="display:inline" href="privacy.html">Privacy</a> · <a style="display:inline" href="terms.html">Terms</a> · <a style="display:inline" href="mailto:masjidhubteam@gmail.com">Contact us</a> · Mosque data © OpenStreetMap contributors · Map tiles © Esri</span></div>
+      <div class="legal"><span>Worshiply is in early access. Muslim Center of Greater Princeton details come from <a style="display:inline" href="https://themuslimcenter.org">themuslimcenter.org</a>. Confirm times with your mosque.</span><span><a style="display:inline" href="privacy.html">Privacy</a> · <a style="display:inline" href="terms.html">Terms</a> · <a style="display:inline" href="mailto:worshiplygroup@gmail.com">Contact us</a> · Mosque data © OpenStreetMap contributors · Map tiles © Esri</span></div>
     </div>`;
     document.body.appendChild(foot);
 

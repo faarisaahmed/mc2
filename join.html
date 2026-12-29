@@ -181,7 +181,7 @@
       // day is plenty from one device. Whatever still gets through waits for a person on the team.
       const sent = MH.store.get("applications", []).filter(a => Date.now() - a.submitted < 86400000).length;
       if ($("company").value || Date.now() - openedAt < 4000) { $("err").textContent = "That was very fast. Please check your answers and press Send again."; return; }
-      if (sent >= 3) { $("err").textContent = "You've sent three mosques today. Please come back tomorrow, or email masjidhubteam@gmail.com."; return; }
+      if (sent >= 3) { $("err").textContent = "You've sent three mosques today. Please come back tomorrow, or email worshiplygroup@gmail.com."; return; }
       if (/https?:\/\/|www\./i.test(val("name") + val("address") + val("contact"))) { $("err").textContent = "Please leave web links out of the name and address."; return; }
       $("err").textContent = "";
       $("submit").disabled = true; $("submit").textContent = "Finding it on the map…";
@@ -191,7 +191,7 @@
       const dupe = already(val("name"), pos);
       if (dupe) {
         $("submit").disabled = false; $("submit").textContent = "Send";
-        $("err").innerHTML = `Good news: ${MH.esc(dupe.name)} is already here. <a href="mosque.html?id=${encodeURIComponent(dupe.id)}">See its page</a>.${who === "run" ? ` To look after it, email masjidhubteam@gmail.com.` : ""}`;
+        $("err").innerHTML = `Good news: ${MH.esc(dupe.name)} is already here. <a href="mosque.html?id=${encodeURIComponent(dupe.id)}">See its page</a>.${who === "run" ? ` To look after it, email worshiplygroup@gmail.com.` : ""}`;
         return;
       }
       const app = { name: val("name"), address: val("address"), lat: pos.lat, lng: pos.lng, phone: val("phone"), website: val("website"),
