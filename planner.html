@@ -253,8 +253,8 @@
   // On phones the plan sits below the buttons, so bring it into view once something is added.
   function showPlan() { if (innerWidth <= 860 && !document.querySelector(".sheet-backdrop")) $("out").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "start" }); }
   // First free time at or after the usual one, so tapping three things doesn't stack them on top of each other.
-  function freeFrom(s, d) {
-    const busy = getDay().items; let c = s, n = 0;
+  function freeFrom(s, d, extra) {
+    const busy = getDay().items.concat(extra || []); let c = s, n = 0;
     while (n++ < 20) { const hit = busy.find(b => b.s < c + d && c < b.s + b.d); if (!hit) return c; c = hit.s + hit.d; }
     return s;
   }
@@ -363,9 +363,19 @@
     if (bed != null) d.bed = bed;
     if (blocks.length || bed != null) { saveDay(d); MH.toast(blocks.length > 1 ? `${blocks.length} things added` : `${blocks.length ? blocks[0].t : "Bedtime"} added`); }
     $("text").value = "";
-    const queue = unplaced.slice(0, 5), next = () => { const t = queue.shift(); if (!t) return showPlan(); ask({ t: t[0].toUpperCase() + t.slice(1, 80), ic: guess(t), s: freeFrom(600, 60), d: 60 }, false, next); };
+    const queue = unplaced.slice(0, 5), next = () => { const t = queue.shift(); if (!t) return showPlan(); const x = tidy(t); ask({ t: x.t, ic: guess(t), s: freeFrom(firstFree(), x.d), d: x.d }, false, next); };
     next();
   }
+  // "study for about 4 hours sometime in the day" is Study, for 4 hours.
+  const WORDS = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, "half an": .5 };
+  function tidy(text) {
+    const m = text.match(/(?:\bfor\s+)?(?:\b(?:about|around|like|roughly)\s+)?\b(\d+(?:\.\d+)?|half an|an?|one|two|three|four|five|six)\s*(hours?|hrs?|h|minutes?|mins?)\b/i);
+    const n = m ? (WORDS[m[1].toLowerCase()] || +m[1]) * (/^h/i.test(m[2]) ? 60 : 1) : 60;
+    const t = text.replace(m ? m[0] : "", " ").replace(/\b(some ?time|at some point)\b|\b(in|during) the day\b|\btoday\b/gi, " ").replace(/\s+/g, " ").replace(/^[\s,.]+|[\s,.]+$/g, "") || text;
+    return { t: t[0].toUpperCase() + t.slice(1, 80), d: Math.min(960, Math.max(15, Math.round(n / 15) * 15)) };
+  }
+  // Ten in the morning, or the next quarter hour if that has passed today.
+  const firstFree = () => Math.max(600, isToday() ? Math.min(1320, Math.ceil(minsOf(new Date()) / 15) * 15) : 0);
   // Clock minutes from the start of the day (not elapsed time, which is an hour off when the clocks change).
   const mins = d => minsOf(d) + (MH.ymd(d) > key() ? 1440 : 0);
   function readText(text) {
@@ -384,7 +394,9 @@
     if (CRISIS.test(text)) return;
     if (!aiOn() || isSimple(text)) return readText(text);
     const btn = $("plan-it"); btn.disabled = true; btn.textContent = "Reading…"; MH.toast("One moment. This can take a few seconds.");
-    callPlanner({ text, day: key(), prayers: prayerTimes() }).then(ai => {
+    const st = state();
+    callPlanner({ text, day: key(), prayers: prayerTimes(), now: st.now >= 0 ? hm(st.now) : null, bed: st.bed != null ? hm(st.bed) : null,
+      items: st.items.map(i => ({ id: i.id, label: i.t, start: hm(i.s), minutes: i.d })) }).then(ai => {
       if (ai.off_topic) return MH.toast("Tell me what you're doing and when, like “doctor at 11”.");
       const t = MH.todayTimes(day), m = x => { const [h, n] = x.split(":").map(Number); return h * 60 + n; }, blocks = [], un = (ai.unclear || []).slice();
       (ai.activities || []).forEach(a => {
@@ -393,6 +405,7 @@
         let end = a.end ? m(a.end) : s + (a.minutes || 60); if (end <= s) end += 1440;
         blocks.push({ t: a.label, s, d: end - s, g: !!a.estimated, p: !!a.can_pray_during });
       });
+      (ai.loose || []).forEach(a => { const d = a.minutes || 60; blocks.push({ t: a.label, s: freeFrom(firstFree(), d, blocks), d, g: true, p: !!a.can_pray_during }); });
       const b = ai.sleep ? m(ai.sleep) : null;
       const have = new Set(blocks.map(x => x.t.toLowerCase()));
       addParsed(blocks, b == null ? null : b < 300 ? b + 1440 : b, [...new Set(un.map(String))].filter(u => u && !have.has(u.toLowerCase())));
