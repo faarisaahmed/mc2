@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Book a space at the Muslim Center of Greater Princeton · MasjidHub</title>
+<title>Book a space at the Muslim Center of Greater Princeton · Worshiply</title>
 <meta name="description" content="Ask to book the hall or a room at the Muslim Center of Greater Princeton for a nikah, walima, aqiqah, class or community event.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="MasjidHub">
-<meta property="og:title" content="Book a space at the Muslim Center of Greater Princeton · MasjidHub">
+<meta property="og:site_name" content="Worshiply">
+<meta property="og:title" content="Book a space at the Muslim Center of Greater Princeton · Worshiply">
 <meta property="og:description" content="Ask to book the hall or a room at the Muslim Center of Greater Princeton for a nikah, walima, aqiqah, class or community event.">
 <meta property="og:image" content="https://faarisaahmed.github.io/mc2/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="MasjidHub: One app. Every masjid.">
+<meta property="og:image:alt" content="Worshiply: One app. Every masjid.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a3622">
-<meta name="apple-mobile-web-app-title" content="MasjidHub">
+<meta name="apple-mobile-web-app-title" content="Worshiply">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="color-scheme" content="light dark">
 <script src="assets/js/boot.js"></script>
@@ -102,12 +102,12 @@
     mode = next;
     const name = m.short || m.name, ext = /^https:\/\//.test(m.bookingUrl || "") ? m.bookingUrl : "";
     $("mode-note").innerHTML = mode === "preview" ? `<div class="announce news" role="note">${MH.icon("info")}<div><h3>Preview</h3>
-        <p>${e(name)} doesn't take booking requests on MasjidHub yet, so this form sends nothing. ${ext ? `To book, use <a href="${e(ext)}" target="_blank" rel="noopener">${e(name)}'s hall bookings page</a>.` : `To book, contact ${e(name)}.`}</p></div></div>`
+        <p>${e(name)} doesn't take booking requests on Worshiply yet, so this form sends nothing. ${ext ? `To book, use <a href="${e(ext)}" target="_blank" rel="noopener">${e(name)}'s hall bookings page</a>.` : `To book, contact ${e(name)}.`}</p></div></div>`
       : mode === "none" ? `<div class="announce news" role="note">${MH.icon("info")}<div><h3>Not taking requests here yet</h3>
         <p>${ext ? `Book through <a href="${e(ext)}" target="_blank" rel="noopener">${e(name)}'s website</a>` : `Contact ${e(name)} to book`}${m.phone ? `, or call <a href="tel:${e(m.phone.replace(/\D/g, ""))}">${e(m.phone)}</a>` : ""}.</p></div></div>` : "";
     $("bf").hidden = !spaces.length;
     $("b-send").textContent = mode === "preview" ? "Try it (nothing is sent)" : "Send request";
-    $("b-foot").textContent = mode === "live" ? `You need a MasjidHub account to send a request, so you can follow its progress here. Only ${name}'s team sees your details.` : "";
+    $("b-foot").textContent = mode === "live" ? `You need a Worshiply account to send a request, so you can follow its progress here. Only ${name}'s team sees your details.` : "";
     renderSpaces(); check();
   }
 
@@ -216,7 +216,7 @@
   document.addEventListener("DOMContentLoaded", async () => {
     m = MH_DATA.mosques.find(x => x.id === id) || MH_DATA.mosques[0];
     const name = m.short || m.name;
-    document.title = `Book a space at ${m.name} · MasjidHub`;
+    document.title = `Book a space at ${m.name} · Worshiply`;
     $("eyebrow").textContent = `Book a space at ${name}`;
     $("sub-name").textContent = `Book at ${name}`;
     $("back-mosque").href = `mosque.html?id=${encodeURIComponent(m.id)}`;
@@ -227,7 +227,7 @@
     ["b-space", "b-date", "b-start", "b-end", "b-guests"].forEach(f => $(f).addEventListener("input", () => { if (f === "b-space") renderSpaces(); check(); }));
     $("bf").onsubmit = submit;
 
-    // Spaces from the database for mosques managed on MasjidHub; otherwise data.js samples (a preview).
+    // Spaces from the database for mosques managed on Worshiply; otherwise data.js samples (a preview).
     let live = [];
     if (m.live && location.protocol.startsWith("http")) { try { live = await MH_DB.spaces(m.id); } catch (ex) { /* offline */ } }
     spaces = live.length ? live : (m.spaces || []);

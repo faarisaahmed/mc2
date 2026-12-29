@@ -1,9 +1,9 @@
-/* MasjidHub Cloud Functions. Needs the Blaze (pay-as-you-go) plan; see README.md for turning it on.
+/* Worshiply Cloud Functions. Needs the Blaze (pay-as-you-go) plan; see README.md for turning it on.
 
    Invite emails: when an admin creates an invite in the dashboard (admin.html), this sends the invitee a
-   MasjidHub-branded email with a one-tap sign-in link. Covers site-admin invites (adminInvites/{email}) and
+   Worshiply-branded email with a one-tap sign-in link. Covers site-admin invites (adminInvites/{email}) and
    mosque team invites (mosques/{m}/invites/{email}), including the owner invite made when an application is approved.
-   The site stops sending Firebase's plain "Sign in to MasjidHub" email once SERVER_EMAILS is true in assets/js/db.js. */
+   The site stops sending Firebase's plain "Sign in to Worshiply" email once SERVER_EMAILS is true in assets/js/db.js. */
 const { onDocumentWritten, onDocumentUpdated } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { defineSecret } = require("firebase-functions/params");
@@ -39,7 +39,7 @@ async function inviterName(uid) {
 
 async function send(to, mail, replyTo) {
   const t = nodemailer.createTransport({ service: "gmail", auth: { user: SMTP_USER.value(), pass: SMTP_PASS.value() } });
-  await t.sendMail({ from: { name: "MasjidHub", address: SMTP_USER.value() }, to, subject: mail.subject, html: mail.html, text: mail.text, replyTo: replyTo || SMTP_USER.value() });
+  await t.sendMail({ from: { name: "Worshiply", address: SMTP_USER.value() }, to, subject: mail.subject, html: mail.html, text: mail.text, replyTo: replyTo || SMTP_USER.value() });
 }
 
 async function signInLink(email) {

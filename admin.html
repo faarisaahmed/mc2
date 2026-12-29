@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mosque dashboard · MasjidHub</title>
-<meta name="description" content="Keep your mosque's iqamah times, events and announcements up to date on MasjidHub.">
+<title>Mosque dashboard · Worshiply</title>
+<meta name="description" content="Keep your mosque's iqamah times, events and announcements up to date on Worshiply.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="MasjidHub">
-<meta property="og:title" content="Mosque dashboard · MasjidHub">
-<meta property="og:description" content="Keep your mosque's iqamah times, events and announcements up to date on MasjidHub.">
+<meta property="og:site_name" content="Worshiply">
+<meta property="og:title" content="Mosque dashboard · Worshiply">
+<meta property="og:description" content="Keep your mosque's iqamah times, events and announcements up to date on Worshiply.">
 <meta property="og:image" content="https://faarisaahmed.github.io/mc2/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="MasjidHub: One app. Every masjid.">
+<meta property="og:image:alt" content="Worshiply: One app. Every masjid.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0a3622">
-<meta name="apple-mobile-web-app-title" content="MasjidHub">
+<meta name="apple-mobile-web-app-title" content="Worshiply">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="color-scheme" content="light dark">
 <script src="assets/js/boot.js"></script>
@@ -64,11 +64,11 @@
     if (!location.protocol.startsWith("http")) return screen(`<div class="notice">${MH.icon("alert")}<span>The dashboard needs the site to be served over http(s).</span></div>`);
     let u;
     try { u = await MH_DB.user(); ({ fs, db } = await MH_DB.load()); }
-    catch (ex) { return screen(`<div class="notice">${MH.icon("alert")}<span>Couldn't reach MasjidHub. Check your connection and reload.</span></div>`); }
+    catch (ex) { return screen(`<div class="notice">${MH.icon("alert")}<span>Couldn't reach Worshiply. Check your connection and reload.</span></div>`); }
     if (!u) return screen(`<div class="panel" style="text-align:center"><div style="color:var(--gold)">${MH.icon("shield", "ic-lg")}</div>
-      <h2>Welcome back</h2><p class="muted">For mosques on MasjidHub, and for the MasjidHub team. Sign in and we'll open the right page for you.</p>
+      <h2>Welcome back</h2><p class="muted">For mosques on Worshiply, and for the Worshiply team. Sign in and we'll open the right page for you.</p>
       <a class="btn block" href="account.html?next=admin.html">Sign in</a>
-      <p class="small muted" style="margin:18px 0 0">Not on MasjidHub yet? <a href="join.html">Apply to add your mosque</a>.</p></div>`);
+      <p class="small muted" style="margin:18px 0 0">Not on Worshiply yet? <a href="join.html">Apply to add your mosque</a>.</p></div>`);
     me = u;
     roles = await MH_DB.roles();
     if (roles.siteAdmin && !roles.perms.mosques && !roles.perms.applications && !roles.mosques.length) {
@@ -79,7 +79,7 @@
       return screen(`<div class="panel"><h2 class="panel-h">${MH.icon("shield")} You're not on a mosque team yet</h2>
         <p class="muted">${roles.invites.length || roles.adminInvite ? `You have an invite waiting. <a href="account.html">Accept it on your Account page</a>.` : `When a mosque's owner invites <strong>${e(u.email || "your email")}</strong>, the invite appears on your <a href="account.html">Account page</a>.`}</p>
         ${u.emailVerified ? "" : `<p class="small muted">First, verify your email from your Account page.</p>`}
-        <p class="small muted">Want to bring your mosque to MasjidHub? <a href="join.html">Apply here</a>.</p></div>`);
+        <p class="small muted">Want to bring your mosque to Worshiply? <a href="join.html">Apply here</a>.</p></div>`);
     }
     await loadMosques();
     const want = params.get("m");
@@ -104,7 +104,7 @@
   }
 
   function draw() {
-    // Two views: one mosque (its own tabs, with the mosque picker), or all of MasjidHub (site admin tabs).
+    // Two views: one mosque (its own tabs, with the mosque picker), or all of Worshiply (site admin tabs).
     const siteTabs = [];
     if (roles.perms.applications || roles.perms.mosques) siteTabs.push(["overview", "Overview"]);
     if (roles.perms.applications) siteTabs.push(["applications", "Applications"]);
@@ -123,7 +123,7 @@
     $("dash-h").textContent = siteView ? "Team dashboard" : "Mosque dashboard";
     const sw = siteTabs.length && current ? `<button class="link-btn" type="button" id="view-sw" style="margin-bottom:4px">${siteView ? `Back to ${e(current.short || current.name)}` : "Go to the team dashboard"}</button>` : "";
     screen(`${sw}<p class="eyebrow" style="margin:0 0 4px">${roles.top ? "Top admin" : roles.perms.mosques || siteView ? "Site admin" : canOwn(current.id) ? "Owner" : "Editor"}</p>
-      <h2 class="title" style="margin:0 0 16px">${siteView ? "All of MasjidHub" : e(current.name)}</h2>
+      <h2 class="title" style="margin:0 0 16px">${siteView ? "All of Worshiply" : e(current.name)}</h2>
       ${!siteView ? (tab !== "home" && current.inDb ? `<button class="btn sm ghost dash-back" type="button" data-tab="home">${MH.icon("back")} Back to all</button>` : "") : tabs.length ? `<div class="dash-tabs" role="tablist">${tabs.map(([id, t]) => `<button type="button" role="tab" data-tab="${id}" aria-selected="${id === tab}">${t}</button>`).join("")}</div>` : ""}
       ${!siteView && current.inDb && tab === "home" ? `<div id="setup"></div>` : ""}
       <div id="pane"></div>`);
@@ -220,7 +220,7 @@
         ${m.address ? `<div class="small muted">${e(m.address)}</div>` : ""}
         <div class="link-acts"><button type="button" data-open="${e(m.id)}">${m.inDb ? "Open dashboard" : "Start managing"}</button>
           ${m.inDb ? `<a href="mosque.html?id=${encodeURIComponent(m.id)}" class="small" style="display:inline-flex;align-items:center;min-height:44px;font-weight:600">View page</a>
-          <button type="button" data-pub="${e(m.id)}"${m.published ? ` class="danger"` : ""}>${m.published ? "Hide from MasjidHub" : "Show on MasjidHub"}</button>` : ""}</div></div></div>`;
+          <button type="button" data-pub="${e(m.id)}"${m.published ? ` class="danger"` : ""}>${m.published ? "Hide from Worshiply" : "Show on Worshiply"}</button>` : ""}</div></div></div>`;
     pane(`<div class="panel"><h2 class="panel-h">${MH.icon("mosque")} Mosques (${live.length})</h2>
       <div class="field" style="margin:0 0 6px"><label for="mq" class="sr-only">Search mosques</label><input id="mq" type="search" placeholder="Search mosques" autocomplete="off"></div>
       <div id="mlist">${live.map(row).join("") || `<p class="muted">No mosques in the database yet.</p>`}</div>
@@ -299,7 +299,7 @@
     if (!a.refContact) return "";
     const c = a.refContact.trim();
     if (/@/.test(c)) {
-      const body = `Assalamu alaikum,\n\n${a.contact} (${a.role}) has applied to add ${a.name} to MasjidHub, an app that shows mosques' prayer times and events, and named you as someone who can confirm they represent the mosque.\n\nCould you reply to confirm? If you don't know them, or they shouldn't manage the mosque's page, please tell us.\n\nJazakAllahu khairan,\nThe MasjidHub team`;
+      const body = `Assalamu alaikum,\n\n${a.contact} (${a.role}) has applied to add ${a.name} to Worshiply, an app that shows mosques' prayer times and events, and named you as someone who can confirm they represent the mosque.\n\nCould you reply to confirm? If you don't know them, or they shouldn't manage the mosque's page, please tell us.\n\nJazakAllahu khairan,\nThe Worshiply team`;
       return `<a href="mailto:${e(c)}?subject=${encodeURIComponent(`Can you confirm ${a.contact} for ${a.name}?`)}&body=${encodeURIComponent(body)}">Email them</a>`;
     }
     return /\d{3}/.test(c) ? `<a href="tel:${e(c.replace(/[^\d+]/g, ""))}">Call them</a>` : "";
@@ -327,7 +327,7 @@
       const open = a.status === "pending" || a.status === "info";
       return `<div class="app-card" data-app="${e(a.id)}">
         <div class="app-head"><div style="min-width:0"><strong>${e(a.name)}</strong> ${a.role === SUGGEST ? `<span class="pill gold">Suggestion</span>` : ""}<div class="small muted">${e(a.address)}</div></div><span class="small muted" style="flex:none">${shortDate(a.submitted)}</span></div>
-        ${d.length ? `<div class="notice" style="margin:10px 0 0">${MH.icon("alert")}<span class="small">Might already be on MasjidHub: ${e(d.join(", "))}. Check before approving.</span></div>` : ""}
+        ${d.length ? `<div class="notice" style="margin:10px 0 0">${MH.icon("alert")}<span class="small">Might already be on Worshiply: ${e(d.join(", "))}. Check before approving.</span></div>` : ""}
         ${a.note ? `<p class="small" style="margin:10px 0 0"><strong>${a.status === "rejected" ? "Reason given" : "You asked"}:</strong> ${e(a.note)}</p>` : ""}
         <details class="app-more"><summary>Details</summary><div class="small" style="line-height:1.7">
           ${e(a.contact)} (${e(a.role)}) · <a href="mailto:${e(a.email)}">${e(a.email)}</a>${a.phone ? " · " + e(a.phone) : ""}<br>
@@ -423,10 +423,10 @@
   }
   // Invites aren't emailed automatically yet, so give the admin a message to send.
   function inviteMessage(name, email, role, sent) {
-    sendSheet(email, `Assalamu alaikum! You've been added as ${role === "owner" ? "an owner" : "an editor"} of ${name} on MasjidHub.\n\n${steps(email)}\n\nYou can then update iqamah times, events and announcements.`, sent);
+    sendSheet(email, `Assalamu alaikum! You've been added as ${role === "owner" ? "an owner" : "an editor"} of ${name} on Worshiply.\n\n${steps(email)}\n\nYou can then update iqamah times, events and announcements.`, sent);
   }
   const steps = email => `1. Open the email we sent to ${email} and tap the button. That signs you in and accepts the invite; no password needed.\n2. No email? Open ${new URL("account.html", location.href).href}, sign in or create an account with ${email}, and tap Accept on the invite.`;
-  // Emails the invitee a one-tap sign-in link (Firebase's "Sign in to MasjidHub" email). Works whether or not they
+  // Emails the invitee a one-tap sign-in link (Firebase's "Sign in to Worshiply" email). Works whether or not they
   // have an account yet. Returns false if it couldn't be sent, so the admin knows to send the message themselves.
   // With server emails on (server/), the invite email goes out by itself when the invite is saved.
   // Resend: with server emails, touching the invite's "created" time makes the server email it again.
@@ -459,11 +459,11 @@
     bd.className = "sheet-backdrop open";
     bd.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="im-t"><h2 id="im-t">${sent ? "Invite sent" : "Let them know"}</h2>
       ${sent === "server" ? `<p class="muted">We emailed <strong>${e(email)}</strong> an invite with a button to join. If it doesn't arrive, ask them to check spam, or send them this:</p>`
-        : sent ? `<p class="muted">We emailed <strong>${e(email)}</strong> a sign-in link. The email only says "Sign in to MasjidHub", so it helps to send this note too, and to check their spam folder:</p>`
+        : sent ? `<p class="muted">We emailed <strong>${e(email)}</strong> a sign-in link. The email only says "Sign in to Worshiply", so it helps to send this note too, and to check their spam folder:</p>`
         : sent === false ? `<p class="muted">We couldn't email <strong>${e(email)}</strong> automatically. Send them this:</p>`
         : `<p class="muted">Send this to <strong>${e(email)}</strong>:</p>`}
       <textarea readonly style="min-height:200px">${e(text)}</textarea>
-      <div class="actions" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn" type="button" id="im-copy">Copy message</button><a class="btn ghost" href="mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent("Your MasjidHub invite")}&body=${encodeURIComponent(text)}">Open in email</a>${sent ? "" : `<button class="btn ghost" type="button" id="im-send">Email them a sign-in link</button>`}<button class="btn ghost" type="button" id="im-x">Done</button></div></div>`;
+      <div class="actions" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn" type="button" id="im-copy">Copy message</button><a class="btn ghost" href="mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent("Your Worshiply invite")}&body=${encodeURIComponent(text)}">Open in email</a>${sent ? "" : `<button class="btn ghost" type="button" id="im-send">Email them a sign-in link</button>`}<button class="btn ghost" type="button" id="im-x">Done</button></div></div>`;
     document.body.appendChild(bd);
     bd.querySelector("#im-copy").onclick = () => navigator.clipboard.writeText(text).then(() => MH.toast("Copied"), () => MH.toast("Select the text and copy it"));
     bd.querySelector("#im-x").onclick = () => bd.remove();
@@ -571,7 +571,7 @@
       <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sm" type="button" id="im-go">Preview</button><button class="btn sm ghost" type="button" id="im-x">Cancel</button></div>
       <div id="im-prev" aria-live="polite"></div></div>`;
     $("im-x").onclick = () => { $("form-slot").innerHTML = ""; };
-    $("im-tpl").onclick = () => MH.download("masjidhub-events-template.csv", MH_IMPORT.TEMPLATE, "text/csv");
+    $("im-tpl").onclick = () => MH.download("worshiply-events-template.csv", MH_IMPORT.TEMPLATE, "text/csv");
     $("im-file").onchange = () => { if ($("im-file").files[0]) run(); };
     $("im-go").onclick = run;
     let items = [];
@@ -843,7 +843,7 @@
     const m = current, f = (id, label, v, type, hint) => `<div class="field"><label for="${id}">${label}</label><input id="${id}" type="${type || "text"}" value="${e(v || "")}">${hint ? `<span class="hint">${hint}</span>` : ""}</div>`;
     pane(`<form class="panel" id="mf" novalidate><h2 class="panel-h">${MH.icon("mosque")} Mosque info</h2>
       ${f("mf-name", "Full name", m.name)}${f("mf-short", "Short name", m.short, "text", "Used where space is tight, like MCGP.")}
-      ${f("mf-addr", "Address", m.address, "text", "To move the map pin, ask the MasjidHub team.")}
+      ${f("mf-addr", "Address", m.address, "text", "To move the map pin, ask the Worshiply team.")}
       <div class="row">${f("mf-phone", "Phone", m.phone, "tel")}${f("mf-email", "Public email", m.email, "email")}</div>
       ${f("mf-web", "Website", m.website, "url")}${f("mf-don", "Donation page", m.donateUrl, "url", "Where the Donate buttons send people: your own giving page (LaunchGood, PayPal, your website).")}
       <div class="field"><label for="mf-about">About</label><textarea id="mf-about" maxlength="1000">${e(m.about || "")}</textarea><span class="hint">One or two sentences, shown at the top of your mosque page.</span></div>
@@ -856,9 +856,9 @@
       ${f("mf-values", "Tagline", m.values)}
       <div class="field"><label for="mf-feat">What you offer</label><input id="mf-feat" type="text" value="${e((m.features || []).join(", "))}"><span class="hint">Separate with commas, like: Jumu'ah, Parking, Weekend school</span></div>
       <div class="field"><label for="mf-method">Prayer time method</label><select id="mf-method">${Object.entries(MH.METHODS).map(([k, x]) => `<option value="${k}"${(m.method || "ISNA") === k ? " selected" : ""}>${x.t}</option>`).join("")}</select></div>
-      ${roles.perms.mosques ? `<label class="check"><input type="checkbox" id="mf-pub"${m.published ? " checked" : ""}> <span><strong>Show on MasjidHub</strong> (site admins only)</span></label>
-        <label class="check"><input type="checkbox" id="mf-ver"${m.verified ? " checked" : ""}> <span><strong>Verified by MasjidHub</strong> (site admins only). Tick once you've confirmed the team really runs this mosque. The page shows a Verified badge.</span></label>`
-        : m.verified ? `<p class="small muted">${MH.icon("shield")} Verified by MasjidHub</p>` : ""}
+      ${roles.perms.mosques ? `<label class="check"><input type="checkbox" id="mf-pub"${m.published ? " checked" : ""}> <span><strong>Show on Worshiply</strong> (site admins only)</span></label>
+        <label class="check"><input type="checkbox" id="mf-ver"${m.verified ? " checked" : ""}> <span><strong>Verified by Worshiply</strong> (site admins only). Tick once you've confirmed the team really runs this mosque. The page shows a Verified badge.</span></label>`
+        : m.verified ? `<p class="small muted">${MH.icon("shield")} Verified by Worshiply</p>` : ""}
       <p class="small" id="mf-err" role="alert" style="color:var(--danger);min-height:1.2em"></p>
       <button class="btn" type="submit">Save</button></form>`);
     // People: one row each. Saved on the mosque as `scholars`: { name, role, bio, url, book, group, photo }.
@@ -966,7 +966,7 @@
     if (!codeGet()) {
       pane(`<form class="panel" id="ac-form" novalidate><h2 class="panel-h">${MH.icon("sparkle")} Calendar assistant <span class="nav-tag">Test</span></h2>
         <p class="small muted">Ask in plain words: "what's on next week?", "add a youth halaqa every Friday after Isha in December", "move the bazaar to Sunday". It suggests changes, and you confirm each one before anything is saved.</p>
-        <p class="small muted">While we test it, you need the test code from the MasjidHub team.</p>
+        <p class="small muted">While we test it, you need the test code from the Worshiply team.</p>
         <div class="field"><label for="ac-code">Test code</label><input id="ac-code" type="password" autocomplete="off" spellcheck="false"></div>
         <p class="small" id="ac-err" role="alert" style="color:var(--danger);min-height:1.2em"></p>
         <button class="btn sm" type="submit">Unlock</button></form>`);
@@ -1048,35 +1048,35 @@
 
   /* ---------------- Plan and giving (owners) ---------------- */
   /* A preview, so the place exists when pricing and giving are ready. Nothing here charges or pays anything.
-     The team's finance plan is a yearly fee plus a share of giving that comes through MasjidHub; neither is final,
+     The team's finance plan is a yearly fee plus a share of giving that comes through Worshiply; neither is final,
      so owners see "free during early access" and only site admins see the proposal and the calculator.
      When giving launches, payouts go through a payment provider (such as Stripe Connect) straight to the mosque's
      own account; card and bank details must never be stored in Firestore. */
-  const PROPOSED = { yearly: 1500, share: null };   // share: percent of giving through MasjidHub, not decided yet
+  const PROPOSED = { yearly: 1500, share: null };   // share: percent of giving through Worshiply, not decided yet
   const money = n => "$" + (Math.round(n * 100) / 100).toLocaleString(undefined, { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
   function drawPlan() {
     const m = current;
     pane(`<div class="panel"><h2 class="panel-h">${MH.icon("star")} Your plan</h2>
         <p style="margin:0 0 8px"><span class="pill">Early access</span> <strong>Free</strong></p>
-        <p class="small muted" style="margin:0">${e(m.short || m.name)} uses MasjidHub at no cost during early access. Nothing is charged automatically, and any paid plan is agreed with your board in writing first.</p>
-        <p class="small muted" style="margin:10px 0 0">${MH.icon("shield")} ${m.verified ? "Verified by MasjidHub: we've confirmed your team runs this mosque." : "Not verified yet. The MasjidHub team marks a mosque verified once they've confirmed who runs it."}</p></div>
-      <div class="panel"><h2 class="panel-h">${MH.icon("heart")} Giving through MasjidHub <span class="nav-tag">Preview</span></h2>
+        <p class="small muted" style="margin:0">${e(m.short || m.name)} uses Worshiply at no cost during early access. Nothing is charged automatically, and any paid plan is agreed with your board in writing first.</p>
+        <p class="small muted" style="margin:10px 0 0">${MH.icon("shield")} ${m.verified ? "Verified by Worshiply: we've confirmed your team runs this mosque." : "Not verified yet. The Worshiply team marks a mosque verified once they've confirmed who runs it."}</p></div>
+      <div class="panel"><h2 class="panel-h">${MH.icon("heart")} Giving through Worshiply <span class="nav-tag">Preview</span></h2>
         <p class="small muted" style="margin:0 0 10px">Coming later. Today your Donate buttons send people to your own donation page (set it under Mosque info). When this launches, people can give to ${e(m.short || m.name)} inside the app:</p>
         <ol class="small" style="margin:0 0 14px;padding-inline-start:20px;line-height:1.6">
-          <li style="margin-bottom:6px"><strong>Connect your mosque's account</strong> through a secure payment provider. Money goes straight to your mosque; MasjidHub never sees card or bank details.</li>
+          <li style="margin-bottom:6px"><strong>Connect your mosque's account</strong> through a secure payment provider. Money goes straight to your mosque; Worshiply never sees card or bank details.</li>
           <li style="margin-bottom:6px"><strong>Choose your causes:</strong> general fund, zakat, building, food pantry, or your own.</li>
           <li><strong>See what came in,</strong> by cause and month, ready for your treasurer.</li></ol>
         <button class="btn sm" type="button" disabled>Connect payouts (not available yet)</button></div>
       ${roles.perms.mosques ? `<div class="panel"><h2 class="panel-h">${MH.icon("briefcase")} Proposed pricing</h2>
-        <p class="small muted" style="margin:0 0 12px">Only site admins see this. From the team's finance plan: ${money(PROPOSED.yearly)} a year, plus a share of giving that comes through MasjidHub. ${PROPOSED.share == null ? "The share isn't decided yet, so try a rate below." : `The share is ${PROPOSED.share}%.`} Card fees from the payment provider (about 2 to 3%) come on top.</p>
-        <div class="row"><div class="field"><label for="pl-give">Giving through MasjidHub, per month</label><input id="pl-give" type="number" min="0" step="100" value="5000"></div>
-          <div class="field"><label for="pl-rate">MasjidHub's share (%)</label><input id="pl-rate" type="number" min="0" max="20" step="0.5" value="${PROPOSED.share != null ? PROPOSED.share : 3}"></div></div>
+        <p class="small muted" style="margin:0 0 12px">Only site admins see this. From the team's finance plan: ${money(PROPOSED.yearly)} a year, plus a share of giving that comes through Worshiply. ${PROPOSED.share == null ? "The share isn't decided yet, so try a rate below." : `The share is ${PROPOSED.share}%.`} Card fees from the payment provider (about 2 to 3%) come on top.</p>
+        <div class="row"><div class="field"><label for="pl-give">Giving through Worshiply, per month</label><input id="pl-give" type="number" min="0" step="100" value="5000"></div>
+          <div class="field"><label for="pl-rate">Worshiply's share (%)</label><input id="pl-rate" type="number" min="0" max="20" step="0.5" value="${PROPOSED.share != null ? PROPOSED.share : 3}"></div></div>
         <div id="pl-out" class="small" aria-live="polite"></div></div>` : ""}`);
     if (!$("pl-out")) return;
     const calc = () => {
       const g = Math.max(0, +$("pl-give").value || 0), r = Math.max(0, Math.min(20, +$("pl-rate").value || 0)) / 100, yr = g * 12;
-      $("pl-out").innerHTML = `<p style="margin:0 0 4px">A year of giving: <strong>${money(yr)}</strong>. The mosque keeps <strong>${money(yr * (1 - r))}</strong>; MasjidHub's share is <strong>${money(yr * r)}</strong>.</p>
-        <p style="margin:0">With the yearly fee, MasjidHub earns <strong>${money(PROPOSED.yearly + yr * r)}</strong> a year from this mosque, about ${money((PROPOSED.yearly + yr * r) / 12)} a month.</p>`;
+      $("pl-out").innerHTML = `<p style="margin:0 0 4px">A year of giving: <strong>${money(yr)}</strong>. The mosque keeps <strong>${money(yr * (1 - r))}</strong>; Worshiply's share is <strong>${money(yr * r)}</strong>.</p>
+        <p style="margin:0">With the yearly fee, Worshiply earns <strong>${money(PROPOSED.yearly + yr * r)}</strong> a year from this mosque, about ${money((PROPOSED.yearly + yr * r) / 12)} a month.</p>`;
     };
     $("pl-give").oninput = $("pl-rate").oninput = calc; calc();
   }
@@ -1087,7 +1087,7 @@
                  ["applications", "Review applications", "See and reject \"Add your mosque\" applications. Approving also needs \"Manage every mosque\"."]];
   const permList = p => PERMS.filter(([k]) => p && p[k]).map(x => x[1]).join(" · ") || "No permissions";
   function adminInviteMessage(email, perms, sent) {
-    sendSheet(email, `Assalamu alaikum! You've been invited to be a site admin on MasjidHub (${permList(perms)}).\n\n${steps(email)}`, sent);
+    sendSheet(email, `Assalamu alaikum! You've been invited to be a site admin on Worshiply (${permList(perms)}).\n\n${steps(email)}`, sent);
   }
   async function drawAdmins() {
     pane(`<p class="muted">Loading…</p>`);
@@ -1098,7 +1098,7 @@
     const rowMenu = (who, items) => `<details class="row-menu"><summary aria-label="More for ${e(who)}">${MH.icon("more")}</summary><div class="menu">${items}</div></details>`;
     const boxes = (prefix, p) => PERMS.map(([k, t, d]) => `<label class="check"><input type="checkbox" data-${prefix}="${k}"${p && p[k] ? " checked" : ""}> <span><strong>${t}</strong><span class="small muted" style="display:block">${d}</span></span></label>`).join("");
     pane(`<div class="panel"><h2 class="panel-h">${MH.icon("shield")} Site admins</h2>
-      <p class="small muted">Site admins help run MasjidHub as a whole. Each mosque's own staff go in that mosque's Team tab instead. Only you, the top admin, can see this page.</p>
+      <p class="small muted">Site admins help run Worshiply as a whole. Each mosque's own staff go in that mosque's Team tab instead. Only you, the top admin, can see this page.</p>
       <p class="small muted" style="margin:0 0 4px"><strong>Mosques:</strong> edit any mosque and add new ones. <strong>Applications:</strong> review requests to add a mosque. Tap one to turn it on or off.</p>
       <h3 style="margin:18px 0 0">Site admins (${admins.length + 1})</h3>
       <div class="person"><span class="av" aria-hidden="true">${e(initial(me.displayName || me.email))}</span>

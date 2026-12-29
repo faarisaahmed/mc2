@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Account · MasjidHub</title>
-<meta name="description" content="Your MasjidHub account: settings on every device, events you're going to, notifications, and the app.">
+<title>Account · Worshiply</title>
+<meta name="description" content="Your Worshiply account: settings on every device, events you're going to, notifications, and the app.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="MasjidHub">
-<meta property="og:title" content="Account · MasjidHub">
-<meta property="og:description" content="Your MasjidHub account: settings on every device, events you're going to, notifications, and the app.">
+<meta property="og:site_name" content="Worshiply">
+<meta property="og:title" content="Account · Worshiply">
+<meta property="og:description" content="Your Worshiply account: settings on every device, events you're going to, notifications, and the app.">
 <meta property="og:image" content="https://faarisaahmed.github.io/mc2/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="MasjidHub: One app. Every masjid.">
+<meta property="og:image:alt" content="Worshiply: One app. Every masjid.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a3622">
-<meta name="apple-mobile-web-app-title" content="MasjidHub">
+<meta name="apple-mobile-web-app-title" content="Worshiply">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="color-scheme" content="light dark">
 <script src="assets/js/boot.js"></script>
@@ -35,7 +35,7 @@
 
       <div class="panel" id="notifications">
         <h2 class="panel-h">${bell} Notifications</h2>
-        <p class="small muted" style="margin:0 0 14px">Adhan reminders work while MasjidHub is open, or installed as an app and running in the background. They're saved on this device.</p>
+        <p class="small muted" style="margin:0 0 14px">Adhan reminders work while Worshiply is open, or installed as an app and running in the background. They're saved on this device.</p>
         <div class="setting-row">
           <div><strong>Adhan reminders</strong><div class="small muted" id="n-status"></div></div>
           <button class="btn sm" id="n-toggle" type="button" aria-pressed="false">Turn on</button>
@@ -48,7 +48,7 @@
             <button type="button" data-v="0">At the adhan</button><button type="button" data-v="10">10 min before</button><button type="button" data-v="15">15 min before</button>
           </div>
           <div class="setting-row">
-            <div><strong>Urgent mosque announcements</strong><div class="small muted">Janazah and closure notices from your mosque, shown when MasjidHub opens.</div></div>
+            <div><strong>Urgent mosque announcements</strong><div class="small muted">Janazah and closure notices from your mosque, shown when Worshiply opens.</div></div>
             <button class="btn sm ghost" id="n-ann" type="button" aria-pressed="false">Off</button>
           </div>
         </div>
@@ -153,7 +153,7 @@
         <div class="verify-ic" aria-hidden="true">${MH.icon("mail")}</div>
         <div style="min-width:0"><strong>Check your inbox</strong>
           <p class="small muted" style="margin:4px 0 0">We sent a link to <b style="overflow-wrap:anywhere">${e(u.email)}</b>. Open it to verify your email; this page updates by itself. Not there? Look in spam.</p>
-          <p class="small muted" style="margin:6px 0 0">You only need this to help run a mosque or MasjidHub.</p>
+          <p class="small muted" style="margin:6px 0 0">You only need this to help run a mosque or Worshiply.</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" id="v-done" type="button">I've verified it</button><button class="btn sm ghost" id="v-again" type="button">Send it again</button></div></div></div>`}
       <div class="row" style="margin-top:16px;align-items:end"><div class="field" style="margin:0"><label for="w-edit">Your name</label><input id="w-edit" type="text" autocomplete="name" value="${e(u.displayName || "")}"></div>
         <div><button class="btn sm ghost" id="w-save" type="button">Save name</button></div></div>
@@ -175,7 +175,7 @@
     $("w-save").onclick = () => { const n = $("w-edit").value.trim(); if (!n) return MH.toast("Please add your name."); MH_DB.setName(n).then(() => { $("w-name").textContent = n; MH.toast("Saved"); }, ex => MH.toast(ex.message)); };
     $("out").onclick = () => MH_DB.signOut().then(() => { MH.toast("Signed out"); mode = "signin"; drawWho(null); });
     $("del").onclick = () => {
-      if (!confirm("Delete your MasjidHub account? This removes your account, saved settings and event sign-ups. It can't be undone.")) return;
+      if (!confirm("Delete your Worshiply account? This removes your account, saved settings and event sign-ups. It can't be undone.")) return;
       MH_DB.deleteAccount().then(() => { MH.store.set("account", null); MH.toast("Your account was deleted"); drawWho(null); }, ex => MH.toast(ex.message));
     };
   }
@@ -207,7 +207,7 @@
     if (!r.siteAdmin && !r.mosques.length && !r.invites.length && !r.adminInvite) { $("roles").innerHTML = ""; return; }
     const ai = r.adminInvite;
     $("roles").innerHTML = `<div class="panel"><h2 class="panel-h">${MH.icon("shield")} Admin</h2>
-      ${ai ? `<div class="setting-row"><div><strong>You're invited to be a MasjidHub site admin</strong><div class="small muted">You'd be able to ${permText(ai.perms || {})}.</div></div>
+      ${ai ? `<div class="setting-row"><div><strong>You're invited to be a Worshiply site admin</strong><div class="small muted">You'd be able to ${permText(ai.perms || {})}.</div></div>
         <div class="acts"><button class="btn sm gold" type="button" id="ai-yes">Accept</button><button class="btn sm ghost" type="button" id="ai-no">Decline</button></div></div>` : ""}
       ${r.invites.map(i => `<div class="setting-row"><div><strong>You're invited to help run ${e(i.mosqueName || mosqueName(i.mosque))}</strong><div class="small muted">As ${i.role === "owner" ? "an owner" : "an editor"}</div></div>
         <div class="acts"><button class="btn sm gold" type="button" data-accept="${e(i.mosque)}">Accept</button><button class="btn sm ghost" type="button" data-decline="${e(i.mosque)}">Decline</button></div></div>`).join("")}
@@ -241,7 +241,7 @@
   function drawApps(apps) {
     $("apps").innerHTML = apps.length ? `<div class="panel"><h2 class="panel-h">${MH.icon("mosque")} Your mosque applications</h2>
       ${apps.map(a => `<div class="setting-row"><div><strong>${e(a.name)}</strong><div class="small muted">${e(a.address)}</div>
-          ${a.note && (a.status === "info" || a.status === "rejected") ? `<p class="small" style="margin:6px 0 0"><strong>${a.status === "info" ? "The MasjidHub team asks" : "Note from the MasjidHub team"}:</strong> ${e(a.note)}</p>` : ""}
+          ${a.note && (a.status === "info" || a.status === "rejected") ? `<p class="small" style="margin:6px 0 0"><strong>${a.status === "info" ? "The Worshiply team asks" : "Note from the Worshiply team"}:</strong> ${e(a.note)}</p>` : ""}
           ${a.status === "info" ? `<p class="small muted" style="margin:4px 0 0">Reply to the email we sent you, and we'll pick it up from there.</p>` : ""}</div>
         <span class="pill ${a.status === "approved" ? "" : "gray"}" style="flex:none">${{ approved: "Approved", rejected: "Not approved", info: "Needs info" }[a.status] || "Pending review"}</span></div>`).join("")}
       ${apps.some(a => a.status === "approved") ? `<p class="small muted" style="margin:10px 0 0">Approved: your invite to manage the mosque is above once your email is verified.</p>` : ""}</div>` : "";
@@ -265,7 +265,7 @@
     const blocked = "Notification" in window && Notification.permission === "denied";
     $("n-toggle").textContent = on ? "Turn off" : "Turn on"; $("n-toggle").setAttribute("aria-pressed", on);
     $("n-toggle").classList.toggle("ghost", on);
-    $("n-status").textContent = !("Notification" in window) ? (isIOS() ? "On iPhone, add MasjidHub to your Home Screen first (see Get the app below)." : "This browser can't show notifications.")
+    $("n-status").textContent = !("Notification" in window) ? (isIOS() ? "On iPhone, add Worshiply to your Home Screen first (see Get the app below)." : "This browser can't show notifications.")
       : blocked ? "Notifications are blocked for this site. Allow them in your browser or phone settings." : on ? "On" : "Off";
     $("n-more").hidden = !on;
     $("n-prayers").innerHTML = ALL.map(id => { const p = MH.PRAYERS.find(x => x.id === id); return `<button type="button" class="chip" data-p="${id}" aria-pressed="${which.includes(id)}">${p.t}</button>`; }).join("");
@@ -281,7 +281,7 @@
   function bindNotify() {
     $("n-toggle").onclick = async () => {
       if (MH.store.get("notify", false) && MH.canNotify()) { MH.store.set("notify", false); drawNotify(); return MH.toast("Reminders are off."); }
-      if (!("Notification" in window)) return MH.toast(isIOS() ? "On iPhone, add MasjidHub to your Home Screen first, then open it from there." : "This browser can't show notifications.");
+      if (!("Notification" in window)) return MH.toast(isIOS() ? "On iPhone, add Worshiply to your Home Screen first, then open it from there." : "This browser can't show notifications.");
       const perm = await Notification.requestPermission();
       MH.store.set("notify", perm === "granted"); drawNotify(); MH.checkReminders();
       MH.toast(perm === "granted" ? "Reminders are on." : "Notifications are blocked. Allow them in your browser settings.");
@@ -303,9 +303,9 @@
   function drawInstall() {
     MH.installCard($("install"));
     const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-    $("install-help").innerHTML = installed ? "You're using the MasjidHub app. Nice!"
-      : isIOS() ? "On iPhone or iPad: open this site in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. Open MasjidHub from the new icon to allow notifications."
-      : /Android/.test(navigator.userAgent) ? "On Android: in Chrome, tap the <b>⋮</b> menu, then <b>Add to Home screen</b> or <b>Install app</b>. MasjidHub then opens like any other app, from your home screen and app drawer."
+    $("install-help").innerHTML = installed ? "You're using the Worshiply app. Nice!"
+      : isIOS() ? "On iPhone or iPad: open this site in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. Open Worshiply from the new icon to allow notifications."
+      : /Android/.test(navigator.userAgent) ? "On Android: in Chrome, tap the <b>⋮</b> menu, then <b>Add to Home screen</b> or <b>Install app</b>. Worshiply then opens like any other app, from your home screen and app drawer."
       : "On a computer: in Chrome or Edge, click the install icon at the end of the address bar.";
   }
 
@@ -327,7 +327,7 @@
       drawSignedIn();
     });
     const ask = msg => {
-      $("who").innerHTML = `<div class="panel"><h2 class="panel-h">${MH.icon("shield")} You've been invited to MasjidHub</h2>
+      $("who").innerHTML = `<div class="panel"><h2 class="panel-h">${MH.icon("shield")} You've been invited to Worshiply</h2>
         <p class="muted">Confirm the email address this invite was sent to, and we'll sign you in. No password needed.</p>
         <form id="il" novalidate><div class="field"><label for="il-e">Email</label><input id="il-e" type="email" autocomplete="email" value="${e(invited)}"></div>
         <p class="small" id="il-err" role="alert" style="color:var(--danger);min-height:1.2em">${e(msg || "")}</p>
@@ -404,7 +404,7 @@
       if (!MH.store.get("prefs-synced", 0)) MH_DB.syncNow().catch(() => {});
       if (safeNext) { location.href = safeNext; return; }
       drawSignedIn();
-    }, () => { $("who").innerHTML = `<div class="notice">${MH.icon("alert")}<span>Couldn't reach MasjidHub accounts. Check your connection and reload.</span></div>`; });
+    }, () => { $("who").innerHTML = `<div class="notice">${MH.icon("alert")}<span>Couldn't reach Worshiply accounts. Check your connection and reload.</span></div>`; });
   });
 })();
 </script>

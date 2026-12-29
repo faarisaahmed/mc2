@@ -1,4 +1,4 @@
-/* MasjidHub accounts and database (Firebase Auth + Firestore), exposed as window.MH_DB.
+/* Worshiply accounts and database (Firebase Auth + Firestore), exposed as window.MH_DB.
    The Firebase SDK is loaded only when it's needed (signing in, an RSVP, the admin pages, or syncing a
    signed-in person's settings), so most visits download nothing extra. Public mosque content is read by
    content.js without the SDK.
@@ -43,7 +43,7 @@
 
   /* ---------- Signing in ---------- */
   const MESSAGES = {
-    "auth/operation-not-allowed": "That way of signing in isn't switched on yet. Please tell the MasjidHub team.",
+    "auth/operation-not-allowed": "That way of signing in isn't switched on yet. Please tell the Worshiply team.",
     "auth/invalid-action-code": "This link has already been used or is out of date.",
     "auth/expired-action-code": "This link has expired.",
     "auth/invalid-credential": "That email and password don't match. Try again, or reset your password.",
@@ -54,7 +54,7 @@
     "auth/invalid-email": "Please check your email address.",
     "auth/too-many-requests": "Too many tries. Please wait a few minutes and try again.",
     "auth/network-request-failed": "You seem to be offline. Check your connection and try again.",
-    "auth/unauthorized-domain": "Sign-in isn't set up for this web address yet. Please tell the MasjidHub team.",
+    "auth/unauthorized-domain": "Sign-in isn't set up for this web address yet. Please tell the Worshiply team.",
     "auth/popup-closed-by-user": "Sign-in was cancelled.",
     "permission-denied": "You don't have permission to do that."
   };
@@ -70,7 +70,7 @@
   });
   // Where the site is published. Links in emails must point at one of these (each is on Firebase's authorized
   // domains list); from anywhere else (localhost, a fork) they point at the main GitHub Pages copy.
-  const LIVE_HOSTS = ["faarisaahmed.github.io", "worshiply.pages.dev", "masjid-hub.pages.dev"];
+  const LIVE_HOSTS = ["faarisaahmed.github.io", "worshiply.pages.dev"];
   const siteUrl = path => (LIVE_HOSTS.includes(location.hostname) ? new URL(path, location.href) : new URL(path, "https://faarisaahmed.github.io/mc2/")).href;
   // Invites: Firebase emails a one-tap sign-in link to any address, account or not. Opening it on account.html
   // signs them in (creating the account) with their email already verified. Needs "Email link (passwordless

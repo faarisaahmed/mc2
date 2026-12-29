@@ -1,10 +1,10 @@
 ---
 name: verify-page
-description: Verify a MasjidHub page in a real browser after a change - local server, console errors, light and dark mode, 390px phone width with no sideways scroll, larger-text setting, and right-to-left layout. Use after editing any *.html page, site.css, core.js, data.js or planner.js, before committing or opening a PR, or when the user asks to check, test or screenshot a page.
+description: Verify a Worshiply page in a real browser after a change - local server, console errors, light and dark mode, 390px phone width with no sideways scroll, larger-text setting, and right-to-left layout. Use after editing any *.html page, site.css, core.js, data.js or planner.js, before committing or opening a PR, or when the user asks to check, test or screenshot a page.
 argument-hint: "[page.html ...]  (default: the pages touched by the current diff)"
 ---
 
-# Verify a MasjidHub page
+# Verify a Worshiply page
 
 Check the pages in $ARGUMENTS. If no pages were given, work out which pages the current change affects:
 `git diff --name-only main...HEAD` plus uncommitted changes. A change to `assets/css/site.css`, `assets/js/core.js`,

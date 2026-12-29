@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Add your mosque · MasjidHub</title>
+<title>Add your mosque · Worshiply</title>
 <meta name="description" content="Give your community one clear place for prayer times, events and announcements, updated by your own volunteers. Free during early access.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="MasjidHub">
-<meta property="og:title" content="For Mosques · MasjidHub">
+<meta property="og:site_name" content="Worshiply">
+<meta property="og:title" content="For Mosques · Worshiply">
 <meta property="og:description" content="Give your community one clear place for prayer times, events and announcements, updated by your own volunteers. Free during early access.">
 <meta property="og:image" content="https://faarisaahmed.github.io/mc2/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="MasjidHub: One app. Every masjid.">
+<meta property="og:image:alt" content="Worshiply: One app. Every masjid.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a3622">
-<meta name="apple-mobile-web-app-title" content="MasjidHub">
+<meta name="apple-mobile-web-app-title" content="Worshiply">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="color-scheme" content="light dark">
 <script src="assets/js/boot.js"></script>
@@ -102,10 +102,10 @@
       <div class="faq">
         <details><summary>What does our mosque get?</summary><p class="muted">Its own page with iqamah and Jumu'ah times, events for every age, announcements, sign-ups, hall bookings and directions, all kept up to date by your own volunteers.</p></details>
         <details><summary>What does it cost?</summary><p class="muted">Nothing during early access. Any paid plan is agreed with your board in writing first, and nothing is ever charged automatically.</p></details>
-        <details><summary>Do we need our own website or tech team?</summary><p class="muted">No. Your volunteers update everything from a simple dashboard on any phone or computer. If you already have a website, link to your MasjidHub page from it.</p></details>
+        <details><summary>Do we need our own website or tech team?</summary><p class="muted">No. Your volunteers update everything from a simple dashboard on any phone or computer. If you already have a website, link to your Worshiply page from it.</p></details>
         <details><summary>Who can change our mosque's information?</summary><p class="muted">Only the people your mosque invites. Owners add and remove team members; editors update times, events and announcements.</p></details>
-        <details><summary>What happens to our community's information?</summary><p class="muted">People can use MasjidHub without an account. If they make one, only they see their profile, and only your team sees who signed up for your events. Read the <a href="privacy.html">privacy policy</a>.</p></details>
-        <details><summary>Can we take donations through MasjidHub?</summary><p class="muted">Not yet. Today your page links to your existing donation provider. Giving through your mosque's own provider is planned.</p></details>
+        <details><summary>What happens to our community's information?</summary><p class="muted">People can use Worshiply without an account. If they make one, only they see their profile, and only your team sees who signed up for your events. Read the <a href="privacy.html">privacy policy</a>.</p></details>
+        <details><summary>Can we take donations through Worshiply?</summary><p class="muted">Not yet. Today your page links to your existing donation provider. Giving through your mosque's own provider is planned.</p></details>
         <details><summary>Can we leave?</summary><p class="muted">Yes, at any time. Tell us and we'll take your mosque's page down.</p></details>
       </div>
     </div>
@@ -130,7 +130,7 @@
     $("apply").hidden = false; $("err").textContent = "";
     if (focus) { $("f-t").focus({ preventScroll: true }); $("apply").scrollIntoView({ behavior: "smooth", block: "start" }); }
   }
-  // Already on MasjidHub? Same name (ignoring words like "masjid"), or within 300 m.
+  // Already on Worshiply? Same name (ignoring words like "masjid"), or within 300 m.
   const norm = x => (x || "").toLowerCase().replace(/\b(the|masjid|mosque|islamic|muslim|center|centre|of|society)\b/g, "").replace(/[^a-z0-9]/g, "");
   const already = (name, pos) => MH_DATA.mosques.find(m => (pos && m.lat != null && MH.distanceKm(pos, m) < 0.3) || (norm(name).length > 3 && norm(name) === norm(m.name)));
   const picked = new Set(["Five daily prayers", "Jumu'ah"]);

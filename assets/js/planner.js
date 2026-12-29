@@ -1,4 +1,4 @@
-/* MasjidHub AI Day Planner (demo engine).
+/* Worshiply AI Day Planner (demo engine).
    Reads a schedule written in everyday words, places each prayer in the first free
    moment inside its time window, and suggests events that fit the gaps and the
    person's profile. It runs entirely in the browser, so no API key is needed. */

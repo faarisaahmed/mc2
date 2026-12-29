@@ -1,8 +1,8 @@
-/* MasjidHub demo data.
+/* Worshiply demo data.
    Mosque and event details for MCGP come from themuslimcenter.org.
    Anything marked `sample: true` has a placeholder time because the source didn't list one. */
 window.MH_DATA = {
-  // Tips for the MasjidHub team (support.html), not for a mosque. Paste the team's Buy Me a Coffee, Ko-fi or similar
+  // Tips for the Worshiply team (support.html), not for a mosque. Paste the team's Buy Me a Coffee, Ko-fi or similar
   // https:// link here. While it's empty, the page says tips aren't open yet.
   team: { supportUrl: "" },
   mosques: [
@@ -74,7 +74,7 @@ window.MH_DATA = {
         { t: "Social work", d: "Social work services through the free clinic.", url: "https://mcgpfreeclinic.org/socialwork", icon: "users" },
         { t: "Hunger Van", d: "Meals for neighbors in need.", url: "https://themuslimcenter.org/hunger-van", icon: "hand" }
       ],
-      // Booking page (book.html). MCGP isn't managed on MasjidHub yet, so its page is a preview that sends nothing and
+      // Booking page (book.html). MCGP isn't managed on Worshiply yet, so its page is a preview that sends nothing and
       // points to MCGP's own hall bookings page. Its site lists no rooms, sizes or prices, so none are given here.
       bookingUrl: "https://themuslimcenter.org/hall-bookings",
       spaces: [

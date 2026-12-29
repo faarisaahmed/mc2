@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mosques Near You · MasjidHub</title>
+<title>Mosques Near You · Worshiply</title>
 <meta name="description" content="A live map of mosques around you, with directions and prayer times.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="MasjidHub">
-<meta property="og:title" content="Mosques Near You · MasjidHub">
+<meta property="og:site_name" content="Worshiply">
+<meta property="og:title" content="Mosques Near You · Worshiply">
 <meta property="og:description" content="A live map of mosques around you, with directions and prayer times.">
 <meta property="og:image" content="https://faarisaahmed.github.io/mc2/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="MasjidHub: One app. Every masjid.">
+<meta property="og:image:alt" content="Worshiply: One app. Every masjid.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a3622">
-<meta name="apple-mobile-web-app-title" content="MasjidHub">
+<meta name="apple-mobile-web-app-title" content="Worshiply">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="color-scheme" content="light dark">
 <script src="assets/js/boot.js"></script>
@@ -38,7 +38,7 @@
     <input type="search" id="filter" placeholder="Filter by name" aria-label="Filter mosques by name" style="margin-bottom:12px">
     <p class="small muted" id="status" aria-live="polite">Loading mosques…</p>
     <div id="list"></div>
-    <div class="legend small muted"><span><i style="background:var(--gold)"></i>On MasjidHub, with events and donations</span><span><i style="background:var(--green);border-color:var(--gold)"></i>Other mosques, from OpenStreetMap</span></div>
+    <div class="legend small muted"><span><i style="background:var(--gold)"></i>On Worshiply, with events and donations</span><span><i style="background:var(--green);border-color:var(--gold)"></i>Other mosques, from OpenStreetMap</span></div>
     <a class="btn ghost block" href="join.html" style="margin-top:14px"><i data-ic="plus"></i> Add your mosque</a>
   </aside>
   <div id="map" role="region" aria-label="Map of mosques"></div>
@@ -82,7 +82,7 @@
     };
     let els;
     try { els = await Promise.any(OVERPASS.map(ask)); }
-    catch (e) { throw new Error(navigator.onLine === false ? "You're offline. Showing MasjidHub mosques only." : "Couldn't reach the mosque database. Showing MasjidHub mosques only."); }
+    catch (e) { throw new Error(navigator.onLine === false ? "You're offline. Showing Worshiply mosques only." : "Couldn't reach the mosque database. Showing Worshiply mosques only."); }
     finally { ctrls.forEach(c => c.abort()); }
     const list = els.map(e => {
       const t = e.tags || {};
@@ -98,13 +98,13 @@
     $("status").textContent = "Finding mosques…";
     const hub = MH.allMosques();
     const withKm = list => list.map(m => Object.assign(m, { km: MH.distanceKm(center, m) })).sort((a, b) => a.km - b.km);
-    // Show MasjidHub mosques straight away while the wider search runs.
+    // Show Worshiply mosques straight away while the wider search runs.
     all = withKm(hub.slice()); draw();
     $("status").textContent = "Finding more mosques nearby…";
     let osm = [];
     try { osm = await fetchOsm(lat, lng, 30000); }
     catch (e) { $("status").textContent = e.message; }
-    // Skip OSM entries that duplicate a MasjidHub mosque.
+    // Skip OSM entries that duplicate a Worshiply mosque.
     osm = osm.filter(o => !hub.some(h => MH.distanceKm(h, o) < 0.25));
     all = withKm(hub.concat(osm));
     draw();
@@ -126,7 +126,7 @@
     const site = webUrl(m.website);
     const t =MH.prayerTimes(new Date(), m.lat, m.lng, MH.prefs), next = MH.PRAYERS.filter(p => !p.notPrayer).find(p => t[p.id] > new Date());
     return `<h4>${MH.esc(m.name)}</h4>
-      ${m.hub ? '<span class="pill gold">On MasjidHub</span> ' : ""}${m.pending ? '<span class="pill gray">Application pending</span>' : ""}
+      ${m.hub ? '<span class="pill gold">On Worshiply</span> ' : ""}${m.pending ? '<span class="pill gray">Application pending</span>' : ""}
       <div class="small muted" style="margin:6px 0">${MH.esc(m.address || "")}${m.address ? " · " : ""}${MH.fmtDistance(m.km)} away</div>
       ${next ? `<div class="small">Next: <strong>${next.t} ${MH.fmtTime(t[next.id])}</strong></div>` : ""}
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
@@ -190,7 +190,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     const p = MH.prefs.loc;
     // Leaflet comes from a CDN the service worker doesn't save, so offline there is no map.
-    // List the MasjidHub mosques instead, and reload once the connection is back.
+    // List the Worshiply mosques instead, and reload once the connection is back.
     if (!window.L) {
       document.querySelector(".map-layout").classList.add("offline");
       $("map").innerHTML = `<div class="empty">${MH.icon("pin")}<h3>You're offline</h3><p>The map needs an internet connection. It will load when you're back online.</p></div>`;
@@ -200,7 +200,7 @@
       center = { lat: p.lat, lng: p.lng };
       all = MH.allMosques().map(m => Object.assign(m, { km: MH.distanceKm(center, m) })).sort((a, b) => a.km - b.km);
       draw();
-      $("status").textContent = "You're offline. Showing MasjidHub mosques only.";
+      $("status").textContent = "You're offline. Showing Worshiply mosques only.";
       addEventListener("online", () => location.reload(), { once: true });
       return;
     }

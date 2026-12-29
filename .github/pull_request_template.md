@@ -1,5 +1,5 @@
 <!--
-PR checklist for MasjidHub. AI agents: fill in every section below and pass it as the PR body
+PR checklist for Worshiply. AI agents: fill in every section below and pass it as the PR body
 (gh pr create does NOT use this template when --body is given, so copy it in yourself).
 Delete these comment lines. Write "None" or "N/A" rather than deleting a section.
 -->

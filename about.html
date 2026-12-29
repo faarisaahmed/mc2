@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>About the Muslim Center of Greater Princeton · MasjidHub</title>
+<title>About the Muslim Center of Greater Princeton · Worshiply</title>
 <meta name="description" content="About the Muslim Center of Greater Princeton: who we are, our scholars, and what we offer.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="MasjidHub">
-<meta property="og:title" content="About the Muslim Center of Greater Princeton · MasjidHub">
+<meta property="og:site_name" content="Worshiply">
+<meta property="og:title" content="About the Muslim Center of Greater Princeton · Worshiply">
 <meta property="og:description" content="About the Muslim Center of Greater Princeton: who we are, our scholars, and what we offer.">
 <meta property="og:image" content="https://faarisaahmed.github.io/mc2/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="MasjidHub: One app. Every masjid.">
+<meta property="og:image:alt" content="Worshiply: One app. Every masjid.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a3622">
-<meta name="apple-mobile-web-app-title" content="MasjidHub">
+<meta name="apple-mobile-web-app-title" content="Worshiply">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="color-scheme" content="light dark">
 <script src="assets/js/boot.js"></script>
@@ -77,14 +77,14 @@
       picsFor = m.id;
       MH_CONTENT.photos(m.id).then(p => { pics = p; render(); }).catch(() => {});
     }
-    document.title = `About ${m.name} · MasjidHub`;
+    document.title = `About ${m.name} · Worshiply`;
     document.getElementById("sub-name").textContent = `About ${name}`;
 
     document.getElementById("page").innerHTML = `
     <section class="tile dark" style="padding:52px 22px 56px">
       <p class="eyebrow">About</p>
       <h2 class="headline" style="font-size:clamp(2.1rem,5.4vw,3.8rem)">${e(m.name)}</h2>
-      ${m.verified ? `<p style="margin:0 0 14px"><span class="pill gold">${MH.icon("shield")} Verified by MasjidHub</span></p>` : ""}
+      ${m.verified ? `<p style="margin:0 0 14px"><span class="pill gold">${MH.icon("shield")} Verified by Worshiply</span></p>` : ""}
       <p class="lead">${e(m.story || m.about)}</p>
       <div class="cta-row">
         <a class="btn gold" href="${mosqueUrl}">Prayer times and events</a>
@@ -96,7 +96,7 @@
       <div class="wrap">
         <div class="section-head"><p class="eyebrow">Scholars</p><h2 class="title">Learn from our scholars.</h2>
           ${resident.some(s => link(s.book)) ? `<p class="lead">Questions about faith, family or life? Book a private session.</p>` : ""}</div>
-        ${resident.length ? `<div class="grid">${resident.map(scholarCard).join("")}</div>` : `<p class="muted">${e(name)} hasn't listed its scholars on MasjidHub yet.</p>`}
+        ${resident.length ? `<div class="grid">${resident.map(scholarCard).join("")}</div>` : `<p class="muted">${e(name)} hasn't listed its scholars on Worshiply yet.</p>`}
         ${visiting.length ? `<h3 style="margin:34px 0 14px;font-size:1.25rem">Visiting scholars</h3>
           <ul class="visiting" role="list">${visiting.map(s => `<li>${avatar(s, "sm")}<span translate="no">${e(s.name)}</span></li>`).join("")}</ul>` : ""}
       </div>

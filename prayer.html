@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Prayer Times · MasjidHub</title>
+<title>Prayer Times · Worshiply</title>
 <meta name="description" content="Accurate daily prayer times for your location and school of thought.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="MasjidHub">
-<meta property="og:title" content="Prayer Times · MasjidHub">
+<meta property="og:site_name" content="Worshiply">
+<meta property="og:title" content="Prayer Times · Worshiply">
 <meta property="og:description" content="Accurate daily prayer times for your location and school of thought.">
 <meta property="og:image" content="https://faarisaahmed.github.io/mc2/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="MasjidHub: One app. Every masjid.">
+<meta property="og:image:alt" content="Worshiply: One app. Every masjid.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a3622">
-<meta name="apple-mobile-web-app-title" content="MasjidHub">
+<meta name="apple-mobile-web-app-title" content="Worshiply">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="color-scheme" content="light dark">
 <script src="assets/js/boot.js"></script>
@@ -72,7 +72,7 @@
         </div>
         <div class="panel">
           <h3 style="margin:0 0 4px;font-size:1.2rem">Adhan reminders</h3>
-          <p class="small muted" style="margin:0 0 12px">Get a notification at each prayer time while MasjidHub is open. Choose which prayers on your <a href="account.html#notifications">Account</a> page.</p>
+          <p class="small muted" style="margin:0 0 12px">Get a notification at each prayer time while Worshiply is open. Choose which prayers on your <a href="account.html#notifications">Account</a> page.</p>
           <button class="btn sm" id="notify" aria-pressed="false">Turn on reminders</button>
         </div>
         <div class="panel">
@@ -138,7 +138,7 @@
     };
     $("iq-note").textContent = !m ? "These are adhan (start) times. Iqamah (congregation) is usually 10–20 minutes later. Pick your mosque to see its times."
       : showIq ? `Iqamah times are set by ${m.short || m.name}, at the mosque. Always confirm with your local masjid.`
-      : `These are adhan (start) times. ${m.short || m.name} hasn't added its iqamah times to MasjidHub yet; it's usually 10–20 minutes later.`;
+      : `These are adhan (start) times. ${m.short || m.name} hasn't added its iqamah times to Worshiply yet; it's usually 10–20 minutes later.`;
     $("day-label").textContent = `${MH.fmtDate(day)} · ${MH.fmtHijri(day)}`;
     $("today").classList.toggle("has-iq", !!showIq);
     $("today").innerHTML = (showIq ? `<thead><tr><th class="sr-only">Prayer</th><th class="t small muted">Adhan</th><th class="t small muted">Iqamah</th></tr></thead>` : "") + MH.PRAYERS.map(p => {
@@ -171,7 +171,7 @@
     $("mosque-sel").value = pref || "";
     const m = MH.myMosque();
     $("mosque-hint").innerHTML = m ? `<a href="mosque.html?id=${encodeURIComponent(m.id)}">${MH.esc(m.name)}</a>${MH.hasIqamah(m) ? "" : " hasn't added iqamah times yet."}`
-      : pref === "none" ? "" : "No MasjidHub mosque within 25 miles. Pick one above.";
+      : pref === "none" ? "" : "No Worshiply mosque within 25 miles. Pick one above.";
   }
 
   function renderPrefs() {
@@ -205,12 +205,12 @@
     renderNotify();
     $("notify").onclick = async () => {
       if (notifyOn) { notifyOn = false; MH.store.set("notify", false); renderNotify(); return MH.toast("Reminders are off."); }
-      // iPhones only allow notifications once MasjidHub is added to the Home Screen.
-      if (!("Notification" in window)) return MH.toast("This browser can't show notifications. On iPhone, add MasjidHub to your Home Screen first.");
+      // iPhones only allow notifications once Worshiply is added to the Home Screen.
+      if (!("Notification" in window)) return MH.toast("This browser can't show notifications. On iPhone, add Worshiply to your Home Screen first.");
       const perm = await Notification.requestPermission();
       notifyOn = perm === "granted";
       MH.store.set("notify", notifyOn); renderNotify(); MH.checkReminders();
-      MH.toast(notifyOn ? "You'll be reminded at each prayer while MasjidHub is open." : "Notifications are blocked. Allow them in your browser settings.");
+      MH.toast(notifyOn ? "You'll be reminded at each prayer while Worshiply is open." : "Notifications are blocked. Allow them in your browser settings.");
     };
   });
 })();

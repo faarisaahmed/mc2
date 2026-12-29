@@ -5,14 +5,14 @@ const GREEN = "#0a3622", GOLD = "#c8a24a", INK = "#1f2a24", MUTED = "#5b6b62", B
 
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-const PERMS = { mosques: "manage every mosque on MasjidHub", applications: "review requests to add new mosques" };
+const PERMS = { mosques: "manage every mosque on Worshiply", applications: "review requests to add new mosques" };
 
 // The shared frame: green header, white card, footer line.
 function frame(eyebrow, bodyHtml, footer) {
   return `<!doctype html><html><body style="margin:0;padding:0;background:${BG};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:${INK}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BG};padding:32px 16px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:16px;overflow:hidden">
-  <tr><td style="background:${GREEN};padding:22px 28px;color:#ffffff;font-size:20px;font-weight:700">MasjidHub</td></tr>
+  <tr><td style="background:${GREEN};padding:22px 28px;color:#ffffff;font-size:20px;font-weight:700">Worshiply</td></tr>
   <tr><td style="padding:28px">
     <p style="margin:0 0 6px;color:${GOLD};font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">${eyebrow}</p>
     ${bodyHtml}
@@ -28,31 +28,31 @@ function applicationEmail({ status, mosqueName, contact, note }) {
   const hi = para(`Assalamu alaikum${contact ? " " + esc(contact.split(" ")[0]) : ""},`);
   let subject, body, text;
   if (status === "info") {
-    subject = `A question about adding ${mosqueName} to MasjidHub`;
-    body = hi + para(`Thank you for applying to add <strong>${esc(mosqueName)}</strong> to MasjidHub. Before we can approve it, we need a little more from you:`)
+    subject = `A question about adding ${mosqueName} to Worshiply`;
+    body = hi + para(`Thank you for applying to add <strong>${esc(mosqueName)}</strong> to Worshiply. Before we can approve it, we need a little more from you:`)
       + quote(note || "") + para("Just reply to this email with the details, and we'll take it from there.", true);
-    text = `Assalamu alaikum,\n\nThank you for applying to add ${mosqueName} to MasjidHub. Before we can approve it, we need a little more from you:\n\n${note || ""}\n\nJust reply to this email with the details.`;
+    text = `Assalamu alaikum,\n\nThank you for applying to add ${mosqueName} to Worshiply. Before we can approve it, we need a little more from you:\n\n${note || ""}\n\nJust reply to this email with the details.`;
   } else {
     subject = `About your application for ${mosqueName}`;
-    body = hi + para(`Thank you for applying to add <strong>${esc(mosqueName)}</strong> to MasjidHub. We aren't able to add it right now.`)
+    body = hi + para(`Thank you for applying to add <strong>${esc(mosqueName)}</strong> to Worshiply. We aren't able to add it right now.`)
       + (note ? quote(note) : "") + para("If something has changed or you think we got it wrong, reply to this email. JazakAllahu khairan for your patience.", true);
-    text = `Assalamu alaikum,\n\nThank you for applying to add ${mosqueName} to MasjidHub. We aren't able to add it right now.\n\n${note ? note + "\n\n" : ""}If something has changed, reply to this email.`;
+    text = `Assalamu alaikum,\n\nThank you for applying to add ${mosqueName} to Worshiply. We aren't able to add it right now.\n\n${note ? note + "\n\n" : ""}If something has changed, reply to this email.`;
   }
-  return { subject, html: frame("Your application", body, "You're getting this because someone applied to add this mosque to MasjidHub with this email address."), text };
+  return { subject, html: frame("Your application", body, "You're getting this because someone applied to add this mosque to Worshiply with this email address."), text };
 }
 
 // kind: "admin" (site admin) or "mosque" (owner/editor of one mosque)
 function inviteEmail({ kind, inviter, mosqueName, role, perms, link, email }) {
-  const who = inviter ? esc(inviter) : "The MasjidHub team";
+  const who = inviter ? esc(inviter) : "The Worshiply team";
   let subject, lead, what;
   if (kind === "admin") {
     const can = Object.keys(PERMS).filter(k => perms && perms[k]).map(k => PERMS[k]);
-    subject = "You're invited to help run MasjidHub";
-    lead = `${who} invited you to be a <strong>site admin</strong> on MasjidHub.`;
+    subject = "You're invited to help run Worshiply";
+    lead = `${who} invited you to be a <strong>site admin</strong> on Worshiply.`;
     what = can.length ? `You'll be able to ${can.join(" and ")}.` : "The top admin will choose what you can do.";
   } else {
-    subject = `You're invited to help run ${mosqueName} on MasjidHub`;
-    lead = `${who} invited you to be ${role === "owner" ? "an <strong>owner</strong>" : "an <strong>editor</strong>"} of <strong>${esc(mosqueName)}</strong> on MasjidHub.`;
+    subject = `You're invited to help run ${mosqueName} on Worshiply`;
+    lead = `${who} invited you to be ${role === "owner" ? "an <strong>owner</strong>" : "an <strong>editor</strong>"} of <strong>${esc(mosqueName)}</strong> on Worshiply.`;
     what = role === "owner"
       ? "You'll be able to update iqamah times, events and announcements, and manage the mosque's details and team."
       : "You'll be able to update iqamah times, events and announcements.";
@@ -60,7 +60,7 @@ function inviteEmail({ kind, inviter, mosqueName, role, perms, link, email }) {
   const html = `<!doctype html><html><body style="margin:0;padding:0;background:${BG};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:${INK}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BG};padding:32px 16px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:16px;overflow:hidden">
-  <tr><td style="background:${GREEN};padding:22px 28px;color:#ffffff;font-size:20px;font-weight:700">MasjidHub</td></tr>
+  <tr><td style="background:${GREEN};padding:22px 28px;color:#ffffff;font-size:20px;font-weight:700">Worshiply</td></tr>
   <tr><td style="padding:28px">
     <p style="margin:0 0 6px;color:${GOLD};font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">Invitation</p>
     <p style="margin:0 0 14px;font-size:18px;line-height:1.5">Assalamu alaikum,</p>
@@ -69,7 +69,7 @@ function inviteEmail({ kind, inviter, mosqueName, role, perms, link, email }) {
     <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:999px;background:${GREEN}">
       <a href="${esc(link)}" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:16px;font-weight:700;text-decoration:none">Accept the invite</a>
     </td></tr></table>
-    <p style="margin:24px 0 0;font-size:14px;line-height:1.6;color:${MUTED}">The button signs you in to MasjidHub as <strong>${esc(email)}</strong> and accepts the invite, with no password needed, even if you don't have an account yet. The link works once.</p>
+    <p style="margin:24px 0 0;font-size:14px;line-height:1.6;color:${MUTED}">The button signs you in to Worshiply as <strong>${esc(email)}</strong> and accepts the invite, with no password needed, even if you don't have an account yet. The link works once.</p>
   </td></tr>
   <tr><td style="padding:18px 28px;border-top:1px solid #ece7da;font-size:12px;line-height:1.6;color:${MUTED}">Not expecting this? You can ignore this email; nothing happens unless you accept.</td></tr>
 </table></td></tr></table></body></html>`;
@@ -88,7 +88,7 @@ function reminderEmail({ name, items, accountUrl }) {
     <div style="font-size:15px;line-height:1.6;color:${MUTED}">${esc(i.mosqueName)}${i.kind === "volunteer" ? " · you're volunteering" : ""}</div></div>`).join("");
   const body = para(`Assalamu alaikum${first},`) + para(items.length === 1 ? "A reminder about tomorrow:" : "A reminder about tomorrow's events:") + rows
     + para("Plans changed? Cancel from the event's page so the mosque knows.", true);
-  const footer = `You're getting this because you signed up on MasjidHub. <a href="${esc(accountUrl)}" style="color:${MUTED}">Turn off event reminder emails</a> on your Account page.`;
+  const footer = `You're getting this because you signed up on Worshiply. <a href="${esc(accountUrl)}" style="color:${MUTED}">Turn off event reminder emails</a> on your Account page.`;
   const text = `Assalamu alaikum${name ? " " + name.split(" ")[0] : ""},\n\nA reminder about tomorrow:\n\n` + items.map(i => `${i.title}\n${i.when}${i.place ? " · " + i.place : ""}\n${i.mosqueName}${i.kind === "volunteer" ? " (volunteering)" : ""}`).join("\n\n")
     + `\n\nPlans changed? Cancel from the event's page so the mosque knows.\nTurn off these emails: ${accountUrl}`;
   return { subject, html: frame("Event reminder", body, footer), text };
@@ -112,7 +112,7 @@ function changeEmail({ name, items, accountUrl }) {
     <div style="font-size:15px;line-height:1.6;color:${MUTED}">${esc(i.mosqueName)}${i.kind === "volunteer" ? " · you're volunteering" : ""}</div></div>`).join("");
   const body = para(`Assalamu alaikum${first},`) + para(items.length === 1 ? "The mosque changed an event you signed up for:" : "The mosque changed events you signed up for:") + rows
     + para("Can't make the new date? Cancel from the event's page so the mosque knows.", true);
-  const footer = `You're getting this because you signed up on MasjidHub. <a href="${esc(accountUrl)}" style="color:${MUTED}">Turn off event emails</a> on your Account page.`;
+  const footer = `You're getting this because you signed up on Worshiply. <a href="${esc(accountUrl)}" style="color:${MUTED}">Turn off event emails</a> on your Account page.`;
   const text = `Assalamu alaikum${name ? " " + name.split(" ")[0] : ""},\n\nThe mosque changed an event you signed up for:\n\n`
     + items.map(i => `${i.title}\n${line(i)}\n${i.mosqueName}${i.kind === "volunteer" ? " (volunteering)" : ""}`).join("\n\n")
     + `\n\nCan't make the new date? Cancel from the event's page so the mosque knows.\nTurn off these emails: ${accountUrl}`;
@@ -154,7 +154,7 @@ function bookingEmail({ status, wasApproved, name, mosqueName, spaceName, date, 
     + (repliesToMosque ? para(`To reply to ${esc(mosqueName)}, just reply to this email.`, true) : "");
   const text = `Assalamu alaikum${name ? " " + name.split(" ")[0] : ""},\n\n${lead.replace(/<[^>]+>/g, "")}\n\n${spaceName} · ${mosqueName}\n${when}${purpose ? " · " + purpose : ""}\n\n`
     + (reply ? `A note from ${mosqueName}:\n${reply}\n\n` : "") + `${after}\n${bookUrl}` + (repliesToMosque ? `\n\nTo reply to ${mosqueName}, just reply to this email.` : "");
-  return { subject, html: frame(eyebrow, body, "You're getting this because you asked to book a space through MasjidHub."), text };
+  return { subject, html: frame(eyebrow, body, "You're getting this because you asked to book a space through Worshiply."), text };
 }
 
 module.exports = { inviteEmail, applicationEmail, reminderEmail, changeEmail, bookingEmail };

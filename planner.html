@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>My Day · MasjidHub</title>
+<title>My Day · Worshiply</title>
 <meta name="description" content="Tap what you are doing today and see your day with every prayer fitted in.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="MasjidHub">
-<meta property="og:title" content="My Day · MasjidHub">
+<meta property="og:site_name" content="Worshiply">
+<meta property="og:title" content="My Day · Worshiply">
 <meta property="og:description" content="Tap what you are doing today and see your day with every prayer fitted in.">
 <meta property="og:image" content="https://faarisaahmed.github.io/mc2/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="MasjidHub: One app. Every masjid.">
+<meta property="og:image:alt" content="Worshiply: One app. Every masjid.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a3622">
-<meta name="apple-mobile-web-app-title" content="MasjidHub">
+<meta name="apple-mobile-web-app-title" content="Worshiply">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="color-scheme" content="light dark">
 <script src="assets/js/boot.js"></script>
@@ -387,7 +387,7 @@
   }
 
   /* Smart mode: a test of Claude reading the schedule (server/assistant.js, planner). It needs the test code from
-     the MasjidHub team. Claude only turns the text into a list of activities; prayers and events are still placed by
+     the Worshiply team. Claude only turns the text into a list of activities; prayers and events are still placed by
      planner.js, so they're always right. Without the code, everything stays in the browser as before. */
   const PLANNER_URL = "https://us-central1-masjidhub-mc2.cloudfunctions.net/planner";
   const CODE_KEY = "mh:assistant-code";
@@ -405,7 +405,7 @@
   function drawSmart() {
     const on = !!smartCode();
     $("smart").innerHTML = on
-      ? `<p><strong>AI is on.</strong> Say it any way you like. Claude suggests, you decide; prayer times always come from MasjidHub. <button type="button" class="link-btn" id="smart-off">Turn off</button></p>`
+      ? `<p><strong>AI is on.</strong> Say it any way you like. Claude suggests, you decide; prayer times always come from Worshiply. <button type="button" class="link-btn" id="smart-off">Turn off</button></p>`
       : `<details class="smart-box"><summary><span><strong>AI preview.</strong> Have a code? Turn on the AI</span></summary>
           <p>With the AI on, you can explain in any words. What you type and this day's plan are sent to Anthropic (Claude). Without it, the buttons above still work.</p>
           <div class="ai-code"><label for="smart-code">Test code</label><input id="smart-code" type="password" autocomplete="off" spellcheck="false">

@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// MasjidHub Firestore rules. These ARE the security: the web config in assets/js/db.js is public.
+// Worshiply Firestore rules. These ARE the security: the web config in assets/js/db.js is public.
 // Anything not allowed below is denied. Changes to this file need the owner's review.
 //
 // Roles

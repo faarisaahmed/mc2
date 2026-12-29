@@ -1,4 +1,4 @@
-/* MasjidHub shared styles: an Apple-style layout in the masjid's green and gold.
+/* Worshiply shared styles: an Apple-style layout in the masjid's green and gold.
    Colors are tokens on :root. Dark mode follows the device unless the person picks Light or Dark in Settings. */
 :root{
   /* brand (same in both themes) */

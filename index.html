@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MasjidHub</title>
+<title>Worshiply</title>
 <meta name="description" content="Prayer times, Qibla, events for every age, a day planner built around salah, and mosques near you, all in one place.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="MasjidHub">
-<meta property="og:title" content="MasjidHub: One app. Every masjid.">
+<meta property="og:site_name" content="Worshiply">
+<meta property="og:title" content="Worshiply: One app. Every masjid.">
 <meta property="og:description" content="Prayer times, Qibla, events for every age, a day planner built around salah, and mosques near you, all in one place.">
 <meta property="og:image" content="https://faarisaahmed.github.io/mc2/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="MasjidHub: One app. Every masjid.">
+<meta property="og:image:alt" content="Worshiply: One app. Every masjid.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a3622">
-<meta name="apple-mobile-web-app-title" content="MasjidHub">
+<meta name="apple-mobile-web-app-title" content="Worshiply">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="color-scheme" content="light dark">
 <script src="assets/js/boot.js"></script>
@@ -98,7 +98,7 @@
     $("loc-name").textContent = MH.prefs.loc.name;
     $("tz-note").textContent = MH.tzNote();
     $("next-name").textContent = next.t;
-    // Iqamah from the visitor's mosque (picked on the Prayer page, or the nearest MasjidHub mosque).
+    // Iqamah from the visitor's mosque (picked on the Prayer page, or the nearest Worshiply mosque).
     const m = MH.myMosque(), mName = m ? m.short || m.name : "";
     const jumuah = d => m && d.getDay() === 5 ? MH.jumuahAt(m, d) : [];
     const nextJu = next.id === "dhuhr" ? jumuah(next.time) : [], nextIq = m && !nextJu.length ? MH.iqamahAt(m, next.id, next.time) : null;

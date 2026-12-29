@@ -5,16 +5,18 @@ Read this before making changes. The README has the full product description.
 
 ## What this is
 
-**MasjidHub**: a static website for a mosque community (demo built around the Muslim Center of
+**Worshiply**: a static website for a mosque community (demo built around the Muslim Center of
 Greater Princeton). Prayer times, Qibla, Islamic calendar, events, a day planner, community chat,
 a mosque map, and donations.
 
 - Plain **HTML, CSS, and vanilla JavaScript**. No framework, no bundler, no `npm`, no build step.
 - This is the team's repo: faarisaahmed/mc2. "The owner" means Faaris, who reviews and merges.
 - The site is **GitHub Pages** from the repo root of `main`: https://faarisaahmed.github.io/mc2/ updates when `main` changes.
-  The same `main` also publishes to **Cloudflare Pages** at https://masjid-hub.pages.dev (no build step), which is moving to
-  https://worshiply.pages.dev (the new name). Keep links relative so both work: one is served from `/mc2/`, the other from `/`.
-  All of these hostnames are listed in `LIVE_HOSTS` in `assets/js/db.js` and in `cors` in `server/assistant.js`.
+  The same `main` also publishes to **Cloudflare Pages** at https://worshiply.pages.dev (no build step). Keep links relative
+  so both work: one is served from `/mc2/`, the other from `/`. Both hostnames are listed in `LIVE_HOSTS` in
+  `assets/js/db.js` and in `cors` in `server/assistant.js`.
+- The product was called MasjidHub until 29 December 2026. IDs people don't see keep the old name on purpose, so don't rename them:
+  the Firebase project `masjidhub-mc2`, `mh:` storage keys, `window.MH*`, the `masjidhub-` cache prefix in `sw.js`, and the team's email address.
 
 ## Run and check
 

@@ -1,4 +1,4 @@
-/* MasjidHub core: preferences, prayer-time math, Hijri dates, Qibla, events, and shared page chrome.
+/* Worshiply core: preferences, prayer-time math, Hijri dates, Qibla, events, and shared page chrome.
    No build step and no API keys. Everything runs in the browser. */
 (function () {
   "use strict";
@@ -25,7 +25,7 @@
     hijriAdj: 0,           // -2..+2 days, to match local moon sighting
     clock: "12",           // 12 | 24
     lang: null,            // null = follow the device; otherwise a LANGS code
-    mosque: null,          // whose iqamah times to show: null = nearest MasjidHub mosque, "none" = off, or a mosque id
+    mosque: null,          // whose iqamah times to show: null = nearest Worshiply mosque, "none" = off, or a mosque id
     onboarded: false
   };
   // One-time upgrades for saved prefs. PREFS_MIGRATIONS[n] turns version n into n + 1, so each
@@ -324,7 +324,7 @@
 
   /* ---------------- Iqamah (set by each mosque in its dashboard) ---------------- */
   const NEAR_KM = 40;
-  // The mosque whose iqamah times the visitor sees: the one they picked, or the nearest MasjidHub mosque.
+  // The mosque whose iqamah times the visitor sees: the one they picked, or the nearest Worshiply mosque.
   function myMosque() {
     if (prefs.mosque === "none") return null;
     if (prefs.mosque) { const m = MH_DATA.mosques.find(x => x.id === prefs.mosque); if (m) return m; }
@@ -439,7 +439,7 @@
       }
       return out;
     };
-    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//MasjidHub//Demo//EN"];
+    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Worshiply//Demo//EN"];
     list.forEach(e => {
       lines.push("BEGIN:VEVENT", `UID:${e.key || Math.random()}@masjidhub`, `DTSTAMP:${z(new Date())}`, `DTSTART:${z(e.start)}`, `DTEND:${z(e.end)}`,
         `SUMMARY:${esc(e.title)}`, `LOCATION:${esc(e.place)}`, `DESCRIPTION:${esc(e.desc)}`, "END:VEVENT");
@@ -449,7 +449,7 @@
   }
   // Ways to pass one event occurrence on: a link that opens it on events.html, a Google Calendar
   // "add event" link, a WhatsApp message, and plain text for the phone's share sheet.
-  // These are links the visitor chooses to open; MasjidHub itself sends nothing anywhere.
+  // These are links the visitor chooses to open; Worshiply itself sends nothing anywhere.
   function eventLinks(e) {
     const z = d => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
     const m = e.mosque || MH_DATA.mosques[0];
@@ -773,7 +773,7 @@
     const backBtn = iosApp ? `<button class="icon-btn back-btn" id="mh-back" type="button" aria-label="Back">${icon("back")}</button>` : "";
     if (iosApp) header.classList.add("has-back");
     header.innerHTML = `<div class="wrap">
-      ${backBtn}<a class="logo" href="index.html" aria-label="MasjidHub home">${LOGO}<span>MasjidHub</span></a>
+      ${backBtn}<a class="logo" href="index.html" aria-label="Worshiply home">${LOGO}<span>Worshiply</span></a>
       <nav class="links" id="mh-links" aria-label="Main">${NAV.map(g => `<a href="${g.pages[0][0]}"${g === section ? ' aria-current="page"' : ""}>${icon(g.ic)}${g.t}</a>`).join("")}</nav>
       <div class="tools">
         ${READY.length > 1 ? `<button class="icon-btn lang-btn" id="mh-lang" title="Language" aria-label="Change language" aria-haspopup="menu">${icon("globe")}<span class="lbl" translate="no">${langOf().name}</span></button>` : ""}
@@ -864,9 +864,9 @@
         <div><h2>Pray</h2><a href="prayer.html">Prayer times</a><a href="qibla.html">Qibla</a><a href="calendar.html">Islamic calendar</a></div>
         <div><h2>Community</h2><a href="events.html">Events</a><a href="planner.html">My Day</a><a href="community.html">Chat</a><a href="involved.html">Volunteer or get help</a></div>
         <div><h2>Mosques</h2><a href="map.html">Find a mosque</a><a href="join.html">Add your mosque</a><a href="admin.html">Mosque and team sign-in</a></div>
-        <div><h2>MasjidHub</h2><a href="donate.html">Donate</a><a href="support.html">Support our team</a><a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><a href="https://github.com/faarisaahmed/mc2">About this project</a></div>
+        <div><h2>Worshiply</h2><a href="donate.html">Donate</a><a href="support.html">Support our team</a><a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><a href="https://github.com/faarisaahmed/mc2">About this project</a></div>
       </div>
-      <div class="legal"><span>MasjidHub is in early access. Muslim Center of Greater Princeton details come from <a style="display:inline" href="https://themuslimcenter.org">themuslimcenter.org</a>. Confirm times with your mosque.</span><span><a style="display:inline" href="privacy.html">Privacy</a> · <a style="display:inline" href="terms.html">Terms</a> · <a style="display:inline" href="mailto:masjidhubteam@gmail.com">Contact us</a> · Mosque data © OpenStreetMap contributors · Map tiles © Esri</span></div>
+      <div class="legal"><span>Worshiply is in early access. Muslim Center of Greater Princeton details come from <a style="display:inline" href="https://themuslimcenter.org">themuslimcenter.org</a>. Confirm times with your mosque.</span><span><a style="display:inline" href="privacy.html">Privacy</a> · <a style="display:inline" href="terms.html">Terms</a> · <a style="display:inline" href="mailto:masjidhubteam@gmail.com">Contact us</a> · Mosque data © OpenStreetMap contributors · Map tiles © Esri</span></div>
     </div>`;
     document.body.appendChild(foot);
 
@@ -899,7 +899,7 @@
       el.hidden = !way;
       el.innerHTML = !way ? "" : `<div class="install-card">
         <span class="install-ic">${icon("mobile")}</span>
-        <p class="install-txt"><strong>Get the MasjidHub app</strong>
+        <p class="install-txt"><strong>Get the Worshiply app</strong>
           <span>${way === "prompt" ? "Prayer times and Qibla on your home screen, even offline."
             : `Tap ${icon("ios-share")}<b>Share</b>, then <b>Add to Home Screen</b>.`}</span></p>
         ${way === "prompt" ? `<button class="btn sm" type="button" data-install>Install</button>` : ""}
@@ -919,7 +919,7 @@
   }
 
   /* ---------------- Notifications ----------------
-     Adhan reminders run on every page while MasjidHub is open (or installed and running in the background).
+     Adhan reminders run on every page while Worshiply is open (or installed and running in the background).
      Settings live in the Account page: mh:notify (on/off), mh:notify-prayers (which ones), mh:notify-before (minutes). */
   async function showNotification(title, body, tag) {
     const opts = { body, icon: "assets/img/icon-192.png", badge: "assets/img/icon-192.png", tag: tag || "masjidhub" };
@@ -1020,7 +1020,7 @@
         <div class="chips" id="sh-int">${MH_DATA.interests.map(x => `<button type="button" class="chip gold" data-v="${x.id}" aria-pressed="${draft.interests.includes(x.id)}">${icon(x.icon)} ${x.t}</button>`).join("")}</div>`,
       display: () => `
         <h2 id="sh-title">Look and feel</h2>
-        <p class="intro">Make MasjidHub comfortable to read.</p>
+        <p class="intro">Make Worshiply comfortable to read.</p>
         <div class="label" style="margin-bottom:8px">Light or dark</div>
         <div class="choices" id="sh-theme">
           ${choice("auto", draft.theme === "auto", "Automatic", "Matches your phone or computer, and switches by itself.", "auto")}
@@ -1139,7 +1139,7 @@
       setPrefs({ loc: draft.loc, asr: draft.asr, method: draft.method, age: draft.age, gender: draft.gender, interests: draft.interests,
         theme: draft.theme, text: draft.text, clock: draft.clock, hijriAdj: draft.hijriAdj, onboarded: true });
       close();
-      toast(welcome ? "All set. MasjidHub is now personalized for you." : "Saved");
+      toast(welcome ? "All set. Worshiply is now personalized for you." : "Saved");
     }
     const onKey = e => { if (e.key === "Escape") cancel(); };
     document.addEventListener("keydown", onKey);
@@ -1174,7 +1174,7 @@
     document.addEventListener("input", () => { typed = true; }, { once: true });
     if (navigator.serviceWorker.controller) {
       navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (typed) toast("MasjidHub was updated. Reload the page to see what's new.");
+        if (typed) toast("Worshiply was updated. Reload the page to see what's new.");
         else location.reload();
       }, { once: true });
     }

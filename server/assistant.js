@@ -22,7 +22,7 @@ const ASSISTANT_PASSCODE = defineSecret("ASSISTANT_PASSCODE");
 const MODEL = "claude-haiku-5-5";
 const TOP_HASH = "6999570343bf5ae6c1bd50b98aa56ab6ad563b513d3a13ebd88e8849fcaea5fc";   // same as firestore.rules
 const LIMITS = { perUser: 40, site: 400, badCodes: 5, turns: 20, chars: 2000, toolRounds: 4 };   // site: per feature, per day
-const TZ = "America/New_York";   // every mosque on MasjidHub today is in this zone
+const TZ = "America/New_York";   // every mosque on Worshiply today is in this zone
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const PRAYERS = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
 
@@ -109,7 +109,7 @@ async function countUse(db, uid, day, field, limit, siteLimit, feature) {
 }
 
 /* ---------- What the model is told ---------- */
-const SYSTEM = `You are the calendar assistant in MasjidHub's mosque dashboard. The person talking to you is on the team of one mosque, and you help them manage that mosque's events: finding what's on, adding events, changing them, and removing them.
+const SYSTEM = `You are the calendar assistant in Worshiply's mosque dashboard. The person talking to you is on the team of one mosque, and you help them manage that mosque's events: finding what's on, adding events, changing them, and removing them.
 
 How you work:
 - Look before you answer. Use list_events for any question about the calendar, and before proposing a change or removal, so you know the real event and its id. Never describe an event, date or time you haven't seen in a list_events result or been told by the person.
@@ -286,7 +286,7 @@ function buildChange(c, byId) {
 /* ---------- The callable function ---------- */
 exports.assistant = onCall({
   secrets: [ANTHROPIC_API_KEY, ASSISTANT_PASSCODE], region: "us-central1", maxInstances: 2, timeoutSeconds: 60, memory: "256MiB",
-  cors: ["https://faarisaahmed.github.io", "https://worshiply.pages.dev", "https://masjid-hub.pages.dev", /^http:\/\/localhost(:\d+)?$/]
+  cors: ["https://faarisaahmed.github.io", "https://worshiply.pages.dev", /^http:\/\/localhost(:\d+)?$/]
 }, async req => {
   const db = getFirestore(), { auth } = req, d = req.data || {};
   const mosque = typeof d.mosque === "string" && /^[\w-]{1,80}$/.test(d.mosque) ? d.mosque : null;
@@ -473,7 +473,7 @@ function cleanAdjust(p, day) {
 
 exports.planner = onCall({
   secrets: [ANTHROPIC_API_KEY, ASSISTANT_PASSCODE], region: "us-central1", maxInstances: 2, timeoutSeconds: 40, memory: "256MiB",
-  cors: ["https://faarisaahmed.github.io", "https://worshiply.pages.dev", "https://masjid-hub.pages.dev", /^http:\/\/localhost(:\d+)?$/]
+  cors: ["https://faarisaahmed.github.io", "https://worshiply.pages.dev", /^http:\/\/localhost(:\d+)?$/]
 }, async req => {
   const db = getFirestore(), d = req.data || {}, today = todayIn(TZ);
   // No account needed, so limits are per network address (hashed, never stored as the address itself).

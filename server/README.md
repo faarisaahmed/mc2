@@ -1,14 +1,14 @@
-# MasjidHub server code (Cloud Functions)
+# Worshiply server code (Cloud Functions)
 
 Written, tested locally, and **not deployed**. Cloud Functions need the Firebase project on the Blaze
 (pay-as-you-go) plan, which needs a card. Until then the site works without it: invites send Firebase's plain
-"Sign in to MasjidHub" email instead.
+"Sign in to Worshiply" email instead.
 
 ## What it does
 
 | Function | When it runs | What it does |
 |---|---|---|
-| `emailAdminInvite` | The top admin invites a site admin (`adminInvites/{email}`) | Emails a MasjidHub-branded invite with a one-tap "Accept the invite" button |
+| `emailAdminInvite` | The top admin invites a site admin (`adminInvites/{email}`) | Emails a Worshiply-branded invite with a one-tap "Accept the invite" button |
 | `emailApplicationUpdate` | A reviewer asks an "Add your mosque" applicant for more info, or declines | Emails the applicant the reviewer's note; replies go to the sending inbox |
 | `emailEventReminders` | Every day at 6 PM New York time (Cloud Scheduler) | Emails each person the events they signed up for or volunteer at tomorrow, one email each. Skipped for people who turned off "Event reminders by email" on the Account page. Needs the `rsvps.date` index in `firestore.indexes.json` |
 | `moveSignups` | An event is changed or deleted | Keeps sign-ups with their event: moving a one-off event moves its upcoming sign-ups to the new date; deleting an event, or dropping a date from a repeating one, removes those sign-ups. Each person gets one email saying what changed (same email setting as reminders) |
@@ -26,9 +26,9 @@ using an app password; the address and password are stored as Firebase secrets, 
 ## Turning it on
 
 1. **Blaze plan:** Firebase console, Settings, Usage and billing, Modify plan, Blaze. Add a budget alert (for example $1).
-   At MasjidHub's size this should stay inside the free allowance.
-2. **Sending account:** use a Gmail account for MasjidHub with 2-Step Verification on. Create an app password at
-   https://myaccount.google.com/apppasswords (name it "MasjidHub").
+   At Worshiply's size this should stay inside the free allowance.
+2. **Sending account:** use a Gmail account for Worshiply with 2-Step Verification on. Create an app password at
+   https://myaccount.google.com/apppasswords (name it "Worshiply").
 3. **Secrets** (from the repo root, logged in to the Firebase CLI as the project owner):
    ```bash
    firebase functions:secrets:set SMTP_USER   # the Gmail address

@@ -1,4 +1,4 @@
-/* MasjidHub service worker: makes the site installable, opens it instantly and lets it work offline.
+/* Worshiply service worker: makes the site installable, opens it instantly and lets it work offline.
    - The site's own files: saved copy first, so the app opens at once even on a weak signal.
      Each time a page is opened, every file in SHELL is refreshed together in the background, so the
      next open shows the new version as one consistent set (never a new page with an old core.js).
@@ -6,7 +6,7 @@
    - Fonts and Leaflet from their CDNs: saved copy first, refreshed in the background.
    - Everything else (map tiles, Overpass, Nominatim) is never touched or stored.
    Bump VERSION when the list of files below changes. */
-const VERSION = "v31";
+const VERSION = "v32";
 const CACHE = `masjidhub-${VERSION}`;
 
 const SHELL = [
@@ -96,7 +96,7 @@ self.addEventListener("fetch", event => {
   // Anything else goes straight to the network, unchanged.
 });
 
-// Tapping an adhan reminder brings MasjidHub to the front, or opens the prayer times page.
+// Tapping an adhan reminder brings Worshiply to the front, or opens the prayer times page.
 self.addEventListener("notificationclick", event => {
   event.notification.close();
   event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
