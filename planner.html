@@ -43,6 +43,7 @@
           <form id="type" style="margin-top:18px">
             <label class="label" for="text">Something else? Say it your way</label>
             <div class="type-row"><input type="text" id="text" maxlength="600" autocomplete="off" placeholder="Doctor at 11, then lunch"><button class="btn" type="submit" id="plan-it">Add</button></div>
+            <p class="ai-say" id="text-say" role="status"></p>
             <div class="ai-state"></div>
           </form>
         </div>
@@ -314,22 +315,27 @@
   }
   // In their own words. Claude suggests changes (server/assistant.js checks them, and so does this).
   // With the AI off, or if it can't be reached, look for the words behind the quick buttons.
+  // Someone in real distress sees where to get help at once, whatever the AI is doing.
+  const CRISIS = /suicid|kill(ing)? (myself|me\b)|(hurt|harm|cut)(ing)? myself|end (my life|it all)|(want|wish) to die|wish i (was|were) dead|don.?t want to (live|be alive|be here|exist|wake up)|better off dead/i;
+  const HELP_NOW = "You matter, and you don't have to face this alone. Please call or text 988 now to talk to someone, any time, or call 911 if you're in danger. Tell someone you trust, too.";
   const say = t => { $("help-say").textContent = t; };
   function guessHelp(text) {
     const k = /tired|sleepy|exhaust|sick|ill\b|hurt|pain|sore|rest|headache|unwell|slept/i.test(text) ? "tired" : /late|behind|delay|traffic|overslept/i.test(text) ? "late" : /much|busy|stress|overwhelm|cancel|less|can't/i.test(text) ? "less" : /pray|salah|dhuhr|asr|maghrib|isha|fajr/i.test(text) ? "pray" : "";
     k ? help(k) : MH.toast("Try the buttons above, or tap Change on anything in your day.");
   }
+  const prayerTimes = () => { const t = MH.todayTimes(day); return Object.fromEntries(["fajr", "dhuhr", "asr", "maghrib", "isha"].map(p => [p, hm(minsOf(t[p]))])); };
   function submitHelp() {
     const text = $("help-text").value.trim();
     if (!text) { $("help-text").focus(); return; }
+    if (CRISIS.test(text)) return say(HELP_NOW);
     say("");
     if (!aiOn()) return guessHelp(text);
     const st = state(), btn = $("help-go"); btn.disabled = true; btn.textContent = "Thinking…";
-    const t = MH.todayTimes(day), prayers = {}; ["fajr", "dhuhr", "asr", "maghrib", "isha"].forEach(p => { prayers[p] = hm(minsOf(t[p])); });
-    callPlanner({ adjust: true, text, day: key(), now: st.now >= 0 ? hm(st.now) : null, bed: st.bed != null ? hm(st.bed) : null, prayers,
+    say("One moment. This can take a few seconds.");
+    callPlanner({ adjust: true, text, day: key(), now: st.now >= 0 ? hm(st.now) : null, bed: st.bed != null ? hm(st.bed) : null, prayers: prayerTimes(),
       items: st.items.map(i => ({ id: i.id, label: i.t, start: hm(i.s), minutes: i.d, fixed: !!i.ev })) }).then(a => {
       if (!a.adjusted) throw new Error("The AI helper isn't switched on yet.");
-      const r = fromAdjust(a, st);
+      const r = fromAdjust(a, st); say("");
       r ? propose(r) : say(a.reply || "I'd leave your day as it is.");   // stays on the page, so there's time to read it
     }).catch(err => {
       say(err.message); guessHelp(text);
@@ -374,9 +380,11 @@
   function submitText() {
     const text = $("text").value.trim();
     if (!text) { $("text").focus(); MH.toast("Type what you're doing first."); return; }
+    $("text-say").textContent = CRISIS.test(text) ? HELP_NOW : "";
+    if (CRISIS.test(text)) return;
     if (!aiOn() || isSimple(text)) return readText(text);
-    const btn = $("plan-it"); btn.disabled = true; btn.textContent = "Reading…";
-    callPlanner({ text, day: key() }).then(ai => {
+    const btn = $("plan-it"); btn.disabled = true; btn.textContent = "Reading…"; MH.toast("One moment. This can take a few seconds.");
+    callPlanner({ text, day: key(), prayers: prayerTimes() }).then(ai => {
       if (ai.off_topic) return MH.toast("Tell me what you're doing and when, like “doctor at 11”.");
       const t = MH.todayTimes(day), m = x => { const [h, n] = x.split(":").map(Number); return h * 60 + n; }, blocks = [], un = (ai.unclear || []).slice();
       (ai.activities || []).forEach(a => {
