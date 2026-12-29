@@ -97,7 +97,7 @@
   let plan = null;
 
   /* ---------- Saved days ----------
-     mh:days = { "yyyy-mm-dd": { items: [{ id, t, ic, s, d, ev? }], bed? } }, and mh:weekly = the same by weekday (0-6),
+     mh:days = { "yyyy-mm-dd": { items: [{ id, t, ic, s, d, ev? }], bed?, wake? } }, and mh:weekly = the same by weekday (0-6),
      used on any day that has nothing of its own yet. Only on this device. */
   const key = () => MH.ymd(day);
   function getDay(d) {
@@ -105,12 +105,14 @@
     const weekly = MH.store.get("weekly", {})[(d || day).getDay()];
     return JSON.parse(JSON.stringify(own || weekly || { items: [] }));
   }
-  function saveDay(v) {
+  let aiNote = "", noteDay = "";   // the AI's one-line explanation, until the day is changed again
+  function saveDay(v, note) {
+    aiNote = note || ""; noteDay = key();
     const all = MH.store.get("days", {}), old = MH.ymd(new Date(Date.now() - 30 * 86400000));
     Object.keys(all).forEach(k => { if (k < old) delete all[k]; });   // a month back is plenty
     all[key()] = v; MH.store.set("days", all);
     const w = MH.store.get("weekly", {});
-    if (w[day.getDay()] && !v.once) { w[day.getDay()] = { items: v.items.filter(i => !i.ev), bed: v.bed }; MH.store.set("weekly", w); }
+    if (w[day.getDay()] && !v.once) { w[day.getDay()] = { items: v.items.filter(i => !i.ev), bed: v.bed, wake: v.wake }; MH.store.set("weekly", w); }
     draw();
   }
 
@@ -120,7 +122,7 @@
     const list = Array.from({ length: 7 }, (_, i) => { const d = new Date(today); d.setDate(d.getDate() + i); return d; });
     const inWeek = list.some(d => MH.ymd(d) === key());
     $("days").innerHTML = list.map((d, i) => {
-      const on = MH.ymd(d) === key(), g = getDay(d), has = g.items.length || g.bed != null;
+      const on = MH.ymd(d) === key(), g = getDay(d), has = g.items.length || g.bed != null || g.wake != null;
       return `<button type="button" data-d="${MH.ymd(d)}" aria-pressed="${on}"${has ? ' class="has"' : ""} aria-label="${MH.fmtDate(d)}${has ? ", has plans" : ""}"><span>${i === 0 ? "Today" : d.toLocaleDateString(MH.uiLocale(), { weekday: "short" })}</span><b>${d.getDate()}</b></button>`;
     }).join("") + `<button type="button" id="other" aria-pressed="${!inWeek}">${inWeek ? `${MH.icon("calendar")}<span>Other</span>` : `<span>${day.toLocaleDateString(MH.uiLocale(), { month: "short" })}</span><b>${day.getDate()}</b>`}</button>`;
     $("days").querySelectorAll("[data-d]").forEach(b => b.onclick = () => { day = MH.parseYmd(b.dataset.d); $("day").hidden = true; draw(); });
@@ -132,8 +134,10 @@
 
   function build() {
     const d = getDay();
-    return MHPlanner.plan("", day, { suggestOnly: true, smart: {
-      activities: d.items.map(i => ({ label: i.t, start: hm(i.s), minutes: i.d, can_pray_during: !!(i.ev || i.p) })), sleep: d.bed != null ? hm(d.bed) : null } });
+    const p = MHPlanner.plan("", day, { suggestOnly: true, smart: {
+      activities: d.items.map(i => ({ label: i.t, start: hm(i.s), minutes: i.d, can_pray_during: !!(i.ev || i.p) })), sleep: d.bed != null ? hm(d.bed) : null, wake: d.wake != null ? hm(d.wake) : null } });
+    if (d.wake != null) { p.items.push({ kind: "wake", label: "Wake up", start: at(d.wake), end: at(d.wake) }); p.items.sort((a, b) => a.start - b.start || (a.kind === "wake" ? -1 : b.kind === "wake" ? 1 : 0)); }
+    return p;
   }
 
   function draw() {
@@ -141,21 +145,29 @@
     const d = getDay(); plan = build();
     const used = new Set();   // match each planned block back to the saved item, so tapping it edits the right one
     const itemOf = i => { const x = d.items.find(v => !used.has(v.id) && v.t === i.label && at(v.s).getTime() === i.start.getTime()); if (x) used.add(x.id); return x; };
+    // How long they'd sleep, worked out here (not by the AI) so it's right after every change.
+    const rest = d.bed != null && d.wake != null ? d.wake + 1440 - d.bed : 0;
+    const asleep = rest >= 120 && rest <= 900 ? `${Math.floor(rest / 60)} hours${rest % 60 ? ` ${rest % 60} minutes` : ""} of sleep if you wake at ${MH.fmtTime(at(d.wake))}` : "";
     const row = i => {
       const tm = `<span class="tm">${MH.fmtTime(i.start)}</span>`;
+      // A prayer that falls inside something they can pause (studying, a meal) says so, so it doesn't look like a clash.
+      const during = i.kind === "prayer" && !i.conflict && plan.items.find(b => b.kind === "busy" && b.soft && b.start <= i.start && i.start < b.end);
+      if (during) return `<li><div class="day-item prayer">${tm}<span class="bd"><strong>${e(i.label)}</strong><span>${e(`Pause ${during.label} to pray. ` + (i.why || i.meta || "").replace(/^During [^.]*\. |^at the adhan, /, "").replace(/^\w/, c => c.toUpperCase()))}</span></span>${MH.icon("mosque")}</div></li>`;
+      if (i.kind === "wake") return `<li><button type="button" class="day-item" data-wake>${tm}<span class="bd"><strong>Wake up</strong></span><span class="edit">Change</span></button></li>`;
       if (i.kind === "prayer") return `<li><div class="day-item ${i.conflict ? "warn" : "prayer"}">${tm}<span class="bd"><strong>${e(i.label)}</strong><span>${e(i.why || (i.meta || "").replace(/^at the adhan, /, "").replace(/^\w/, c => c.toUpperCase()))}</span></span>${MH.icon(i.conflict ? "alert" : "mosque")}</div></li>`;
-      if (i.kind === "free") return `<li><button type="button" class="day-item" data-bed>${tm}<span class="bd"><strong>Bedtime</strong></span><span class="edit">Change</span></button></li>`;
+      if (i.kind === "free") return `<li><button type="button" class="day-item" data-bed>${tm}<span class="bd"><strong>Bedtime</strong>${asleep ? `<span>${asleep}</span>` : ""}</span><span class="edit">Change</span></button></li>`;
       if (i.kind === "event") return `<li><div class="day-item">${tm}<span class="bd"><strong>${e(i.label)}</strong><span>${e(i.why || "")}</span></span>${MH.icon("calendar")}</div></li>`;
       const x = itemOf(i);
       return `<li><button type="button" class="day-item"${x ? ` data-id="${x.id}"` : ""}>${tm}<span class="bd"><strong>${e(i.label)}</strong><span>until ${MH.fmtTime(i.end)}${x && x.g ? ". Our guess, tap to change" : ""}</span></span><span class="edit">Change</span></button></li>`;
     };
-    const all5 = plan.fit === 5, any = d.items.length || d.bed != null;
+    const all5 = plan.fit === 5, any = d.items.length || d.bed != null || d.wake != null;
     const wk = day.toLocaleDateString(MH.uiLocale(), { weekday: "long" });
     // Friday, a late wake-up and events they signed up for are worth saying; the rest the list already shows.
     const extra = plan.notes.slice(1).filter(n => n.ic !== "sparkle");
     $("out").innerHTML = `
       <header class="day-head"><p>${MH.fmtHijri(day)}</p><h2>${MH.fmtDate(day)}</h2>${SKYLINE}</header>
       <div class="notice${all5 ? " green" : ""}" style="margin-top:12px">${MH.icon(all5 ? "check" : "alert")}<span><strong>${all5 ? "All five prayers fit your day." : `${e(plan.missed.join(", ").replace(/, ([^,]*)$/, " and $1"))}: take a short break to pray.`}</strong>${!all5 && blocked().length ? ` <button type="button" class="btn sm no-print" id="fix" style="margin-top:10px;display:flex">Fix it for me</button>` : ""}</span></div>
+      ${aiNote && noteDay === key() ? `<div class="notice green" style="margin-top:8px">${MH.icon("sparkle")}<span>${e(aiNote)}</span></div>` : ""}
       ${extra.map(n => `<div class="notice" style="margin-top:8px">${MH.icon(n.ic)}<span>${e(n.t)}</span></div>`).join("")}
       <ol class="day-list">${plan.items.map(row).join("")}</ol>
       <div class="no-print">
@@ -165,9 +177,10 @@
         ${any ? `<button class="btn sm ghost" type="button" id="clear">${MH.icon("trash")} Start over</button>` : ""}</div></div>`;
     $("out").querySelectorAll("[data-id]").forEach(b => b.onclick = () => ask(getDay().items.find(i => i.id === b.dataset.id), true));
     $("out").querySelectorAll("[data-bed]").forEach(b => b.onclick = () => ask({ t: "Bedtime", ic: "bed", bed: true, s: getDay().bed }, true));
+    $("out").querySelectorAll("[data-wake]").forEach(b => b.onclick = () => ask({ t: "Wake up", ic: "sun", wake: true, s: getDay().wake }, true));
     if ($("weekly")) $("weekly").onchange = ev => {
       const w = MH.store.get("weekly", {}), v = getDay();
-      if (ev.target.checked) w[day.getDay()] = { items: v.items.filter(i => !i.ev), bed: v.bed }; else { delete w[day.getDay()]; const all = MH.store.get("days", {}); all[key()] = v; MH.store.set("days", all); }
+      if (ev.target.checked) w[day.getDay()] = { items: v.items.filter(i => !i.ev), bed: v.bed, wake: v.wake }; else { delete w[day.getDay()]; const all = MH.store.get("days", {}); all[key()] = v; MH.store.set("days", all); }
       MH.store.set("weekly", w); MH.toast(ev.target.checked ? `Saved for every ${wk}` : `Only for this ${wk}`); drawDays();
     };
     if ($("fix")) $("fix").onclick = () => help("pray");
@@ -180,7 +193,7 @@
       try { await navigator.clipboard.writeText(text()); MH.toast("Copied. Paste it into a message."); } catch (ex) { MH.toast("Couldn't copy on this browser"); }
     };
     $("dl").onclick = () => {
-      const evs = plan.items.filter(i => i.kind !== "free").map((i, n) => ({ key: "plan" + n + MH.ymd(day), title: i.label, start: i.start, end: i.end, place: i.place || "", desc: i.why || "" }));
+      const evs = plan.items.filter(i => i.kind !== "free" && i.kind !== "wake").map((i, n) => ({ key: "plan" + n + MH.ymd(day), title: i.label, start: i.start, end: i.end, place: i.place || "", desc: i.why || "" }));
       MH.download(`my-day-${MH.ymd(day)}.ics`, MH.icsFor(evs), "text/calendar"); MH.toast("Open the file to add it to your calendar");
     };
     if ($("clear")) $("clear").onclick = () => { if (confirm("Remove everything you added to this day?")) { const w = MH.store.get("weekly", {}); delete w[day.getDay()]; MH.store.set("weekly", w); saveDay({ items: [] }); } };
@@ -204,19 +217,20 @@
   /* ---------- One question: what time? ----------
      Opens for a tapped activity, for one already in the day (with Remove), and for anything typed without a time. */
   function ask(item, editing, done) {
+    const one = item.bed ? "bed" : item.wake ? "wake" : "";   // a single time, with no length
     let s = item.s, len = item.d || 60; const before = document.activeElement;
     const bd = document.createElement("div");
     bd.className = "sheet-backdrop open";
     bd.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ask-t"><h2 id="ask-t">${MH.icon(item.ic || "pencil")} ${e(item.t)}</h2>
       <p class="intro" style="margin-bottom:10px">What time?</p>
       <div class="stepper"><button type="button" data-by="-1" aria-label="Earlier">${MH.icon("minus")}</button><output aria-live="polite"></output><button type="button" data-by="1" aria-label="Later">${MH.icon("plus")}</button></div>
-      ${item.bed ? "" : `<p class="intro" style="margin-bottom:10px">For how long?</p><div class="dur-chips" role="group" aria-label="For how long?"></div>`}
+      ${one ? "" : `<p class="intro" style="margin-bottom:10px">For how long?</p><div class="dur-chips" role="group" aria-label="For how long?"></div>`}
       <div class="actions"><button class="btn block" type="button" data-ok>${editing ? "Save" : "Add to my day"}</button>
       <button class="btn ghost block" type="button" ${editing ? "data-rm" : "data-x"}>${editing ? "Remove from my day" : "Cancel"}</button></div></div>`;
     const q = x => bd.querySelector(x);
     const paint = () => {
       q("output").textContent = MH.fmtTime(at(s));
-      if (!item.bed) q(".dur-chips").innerHTML = (DURS.includes(len) ? DURS : DURS.slice(0, 7).concat(len).sort((a, b) => a - b)).map(m => `<button type="button" class="chip" data-len="${m}" aria-pressed="${m === len}">${durText(m)}</button>`).join("");
+      if (!one) q(".dur-chips").innerHTML = (DURS.includes(len) ? DURS : DURS.slice(0, 7).concat(len).sort((a, b) => a - b)).map(m => `<button type="button" class="chip" data-len="${m}" aria-pressed="${m === len}">${durText(m)}</button>`).join("");
     };
     const close = saved => { bd.remove(); document.removeEventListener("keydown", onKey); if (done) done(saved); if (before && before.isConnected) before.focus(); };
     const onKey = ev => {
@@ -226,7 +240,7 @@
       if (ev.shiftKey ? i <= 0 : i === f.length - 1) { ev.preventDefault(); f[ev.shiftKey ? f.length - 1 : 0].focus(); }
     };
     // Steps of 15 minutes. Bedtime may run past midnight (to 3 AM); everything else stays inside the day.
-    const lo = item.bed ? 18 * 60 : 0, hi = item.bed ? 27 * 60 : 1425;
+    const lo = item.bed ? 18 * 60 : item.wake ? 180 : 0, hi = item.bed ? 27 * 60 : item.wake ? 14 * 60 : 1425;
     const step = by => { s = Math.max(lo, Math.min(hi, (by > 0 ? Math.floor(s / 15) : Math.ceil(s / 15)) * 15 + by * 15)); paint(); };
     // Holding a button keeps going, so nobody has to tap forty times.
     bd.querySelectorAll("[data-by]").forEach(b => {
@@ -240,9 +254,9 @@
       const l = ev.target.closest("[data-len]"); if (l) { len = +l.dataset.len; paint(); bd.querySelector(`[data-len="${len}"]`).focus(); return; }
       if (ev.target.closest("[data-x]")) return close(false);
       const d = getDay();
-      if (ev.target.closest("[data-rm]")) { if (item.bed) delete d.bed; else d.items = d.items.filter(i => i.id !== item.id); close(true); saveDay(d); MH.toast("Removed"); return; }
+      if (ev.target.closest("[data-rm]")) { if (one) delete d[one]; else d.items = d.items.filter(i => i.id !== item.id); close(true); saveDay(d); MH.toast("Removed"); return; }
       if (ev.target.closest("[data-ok]")) {
-        if (item.bed) d.bed = s;
+        if (one) d[one] = s;
         else { const v = { id: item.id || rid(), t: item.t, ic: item.ic, s, d: len }; if (item.p) v.p = 1; if (item.ev && s === item.s) v.ev = item.ev; const n = d.items.findIndex(i => i.id === item.id); n >= 0 ? d.items[n] = v : d.items.push(v); }
         close(true); saveDay(d); MH.toast(editing ? "Saved" : `${item.t} added`); if (!editing) showPlan();
       }
@@ -304,7 +318,8 @@
         const all = MH.store.get("days", {}), v = getDay(t); r.tomorrow.forEach(x => v.items.push(x)); all[MH.ymd(t)] = v; MH.store.set("days", all);
       }
       // One hard day shouldn't change every week: save it for this date only.
-      const all = MH.store.get("days", {}), v = { items: r.items, once: 1 }; if (r.bed != null) v.bed = r.bed;
+      const all = MH.store.get("days", {}), v = { items: r.items, once: 1 }; if (r.bed != null) v.bed = r.bed; if (getDay().wake != null) v.wake = getDay().wake;
+      aiNote = "";
       all[key()] = v; MH.store.set("days", all); draw(); showPlan();
       $("help-form").hidden = true; $("help-text").value = ""; say("");
       const u = document.createElement("p"); u.className = "undo no-print"; u.innerHTML = `Your day is changed. <button type="button" class="link-btn">Undo</button>`;
@@ -357,11 +372,12 @@
 
   /* ---------- Typing ---------- */
   // Adds what was understood straight away, then asks the time of anything that came without one.
-  function addParsed(blocks, bed, unplaced) {
+  function addParsed(blocks, bed, unplaced, wake, note) {
     const d = getDay();
     blocks.forEach(b => d.items.push({ id: rid(), t: b.t, ic: guess(b.t), s: b.s, d: b.d, ...(b.g && { g: 1 }), ...(b.p && { p: 1 }) }));
     if (bed != null) d.bed = bed;
-    if (blocks.length || bed != null) { saveDay(d); MH.toast(blocks.length > 1 ? `${blocks.length} things added` : `${blocks.length ? blocks[0].t : "Bedtime"} added`); }
+    if (wake != null) d.wake = wake;
+    if (blocks.length || bed != null || wake != null) { saveDay(d, note); MH.toast(blocks.length > 1 ? `${blocks.length} things added` : `${blocks.length ? blocks[0].t : bed != null ? "Bedtime" : "Wake-up time"} added`); }
     $("text").value = "";
     const queue = unplaced.slice(0, 5), next = () => { const t = queue.shift(); if (!t) return showPlan(); const x = tidy(t); ask({ t: x.t, ic: guess(t), s: freeFrom(firstFree(), x.d), d: x.d }, false, next); };
     next();
@@ -380,7 +396,7 @@
   const mins = d => minsOf(d) + (MH.ymd(d) > key() ? 1440 : 0);
   function readText(text) {
     const t = MH.todayTimes(day), r = MHPlanner.parseSchedule(text, day, t);
-    addParsed(r.blocks.map(b => ({ t: b.label, s: Math.min(1425, mins(b.start)), d: Math.max(15, mins(b.end) - mins(b.start)) })), r.sleep ? mins(r.sleep) : null, r.unplaced);
+    addParsed(r.blocks.map(b => ({ t: b.label, s: Math.min(1425, mins(b.start)), d: Math.max(15, mins(b.end) - mins(b.start)) })), r.sleep ? mins(r.sleep) : null, r.unplaced, r.wake ? mins(r.wake) : null);
   }
   // "Doctor at 11" needs no AI: the built-in reader gets it right at once, and nothing leaves the phone.
   const isSimple = text => {
@@ -408,7 +424,7 @@
       (ai.loose || []).forEach(a => { const d = a.minutes || 60; blocks.push({ t: a.label, s: freeFrom(firstFree(), d, blocks), d, g: true, p: !!a.can_pray_during }); });
       const b = ai.sleep ? m(ai.sleep) : null;
       const have = new Set(blocks.map(x => x.t.toLowerCase()));
-      addParsed(blocks, b == null ? null : b < 300 ? b + 1440 : b, [...new Set(un.map(String))].filter(u => u && !have.has(u.toLowerCase())));
+      addParsed(blocks, b == null ? null : b < 300 ? b + 1440 : b, [...new Set(un.map(String))].filter(u => u && !have.has(u.toLowerCase())), ai.wake ? m(ai.wake) : null, ai.note);
     }).catch(err => {
       MH.toast(err.message + " Using the built-in reader instead."); readText(text);
     }).finally(() => { btn.disabled = false; btn.textContent = "Add"; });

@@ -232,7 +232,9 @@
     };
     windows(day, t).forEach(w => {
       const dur = w.id === "dhuhr" && day.getDay() === 5 ? 50 : 10;
-      let c = new Date(w.start), placed = null, guard = 0;
+      // Waking up after the Fajr adhan but in time to pray: Fajr goes right after waking, not while they're asleep.
+      const woke = w.id === "fajr" && parsed.wake && parsed.wake > w.start && parsed.wake.getTime() + dur * M <= w.end.getTime();
+      let c = new Date(woke ? parsed.wake : w.start), placed = null, guard = 0;
       while (c.getTime() + dur * M <= w.end.getTime() && guard++ < 50) {
         const slot = { start: c, end: new Date(c.getTime() + dur * M) };
         const clash = busy.filter(b => overlaps(b, slot)).sort((a, b) => b.end - a.end)[0];
@@ -245,8 +247,8 @@
         const before = busy.filter(b => b.end <= placed.start && b.end > w.start).pop();
         const brk = parsed.blocks.find(b => b.soft && overlaps(b, placed));
         items.push({ kind: "prayer", label: w.t, start: placed.start, end: placed.end,
-          why: delayed > 2 ? `${brk ? "During " + brk.label.toLowerCase() : "After " + (before ? before.label.toLowerCase() : "your last activity")}. You have until ${w.endLabel} (${MH.fmtTime(w.end)}).` : "", meta: [delayed > 2 ? "" : `at the adhan, until ${w.endLabel}`, congregation(w)].filter(Boolean).join(" · ") });
-        if (w.id === "fajr" && parsed.wake && parsed.wake > w.start && parsed.wake < w.end) notes.push({ ic: "info", t: `You wake at ${MH.fmtTime(parsed.wake)}. Pray Fajr before sunrise (${MH.fmtTime(t.sunrise)}).` });
+          why: woke && +placed.start === +parsed.wake ? `When you wake up. You have until ${w.endLabel} (${MH.fmtTime(w.end)}).` : delayed > 2 ? `${brk ? "During " + brk.label.toLowerCase() : "After " + (before ? before.label.toLowerCase() : "your last activity")}. You have until ${w.endLabel} (${MH.fmtTime(w.end)}).` : "", meta: [delayed > 2 ? "" : `at the adhan, until ${w.endLabel}`, congregation(w)].filter(Boolean).join(" · ") });
+        if (w.id === "fajr" && !woke && parsed.wake && parsed.wake > w.start && parsed.wake < w.end) notes.push({ ic: "info", t: `You wake at ${MH.fmtTime(parsed.wake)}. Pray Fajr before sunrise (${MH.fmtTime(t.sunrise)}).` });
         if (w.id === "fajr" && parsed.wake && parsed.wake >= w.end) notes.push({ ic: "alert", t: `You wake at ${MH.fmtTime(parsed.wake)}, but Fajr ends at sunrise (${MH.fmtTime(t.sunrise)}). Set an alarm for ${MH.fmtTime(w.start)}, then you can rest again.` });
         if (w.id === "isha" && parsed.sleep && placed.start > parsed.sleep) notes.push({ ic: "info", t: `Pray Isha before bed. It starts at ${MH.fmtTime(w.start)}.` });
       } else {
