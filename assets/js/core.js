@@ -745,7 +745,7 @@
   const NAV = [
     { t: "Prayer", ic: "clock", pages: [["prayer.html", "Times"], ["qibla.html", "Qibla"], ["calendar.html", "Calendar"]] },
     { t: "Events", ic: "calendar", pages: [["events.html", "Events"], ["involved.html", "Get involved"]] },
-    { t: "My Day", ic: "sun", pages: [["planner.html", "My Day"]] },
+    { t: "AI Planner", ic: "sun", pages: [["planner.html", "AI Planner"]] },
     { t: "Mosques", ic: "pin", pages: [["map.html", "Map"], ["join.html", "Add a mosque"]], also: ["mosque.html", "about.html", "book.html"] },
     { t: "Chat", ic: "chat", pages: [["community.html", "Chat"]] },
     { t: "Donate", ic: "heart", pages: [["donate.html", "Your masjid"], ["support.html", "Our team"]] }
@@ -753,11 +753,11 @@
   // The eight things people come for. The home page and the phone menu both show exactly this list, in this
   // order, with the same words and icons, so someone who has learned one already knows the other.
   const MAIN = [
-    ["prayer.html", "clock", "Prayer times"], ["qibla.html", "compass", "Qibla"], ["events.html", "calendar", "Events"], ["planner.html", "sun", "My Day"],
+    ["prayer.html", "clock", "Prayer times"], ["qibla.html", "compass", "Qibla"], ["events.html", "calendar", "Events"], ["planner.html", "sun", "AI Planner"],
     ["map.html", "pin", "Find a mosque"], ["calendar.html", "moon", "Islamic calendar"], ["community.html", "chat", "Chat"], ["donate.html", "heart", "Donate"]
   ];
   // The bar along the bottom of phones. The last button opens the menu.
-  const TABS = [["index.html", "home", "Home"], ["prayer.html", "clock", "Prayer"], ["events.html", "calendar", "Events"], ["planner.html", "sun", "My Day"]];
+  const TABS = [["index.html", "home", "Home"], ["prayer.html", "clock", "Prayer"], ["events.html", "calendar", "Events"], ["planner.html", "sun", "AI Planner"]];
   const mainGrid = here => MAIN.map(([h, ic, t]) => `<a href="${h}"${h === here ? ' aria-current="page"' : ""}><span class="q-ic">${icon(ic)}</span>${t}</a>`).join("");
 
   let fitNav = () => {};   // set by renderChrome
@@ -862,7 +862,7 @@
     foot.innerHTML = `<div class="wrap">
       <div class="cols">
         <div><h2>Pray</h2><a href="prayer.html">Prayer times</a><a href="qibla.html">Qibla</a><a href="calendar.html">Islamic calendar</a></div>
-        <div><h2>Community</h2><a href="events.html">Events</a><a href="planner.html">My Day</a><a href="community.html">Chat</a><a href="involved.html">Volunteer or get help</a></div>
+        <div><h2>Community</h2><a href="events.html">Events</a><a href="planner.html">AI Planner</a><a href="community.html">Chat</a><a href="involved.html">Volunteer or get help</a></div>
         <div><h2>Mosques</h2><a href="map.html">Find a mosque</a><a href="join.html">Add your mosque</a><a href="admin.html">Mosque and team sign-in</a></div>
         <div><h2>Worshiply</h2><a href="donate.html">Donate</a><a href="support.html">Support our team</a><a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><a href="https://github.com/faarisaahmed/mc2">About this project</a></div>
       </div>

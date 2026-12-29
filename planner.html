@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>My Day · Worshiply</title>
-<meta name="description" content="Tap what you are doing today and see your day with every prayer fitted in.">
+<title>AI Planner · Worshiply</title>
+<meta name="description" content="Tap what you are doing, or tell the AI in your own words, and see your day with every prayer fitted in.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Worshiply">
-<meta property="og:title" content="My Day · Worshiply">
-<meta property="og:description" content="Tap what you are doing today and see your day with every prayer fitted in.">
+<meta property="og:title" content="AI Planner · Worshiply">
+<meta property="og:description" content="Tap what you are doing, or tell the AI in your own words, and see your day with every prayer fitted in.">
 <meta property="og:image" content="https://faarisaahmed.github.io/mc2/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -27,13 +27,13 @@
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
-<div class="subnav"><div class="wrap"><h1>My Day</h1></div></div>
+<div class="subnav"><div class="wrap"><h1>AI Planner</h1></div></div>
 <main>
   <section class="section" style="padding:26px 0 56px">
     <div class="wrap">
       <div class="no-print">
         <h2 class="title" style="font-size:clamp(1.7rem,4vw,2.5rem)">What are you doing?</h2>
-        <p class="lead" style="margin:6px 0 20px">Tap it below. Every prayer is fitted in for you.</p>
+        <p class="lead" style="margin:6px 0 20px">Tap it below, or tell the AI in your own words. Every prayer is fitted in for you.</p>
         <div class="day-strip" id="days" role="group" aria-label="Which day?"></div>
         <label class="sr-only" for="day">Another day</label><input type="date" id="day" style="margin-top:10px" hidden>
       </div>
@@ -41,8 +41,9 @@
         <div class="no-print">
           <div class="acts-grid" id="acts" role="group" aria-label="Add something to your day"></div>
           <form id="type" style="margin-top:18px">
-            <label class="label" for="text">Something else?</label>
-            <div class="type-row"><input type="text" id="text" maxlength="600" autocomplete="off" placeholder="Doctor at 11"><button class="btn" type="submit" id="plan-it">Add</button></div>
+            <label class="label" for="text">Something else? Say it your way</label>
+            <div class="type-row"><input type="text" id="text" maxlength="600" autocomplete="off" placeholder="Doctor at 11, then lunch"><button class="btn" type="submit" id="plan-it">Add</button></div>
+            <div class="ai-state"></div>
           </form>
         </div>
         <div class="panel" id="out" style="padding:22px 20px" aria-live="polite"></div>
@@ -52,13 +53,14 @@
             <form id="help-form" hidden>
               <label for="help-text">What's going on?</label>
               <div class="type-row"><input type="text" id="help-text" maxlength="400" autocomplete="off" placeholder="My knee hurts, make it easier"><button class="btn" type="submit" id="help-go">Help me</button></div>
-              <div id="smart" class="ai-state"></div>
+              <p class="ai-say" id="help-say" role="status"></p>
+              <div class="ai-state"></div>
             </form>
           </section>
       </div>
       <div id="ideas" class="no-print" style="margin-top:28px"></div>
-      <details class="more no-print" style="margin-top:34px"><summary>How My Day works</summary>
-        <p class="muted">Every prayer can be prayed from its adhan until its time ends. If you're busy at the adhan, My Day finds the first free moment before the time runs out. On Fridays it sets aside time for Jumu'ah. Your days are saved on this device only and are never sent anywhere, unless you turn on the AI. Then what you type, and that day's plan when you ask for help, is sent to Anthropic (Claude).</p>
+      <details class="more no-print" style="margin-top:34px"><summary>How the AI Planner works</summary>
+        <p class="muted">Every prayer can be prayed from its adhan until its time ends. If you're busy at the adhan, the planner finds the first free moment before the time runs out. On Fridays it sets aside time for Jumu'ah. Your days are saved on this device only. When you type to the AI, what you typed, and that day's plan when you ask for help, is sent to Anthropic so its AI, Claude, can read it. The AI never sets prayer times. Turn it off and nothing is sent; the buttons still work.</p>
         <p><button class="link-btn" type="button" id="profile">Change my age, interests or location</button></p>
       </details>
     </div>
@@ -257,9 +259,9 @@
   }
 
   /* ---------- When the day isn't working ----------
-     Quick buttons use planner.js (adjust), so they work for everyone. "Something else" asks the AI when it's on.
+     Quick buttons use planner.js (adjust), so they work without the AI. "Tell the AI" asks Claude.
      Nothing changes until the person says yes. */
-  const HELP = [["tired", "bed", "I'm tired"], ["less", "alert", "It's too much"], ["late", "clock", "I'm running late"], ["other", "chat", "Something else"]];
+  const HELP = [["tired", "bed", "I'm tired"], ["less", "alert", "It's too much"], ["late", "clock", "I'm running late"], ["other", "chat", "Tell the AI"]];
   const isToday = () => key() === MH.ymd(new Date());
   const fmtMin = m => MH.fmtTime(at(m));
   // The things in the way of a prayer that has no room.
@@ -269,7 +271,7 @@
   };
   function drawHelp(d) {
     $("helper").hidden = !d.items.length;
-    $("help-chips").innerHTML = HELP.filter(h => h[0] !== "late" || isToday()).map(([k, ic, t]) => `<button type="button" class="chip" data-h="${k}">${MH.icon(ic)} ${t}</button>`).join("");
+    $("help-chips").innerHTML = HELP.filter(h => h[0] !== "late" || isToday()).map(([k, ic, t]) => `<button type="button" class="chip" data-h="${k}">${MH.icon(ic)} ${k === "other" && !aiOn() ? "Something else" : t}</button>`).join("");
   }
   const state = () => { const d = getDay(); return { items: d.items, bed: d.bed, now: isToday() ? minsOf(new Date()) : -1, isha: minsOf(MH.todayTimes(day).isha), blocked: blocked(), fmt: fmtMin }; };
   const NOTHING = { tired: "Your day already looks gentle. Rest when you can.", less: "Nothing here is easy to move. Tap Change on anything to shorten it.", late: "Nothing left today that can move. Tap Change to set a new time.", pray: "Tap Change on what's in the way to shorten it." };
@@ -303,15 +305,16 @@
       // One hard day shouldn't change every week: save it for this date only.
       const all = MH.store.get("days", {}), v = { items: r.items, once: 1 }; if (r.bed != null) v.bed = r.bed;
       all[key()] = v; MH.store.set("days", all); draw(); showPlan();
-      $("help-form").hidden = true; $("help-text").value = "";
+      $("help-form").hidden = true; $("help-text").value = ""; say("");
       const u = document.createElement("p"); u.className = "undo no-print"; u.innerHTML = `Your day is changed. <button type="button" class="link-btn">Undo</button>`;
       u.querySelector("button").onclick = () => { MH.store.set("days", was.d); MH.store.set("weekly", was.w); draw(); MH.toast("Back to how it was"); };
       $("out").querySelector(".day-list").before(u);
     };
     document.addEventListener("keydown", onKey); document.body.appendChild(bd); bd.querySelector("[data-ok]").focus();
   }
-  // In their own words. With the AI on, Claude suggests changes (server/assistant.js checks them, and so does this).
-  // Without it, or if it can't be reached, look for the words behind the quick buttons.
+  // In their own words. Claude suggests changes (server/assistant.js checks them, and so does this).
+  // With the AI off, or if it can't be reached, look for the words behind the quick buttons.
+  const say = t => { $("help-say").textContent = t; };
   function guessHelp(text) {
     const k = /tired|sleepy|exhaust|sick|ill\b|hurt|pain|sore|rest|headache|unwell|slept/i.test(text) ? "tired" : /late|behind|delay|traffic|overslept/i.test(text) ? "late" : /much|busy|stress|overwhelm|cancel|less|can't/i.test(text) ? "less" : /pray|salah|dhuhr|asr|maghrib|isha|fajr/i.test(text) ? "pray" : "";
     k ? help(k) : MH.toast("Try the buttons above, or tap Change on anything in your day.");
@@ -319,17 +322,17 @@
   function submitHelp() {
     const text = $("help-text").value.trim();
     if (!text) { $("help-text").focus(); return; }
-    if (!smartCode()) return guessHelp(text);
+    say("");
+    if (!aiOn()) return guessHelp(text);
     const st = state(), btn = $("help-go"); btn.disabled = true; btn.textContent = "Thinking…";
     const t = MH.todayTimes(day), prayers = {}; ["fajr", "dhuhr", "asr", "maghrib", "isha"].forEach(p => { prayers[p] = hm(minsOf(t[p])); });
-    callPlanner({ passcode: smartCode(), adjust: true, text, day: key(), now: st.now >= 0 ? hm(st.now) : null, bed: st.bed != null ? hm(st.bed) : null, prayers,
+    callPlanner({ adjust: true, text, day: key(), now: st.now >= 0 ? hm(st.now) : null, bed: st.bed != null ? hm(st.bed) : null, prayers,
       items: st.items.map(i => ({ id: i.id, label: i.t, start: hm(i.s), minutes: i.d, fixed: !!i.ev })) }).then(a => {
       if (!a.adjusted) throw new Error("The AI helper isn't switched on yet.");
       const r = fromAdjust(a, st);
-      r ? propose(r) : MH.toast(a.reply || "I'd leave your day as it is.");
+      r ? propose(r) : say(a.reply || "I'd leave your day as it is.");   // stays on the page, so there's time to read it
     }).catch(err => {
-      if (err.status === "PERMISSION_DENIED") { setCode(""); drawSmart(); }
-      MH.toast(err.message); guessHelp(text);
+      say(err.message); guessHelp(text);
     }).finally(() => { btn.disabled = false; btn.textContent = "Help me"; });
   }
   function fromAdjust(a, st) {
@@ -363,12 +366,17 @@
     const t = MH.todayTimes(day), r = MHPlanner.parseSchedule(text, day, t);
     addParsed(r.blocks.map(b => ({ t: b.label, s: Math.min(1425, mins(b.start)), d: Math.max(15, mins(b.end) - mins(b.start)) })), r.sleep ? mins(r.sleep) : null, r.unplaced);
   }
+  // "Doctor at 11" needs no AI: the built-in reader gets it right at once, and nothing leaves the phone.
+  const isSimple = text => {
+    if (text.split(/\s+/).length > 4) return false;
+    const r = MHPlanner.parseSchedule(text, day, MH.todayTimes(day)); return r.blocks.length === 1 && !r.unplaced.length && !r.sleep;
+  };
   function submitText() {
     const text = $("text").value.trim();
     if (!text) { $("text").focus(); MH.toast("Type what you're doing first."); return; }
-    if (!smartCode()) return readText(text);
+    if (!aiOn() || isSimple(text)) return readText(text);
     const btn = $("plan-it"); btn.disabled = true; btn.textContent = "Reading…";
-    callPlanner({ passcode: smartCode(), text, day: key() }).then(ai => {
+    callPlanner({ text, day: key() }).then(ai => {
       if (ai.off_topic) return MH.toast("Tell me what you're doing and when, like “doctor at 11”.");
       const t = MH.todayTimes(day), m = x => { const [h, n] = x.split(":").map(Number); return h * 60 + n; }, blocks = [], un = (ai.unclear || []).slice();
       (ai.activities || []).forEach(a => {
@@ -381,18 +389,15 @@
       const have = new Set(blocks.map(x => x.t.toLowerCase()));
       addParsed(blocks, b == null ? null : b < 300 ? b + 1440 : b, [...new Set(un.map(String))].filter(u => u && !have.has(u.toLowerCase())));
     }).catch(err => {
-      if (err.status === "PERMISSION_DENIED") { setCode(""); drawSmart(); }
       MH.toast(err.message + " Using the built-in reader instead."); readText(text);
     }).finally(() => { btn.disabled = false; btn.textContent = "Add"; });
   }
 
-  /* Smart mode: a test of Claude reading the schedule (server/assistant.js, planner). It needs the test code from
-     the Worshiply team. Claude only turns the text into a list of activities; prayers and events are still placed by
-     planner.js, so they're always right. Without the code, everything stays in the browser as before. */
+  /* The AI (server/assistant.js, planner): open to everyone, with daily limits on the server. Claude only turns words into
+     activities or suggests changes; prayers and events are still placed by planner.js, so they're always right.
+     People can turn it off, and then nothing they type leaves the browser. */
   const PLANNER_URL = "https://us-central1-masjidhub-mc2.cloudfunctions.net/planner";
-  const CODE_KEY = "mh:assistant-code";
-  const smartCode = () => { try { return sessionStorage.getItem(CODE_KEY) || ""; } catch (e) { return ""; } };
-  const setCode = v => { try { v ? sessionStorage.setItem(CODE_KEY, v) : sessionStorage.removeItem(CODE_KEY); } catch (e) { /* private mode */ } };
+  const aiOn = () => !MH.store.get("ai-off", 0);
   async function callPlanner(data) {
     let res;
     try { res = await fetch(PLANNER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data }) }); }
@@ -402,27 +407,12 @@
     if (!res.ok || !("result" in j)) throw Object.assign(new Error(res.status === 404 ? "The AI isn't switched on yet." : "The AI couldn't answer."), { status: "UNAVAILABLE" });
     return j.result;
   }
-  function drawSmart() {
-    const on = !!smartCode();
-    $("smart").innerHTML = on
-      ? `<p><strong>AI is on.</strong> Say it any way you like. Claude suggests, you decide; prayer times always come from Worshiply. <button type="button" class="link-btn" id="smart-off">Turn off</button></p>`
-      : `<details class="smart-box"><summary><span><strong>AI preview.</strong> Have a code? Turn on the AI</span></summary>
-          <p>With the AI on, you can explain in any words. What you type and this day's plan are sent to Anthropic (Claude). Without it, the buttons above still work.</p>
-          <div class="ai-code"><label for="smart-code">Test code</label><input id="smart-code" type="password" autocomplete="off" spellcheck="false">
-          <button class="btn sm" type="button" id="smart-on">Turn on</button></div>
-          <p id="smart-err" role="alert"></p></details>`;
-    if ($("smart-off")) $("smart-off").onclick = () => { setCode(""); drawSmart(); };
-    if ($("smart-on")) {
-      const go = () => {
-        const v = $("smart-code").value.trim(), b = $("smart-on");
-        if (!v) return ($("smart-err").textContent = "Please enter the code.");
-        b.disabled = true;
-        callPlanner({ passcode: v, check: true }).then(() => { setCode(v); drawSmart(); MH.toast("AI is on"); },
-          err => { $("smart-err").textContent = err.message; }).finally(() => { b.disabled = false; });
-      };
-      $("smart-on").onclick = go;
-      $("smart-code").onkeydown = ev => { if (ev.key === "Enter") { ev.preventDefault(); go(); } };
-    }
+  function drawAi() {
+    const on = aiOn();
+    document.querySelectorAll(".ai-state").forEach(el => {
+      el.innerHTML = `<p>${on ? "An AI (Claude) reads what you type here." : "The AI is off."} <button type="button" class="link-btn">${on ? "Turn off the AI" : "Turn on the AI"}</button></p>`;
+      el.querySelector("button").onclick = () => { MH.store.set("ai-off", on ? 1 : 0); drawAi(); drawHelp(getDay()); el.querySelector("button").focus(); };
+    });
   }
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -437,7 +427,7 @@
     $("help-form").onsubmit = ev => { ev.preventDefault(); submitHelp(); };
     $("type").onsubmit = ev => { ev.preventDefault(); submitText(); };
     $("profile").onclick = () => MH.openSettings();
-    draw(); drawSmart(); MH.onPrefs(draw);
+    draw(); drawAi(); MH.onPrefs(draw);
     // "Add to my day" from an event: planner.html?add=<event key>&date=<day>
     const add = params.get("add");
     if (add) {

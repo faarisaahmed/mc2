@@ -91,7 +91,7 @@ The demo is built around the **[Muslim Center of Greater Princeton (MCGP)](https
   </tr>
   <tr>
     <td width="50%"><img src="docs/readme/events.jpg" alt="Events page with age tabs and interest filters"><p align="center"><b>Events</b><br><sub>Sorted by age group and interest</sub></p></td>
-    <td width="50%"><img src="docs/readme/planner.jpg" alt="My Day placing the five prayers around school and family time"><p align="center"><b>My Day</b><br><sub>Tap what you're doing; every prayer is fitted in</sub></p></td>
+    <td width="50%"><img src="docs/readme/planner.jpg" alt="AI Planner placing the five prayers around school and family time"><p align="center"><b>AI Planner</b><br><sub>Tap what you're doing; every prayer is fitted in</sub></p></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/readme/calendar.jpg" alt="Islamic calendar with Hijri and Gregorian dates"><p align="center"><b>Islamic calendar</b><br><sub>Hijri and Gregorian dates, fasting guidance</sub></p></td>
@@ -107,7 +107,7 @@ The demo is built around the **[Muslim Center of Greater Princeton (MCGP)](https
 | **School of thought** | Hanafi by default (Asr when shadow = 2×), or Shafi'i, Maliki, and Hanbali (shadow = 1×). Seven Fajr and Isha methods: ISNA, MWL, Egypt, Umm al-Qura, Karachi, Tehran, and Jafari. |
 | **Qibla finder** | Great-circle bearing to the Kaaba and a live phone compass (iOS and Android) that says "turn left" or "turn right", and vibrates when you face the Qibla (Android; iPhones don't allow vibration from websites). Shows the distance to Makkah. |
 | **Events** | Adults, Teens, and Kids tabs (from the team's original sketch), plus Young adults and Seniors. Interest filters, a "Best for me" ranking, search, and `.ics` export. |
-| **My Day (AI planner)** | Pick a day, tap what you're doing (work, doctor, family), and set the time with big plus and minus buttons, or type it. Every prayer is placed in its valid window, Jumu'ah included, and matching events are suggested. If the day isn't working, "I'm tired", "It's too much" or your own words get a suggested change to accept or refuse. A day can repeat weekly, print, or go to a phone's calendar. |
+| **AI Planner** | Pick a day, tap what you're doing (work, doctor, family), and set the time with big plus and minus buttons, or type it. Every prayer is placed in its valid window, Jumu'ah included, and matching events are suggested. If the day isn't working, "I'm tired", "It's too much" or your own words get a suggested change to accept or refuse. A day can repeat weekly, print, or go to a phone's calendar. |
 | **Chat** | Rooms for everyone, questions for the imam, events and rides, youth, sisters and volunteers. Opens read-only; writing takes a deliberate tap and a "Send this message?" step. Every message is checked for links, contact details, scams, insults and spam first. |
 | **Mosques near you** | Live map of real mosques from OpenStreetMap, with Worshiply mosques pinned in gold. Distance, directions, and each mosque's next prayer. |
 | **Add your mosque** | Two choices: "I help run it" (full application) or "I pray there" (a one-minute suggestion). Both wait for the Worshiply team; nothing is public until someone approves it. Approving a suggestion puts the mosque on the map without giving the sender its page. |
@@ -175,7 +175,7 @@ The team asked for a demo that needs no paid keys. Here is exactly what is real.
 | Recurring program times | Some are **placeholders**, and those event cards say "Sample time. Confirm with the mosque." Programs tied to a prayer ("after Isha") follow the real prayer time. Once a mosque's team takes over in the dashboard, they confirm or correct these. |
 | Accounts, mosque dashboard, iqamah times, announcements, RSVPs | **Real** (Firebase Auth and Firestore). What a mosque team saves is live for everyone within seconds. |
 | Booking the hall or rooms (`book.html`) | **Real** for mosques managed on Worshiply: their team lists spaces in the dashboard, signed-in visitors send requests, and the team approves or declines them in the Bookings tab. MCGP isn't managed yet, so its booking page is a labelled **preview** that sends nothing and links to MCGP's own hall bookings page. |
-| My Day (AI planner) | **AI in testing.** With the team's test code, Claude Haiku reads what someone writes and suggests changes when the day isn't working (`server/assistant.js`). Without it, rules in the browser handle short phrases and the quick fixes. Either way prayers are placed by `planner.js`, never by the AI. |
+| AI Planner | **Real, open to everyone.** Claude Haiku reads what someone writes and suggests changes when the day isn't working (`server/assistant.js`), up to 40 requests a day per network and 400 for the whole site. After that, or with the AI turned off, rules in the browser handle short phrases and the quick fixes. Either way prayers are placed by `planner.js`, never by the AI. |
 | Chat | **Demo.** The safety checks (`moderation.js`) run in the browser only; a real shared chat needs sign-in and the same checks on a server. Messages stay in your browser. Sample posts are labelled. "Ask the Imam" never invents answers from a real person. |
 | Donations | **Demo.** No card details are collected and nothing is charged. Every donate screen links to MCGP's real donation page. |
 | Tips for the team (`support.html`) | **Not open yet.** The page says so until the team's Buy Me a Coffee (or similar) link is in `team.supportUrl` in `data.js`; then it shows a "Leave a tip" button. Payment happens on that site, never on Worshiply. |
@@ -249,7 +249,7 @@ after: "isha", mins: 60          // starts ~20 min after Isha, lasts 60 min; add
 ├── qibla.html            Qibla compass
 ├── calendar.html         Islamic calendar
 ├── events.html           Events by age and interest   (?age=kids, ?interest=sports)
-├── planner.html          My Day, the planner           (?add=<eventKey>&date=YYYY-MM-DD)
+├── planner.html          AI Planner                      (?add=<eventKey>&date=YYYY-MM-DD)
 ├── community.html        Chat
 ├── map.html              Mosques near you (Leaflet)
 ├── join.html             Add your mosque (sends applications to Firestore)
@@ -298,11 +298,11 @@ Every page is plain HTML that loads `data.js` and `core.js`, then runs its own s
 
 ## Privacy
 
-The visitor-facing version is [privacy.html](privacy.html); keep the two in step. No analytics, ads, or tracking, and an account is optional. Without one, settings, planner drafts, and chat messages are stored only in your browser's `localStorage`. If you create an account, your name, email, synced settings, and event sign-ups are stored in Worshiply's database (Google Firebase); only you can read your profile, and only the mosque's team sees who signed up for its events. You can delete your account and this data from the Account page. Network requests go only to map services (Esri tiles, OpenStreetMap Overpass and Nominatim), and only when you use those features. The one exception is **Add your mosque**: submitting it sends the application, including your name and email, to the Worshiply team's database (Google Firebase). Nobody can read applications from the site; only the team sees them, to verify the mosque. To work offline, the app saves the site's own files (pages, styles, scripts, fonts) on your device; it never saves your location searches or map tiles.
+The visitor-facing version is [privacy.html](privacy.html); keep the two in step. No analytics, ads, or tracking, and an account is optional. Without one, settings, planner drafts, and chat messages are stored only in your browser's `localStorage`. If you create an account, your name, email, synced settings, and event sign-ups are stored in Worshiply's database (Google Firebase); only you can read your profile, and only the mosque's team sees who signed up for its events. You can delete your account and this data from the Account page. Network requests go only to map services (Esri tiles, OpenStreetMap Overpass and Nominatim) and, when you type to the AI Planner, to our server and Anthropic, and only when you use those features. The one exception is **Add your mosque**: submitting it sends the application, including your name and email, to the Worshiply team's database (Google Firebase). Nobody can read applications from the site; only the team sees them, to verify the mosque. To work offline, the app saves the site's own files (pages, styles, scripts, fonts) on your device; it never saves your location searches or map tiles.
 
 ## Roadmap
 
-1. **Real AI planner.** Send the schedule, prayer windows, and candidate events to a language model through a small server that holds the API key, keeping the current engine as the offline fallback.
+1. **Real AI planner.** Done: Claude reads typed requests through a small server that holds the API key, with the built-in engine as the offline fallback. Next: higher limits as more people use it.
 2. **Mosque dashboard.** Done: iqamah and Jumu'ah times, events, announcements, sign-ups, and team roles. Next: emailed invites, and push notifications that arrive with the app closed.
 3. **Real chat.** A moderated backend with sign-in, reporting, and imam-verified answers.
 4. **Real payments.** Connect each mosque's own provider (Stripe, PayPal, LaunchGood).

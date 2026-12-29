@@ -693,8 +693,6 @@ ol.steps{margin:8px 0 0;padding-inline-start:22px;display:grid;gap:8px}
 .chat-input textarea{flex:1;min-height:48px;resize:vertical}
 #ac-ideas{margin:14px 0 0}
 #ac-ideas[hidden]{display:none}
-.smart-box{margin:14px 0 0}
-.smart-box>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent);font-weight:600;width:max-content}
 
 /* ---------- Home ---------- */
 /* A masjid skyline cut out of the bottom of the green, in the page's own background colour. */
@@ -722,7 +720,7 @@ ol.steps{margin:8px 0 0;padding-inline-start:22px;display:grid;gap:8px}
 .add-band h2{margin:0 0 4px;font-size:1.5rem;letter-spacing:-.025em;font-weight:800}
 .add-band p{margin:0}
 
-/* ---------- My Day (planner.html) ---------- */
+/* ---------- AI Planner (planner.html) ---------- */
 .day-strip{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
 @media (max-width:760px){.day-strip{grid-template-columns:repeat(4,1fr)}}
 .day-strip button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:78px;padding:8px 2px;border-radius:18px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:600;font-size:min(.92rem,17px)}
@@ -753,10 +751,8 @@ ol.steps{margin:8px 0 0;padding-inline-start:22px;display:grid;gap:8px}
 .help-chips .chip svg{width:20px;height:20px;flex:none}
 html.text-xl .help-chips{grid-template-columns:1fr}
 #help-form{margin-top:16px}#help-form>label{font-weight:700}
-.ai-state{font-size:.95rem;margin-top:6px}.ai-state p{margin:8px 0}
-.ai-state .smart-box{margin:0}.ai-state .smart-box>summary{color:inherit;width:auto;font-weight:500}
-.ai-code{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.ai-code input{flex:1 1 150px;max-width:260px}
-#smart-err{color:var(--danger);font-weight:600}#smart-err:empty{display:none}
+.ai-state{font-size:.95rem;margin-top:6px;color:var(--muted)}.ai-state p{margin:0}
+.ai-say{margin:12px 0 0;font-size:1.1rem;font-weight:600}.ai-say:empty{display:none}
 .prop{list-style:none;margin:16px 0 22px;padding:0;display:grid;gap:12px;font-size:1.1rem}
 .prop li{display:flex;gap:12px;align-items:flex-start}.prop svg{width:24px;height:24px;flex:none;color:var(--accent)}
 .undo{margin:14px 0 0;font-weight:600}

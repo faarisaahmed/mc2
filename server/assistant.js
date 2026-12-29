@@ -2,8 +2,8 @@
 
    Safety model:
    - The Anthropic API key lives only here, as a Cloud Functions secret. The browser never sees it.
-   - Callers must be signed in, on the mosque's team (or a site admin), and send the test passcode
-     (another secret). Wrong codes are counted and locked out for the day.
+   - assistant: callers must be signed in, on the mosque's team (or a site admin), and send the test passcode
+     (another secret). Wrong codes are counted and locked out for the day. planner: open to everyone, see below.
    - Daily limits per person and for the whole site cap what testing can cost.
    - The model can only read this mosque's events and *propose* changes. It has no way to save anything:
      proposals go back to the browser, the person confirms each one, and the browser writes it with their own
@@ -75,9 +75,9 @@ function sameSecret(a, b) {
 }
 
 // One counter document per person per day, and one per feature for the whole site ("assistant" or "planner", so
-// public planner testers can't use up the mosque teams' share). Only this server reads or writes them
+// public planner visitors can't use up the mosque teams' share). Only this server reads or writes them
 // (firestore.rules have no rule for assistantUsage, so browsers are denied).
-// The test code. Five wrong tries locks that person (or network address) out until tomorrow, even if a later try is right.
+// The test code. Five wrong tries locks that person out until tomorrow, even if a later try is right.
 async function checkCode(db, who, day, passcode) {
   const s = await db.doc(`assistantUsage/${who}_${day}`).get();
   if (((s.exists && s.get("badCodes")) || 0) >= LIMITS.badCodes) throw new HttpsError("permission-denied", "Too many wrong codes. Try again tomorrow.");
@@ -93,6 +93,15 @@ function clientIp(req) {
   const priv = /^(10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|::1$|f[cd][0-9a-f]{2}:|fe80:)/i;
   const hops = String(h).split(",").map(x => x.trim()).filter(x => x && !priv.test(x));
   return hops.length ? hops[hops.length - 1] : (r.ip || "unknown");
+}
+
+// One home or phone gets a whole block of IPv6 addresses, so count the block (its first half), not each address in it.
+function network(ip) {
+  if (!ip.includes(":")) return ip;
+  const v4 = ip.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i); if (v4) return v4[1];
+  const [a, b] = ip.toLowerCase().split("::").map(x => (x ? x.split(":") : []));
+  const all = b ? a.concat(Array(Math.max(0, 8 - a.length - b.length)).fill("0"), b) : a;
+  return all.slice(0, 4).map(x => x.replace(/^0+(?=.)/, "")).join(":");
 }
 
 async function countUse(db, uid, day, field, limit, siteLimit, feature) {
@@ -358,9 +367,8 @@ exports.assistant = onCall({
   return { reply, proposals };
 });
 
-/* ---------- Day planner (planner.html), for demos ---------- */
-/* Anyone with the test code can try it, without an account, so it's limited per network address as well as
-   site-wide. Claude does one narrow job here: turn what the person typed about their day into a structured
+/* ---------- AI Planner (planner.html) ---------- */
+/* Open to everyone, without an account or a code, so the daily limits (per network and site-wide) are what cap the cost. Claude does one narrow job here: turn what the person typed about their day into a structured
    list of their own activities (structured outputs, so the reply always matches the schema). The browser then
    places the prayers and suggests real events with the existing engine (assets/js/planner.js), so prayer times
    and events never come from the model. */
@@ -472,19 +480,18 @@ function cleanAdjust(p, day) {
 }
 
 exports.planner = onCall({
-  secrets: [ANTHROPIC_API_KEY, ASSISTANT_PASSCODE], region: "us-central1", maxInstances: 2, timeoutSeconds: 40, memory: "256MiB",
+  secrets: [ANTHROPIC_API_KEY], region: "us-central1", maxInstances: 2, timeoutSeconds: 40, memory: "256MiB",
   cors: ["https://faarisaahmed.github.io", "https://worshiply.pages.dev", /^http:\/\/localhost(:\d+)?$/]
 }, async req => {
   const db = getFirestore(), d = req.data || {}, today = todayIn(TZ);
   // No account needed, so limits are per network address (hashed, never stored as the address itself).
-  const who = "ip_" + crypto.createHash("sha256").update(String(clientIp(req))).digest("hex").slice(0, 24);
-  await checkCode(db, who, today, d.passcode);
-  if (d.check) return { ok: true };
+  const who = "ip_" + crypto.createHash("sha256").update(network(String(clientIp(req)))).digest("hex").slice(0, 24);
+  if (d.check) return { ok: true };   // pages saved before the AI was open to everyone still ask this
   const text = typeof d.text === "string" ? d.text.trim() : "";
   if (!text || text.length > 1500) throw new HttpsError("invalid-argument", "Write a few lines about your day (up to 1500 characters).");
   const day = isDate(d.day) ? d.day : today;
   if (!(await countUse(db, who, today, "requests", LIMITS.perUser, LIMITS.site, "planner"))) {
-    throw new HttpsError("resource-exhausted", "The planner has reached today's testing limit. Try again tomorrow.");
+    throw new HttpsError("resource-exhausted", "The AI has reached today's limit. It will be back tomorrow.");
   }
   const client = new Anthropic({ apiKey: ANTHROPIC_API_KEY.value(), maxRetries: 2, timeout: 30000 });
   try {
@@ -509,9 +516,9 @@ exports.planner = onCall({
   } catch (ex) {
     logger.error("planner: Claude API call failed", { status: ex && ex.status, type: ex && ex.name, reason: String(ex && ex.message || "").slice(0, 400), request: ex && ex.requestID });
     const busy = ex instanceof Anthropic.RateLimitError || (ex && ex.status >= 500);
-    throw new HttpsError("unavailable", busy ? "The planner is busy. Try again in a minute." : "The planner couldn't read that. Try again.");
+    throw new HttpsError("unavailable", busy ? "The AI is busy. Try again in a minute." : "The AI couldn't read that. Try again.");
   }
 });
 
 exports.dates = { todayIn, addDays, datesOf, isDate };
-exports._test = { clientIp, listEvents, buildChange, datesOf, contextBlock, TOOLS, SYSTEM, cleanPlan, PLAN_SCHEMA, cleanDay, cleanAdjust, ADJUST_SCHEMA };
+exports._test = { clientIp, network, listEvents, buildChange, datesOf, contextBlock, TOOLS, SYSTEM, cleanPlan, PLAN_SCHEMA, cleanDay, cleanAdjust, ADJUST_SCHEMA };

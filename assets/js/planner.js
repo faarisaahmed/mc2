@@ -292,7 +292,7 @@
         picked.push(Object.assign({}, e, { why: `${likes.length ? "Matches your interest in " + likes.join(" & ") + ". " : ""}${MH.ageLabel(e)}. You're free then, with time to get there.` }));
         taken.push(e);
       });
-    // My Day shows suggestions in their own box, so the person decides what goes in: opts.suggestOnly keeps them out.
+    // The AI Planner page shows suggestions in their own box, so the person decides what goes in: opts.suggestOnly keeps them out.
     going.concat(opts.suggestOnly ? [] : picked).forEach(e => items.push({ kind: "event", going: !!e.going, label: e.title, start: e.start, end: e.end, why: e.why, key: e.key, place: e.place }));
 
     items.sort((a, b) => a.start - b.start || (a.kind === "prayer" ? -1 : 1));

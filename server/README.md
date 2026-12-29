@@ -73,10 +73,13 @@ firebase deploy --only functions:assistant,functions:planner
 Set a monthly spend limit for that key in the Anthropic Console as well. To change the code, set the secret again
 and redeploy; everyone has to enter the new one. To turn the assistant off, `firebase functions:delete assistant`.
 
-### Planner smart mode (`planner`)
+### AI Planner (`planner`)
 
-For demos, so it doesn't need a mosque in the database or an account: the test code is enough. Limits are then per
-network address (the visitor's own, from `X-Forwarded-For`; stored only as a hash) plus the planner's own site-wide cap. Claude's job is narrow on purpose: turn free
-text into a list of the person's activities, using structured outputs so the reply always fits the schema. It
-never states prayer times or events; the browser's planner engine adds those, so they're always right. If smart
-mode fails for any reason, the page falls back to the built-in planner.
+Open to everyone: no account and no code. The limits are what cap the cost: 40 requests a day per network and 400 for the
+whole site (`LIMITS`). A network is the visitor's own address, from `X-Forwarded-For` (for IPv6, its first half), stored
+only as a hash. The page can call it from the addresses in `cors`, but that only stops other websites, not scripts.
+
+Claude's job is narrow on purpose: turn free text into a list of the person's activities, or suggest small changes to a day
+that isn't working, using structured outputs so the reply always fits the schema. It never states prayer times or events; the
+browser's planner engine adds those, so they're always right. If the AI fails, is over its limit or is turned off by the
+visitor, the page falls back to the built-in planner. To stop it, `firebase functions:delete planner`.
