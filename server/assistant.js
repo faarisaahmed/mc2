@@ -286,7 +286,7 @@ function buildChange(c, byId) {
 /* ---------- The callable function ---------- */
 exports.assistant = onCall({
   secrets: [ANTHROPIC_API_KEY, ASSISTANT_PASSCODE], region: "us-central1", maxInstances: 2, timeoutSeconds: 60, memory: "256MiB",
-  cors: ["https://faarisaahmed.github.io", "https://masjid-hub.pages.dev", /^http:\/\/localhost(:\d+)?$/]
+  cors: ["https://faarisaahmed.github.io", "https://worshiply.pages.dev", "https://masjid-hub.pages.dev", /^http:\/\/localhost(:\d+)?$/]
 }, async req => {
   const db = getFirestore(), { auth } = req, d = req.data || {};
   const mosque = typeof d.mosque === "string" && /^[\w-]{1,80}$/.test(d.mosque) ? d.mosque : null;
@@ -473,7 +473,7 @@ function cleanAdjust(p, day) {
 
 exports.planner = onCall({
   secrets: [ANTHROPIC_API_KEY, ASSISTANT_PASSCODE], region: "us-central1", maxInstances: 2, timeoutSeconds: 40, memory: "256MiB",
-  cors: ["https://faarisaahmed.github.io", "https://masjid-hub.pages.dev", /^http:\/\/localhost(:\d+)?$/]
+  cors: ["https://faarisaahmed.github.io", "https://worshiply.pages.dev", "https://masjid-hub.pages.dev", /^http:\/\/localhost(:\d+)?$/]
 }, async req => {
   const db = getFirestore(), d = req.data || {}, today = todayIn(TZ);
   // No account needed, so limits are per network address (hashed, never stored as the address itself).
