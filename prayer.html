@@ -110,8 +110,10 @@
     b.textContent = notifyOn ? "Reminders are on. Turn off" : "Turn on reminders";
   }
 
+  let shownNext = "", shownDay = "";
   function renderHead() {
     const now = new Date(), next = MH.nextPrayer(now), p = MH.prefs;
+    shownNext = String(+next.time); shownDay = MH.ymd(now);
     $("date-line").textContent = `${MH.fmtDate(now)} · ${MH.fmtHijri(now)}`;
     $("nx-name").textContent = next.t;
     $("nx-time").textContent = MH.fmtTime(next.time) + (next.tomorrow ? " tomorrow" : "");
@@ -180,10 +182,13 @@
     $("method-sel").value = MH.prefs.method;
   }
 
+  // Redraw when the next prayer or the date is no longer the one on the page. Comparing them (instead of waiting for the
+  // countdown to hit zero) also works after the device slept through a prayer.
   function tick() {
     const now = new Date(), next = MH.nextPrayer(now);
     $("nx-count").textContent = MH.fmtCountdown(next.time - now);
-    if (next.time - now < 1000) { renderHead(); renderDay(); }
+    if (MH.ymd(now) !== shownDay) all();
+    else if (String(+next.time) !== shownNext) { renderHead(); renderDay(); }
   }
 
   function all() { renderHead(); renderDay(); renderMonth(); renderPrefs(); }
