@@ -864,7 +864,7 @@
     // People: one row each. Saved on the mosque as `scholars`: { name, role, bio, url, book, group, photo }.
     // A photo is a small JPEG in mosques/{m}/photos/{photo}, so ordinary pages don't download it.
     const GROUPS = [["scholar", "Scholar or imam"], ["visiting", "Visiting scholar"], ["staff", "Staff"], ["board", "Board"], ["volunteer", "Volunteer"]];
-    const MAX_PEOPLE = 30;
+    const MAX_PEOPLE = 30, PEOPLE_PER_SAVE = 2;   // both must match validPeople in firestore.rules
     const groupOf = x => x.group || (x.visiting ? "visiting" : "scholar");
     const schRow = (x, i) => `<div class="sch-row" data-i="${i}">
       <div class="sch-photo">${x._img ? `<img src="${x._img}" alt="" width="64" height="64">` : `<span class="avatar" aria-hidden="true">${e(((x.name || "?").trim()[0] || "?").toUpperCase())}</span>`}
@@ -930,11 +930,20 @@
           await fs.setDoc(ref("photos", x.photo), { mosque: current.id, data: x._img, updated: fs.serverTimestamp() });
         }
         // Keep only filled-in fields, so the saved list stays small. "scholar" is the default group.
-        d.scholars = people.map(x => { const o = {}; ["name", "role", "bio", "url", "book", "group", "photo"].forEach(k => { if (x[k] && !(k === "group" && x[k] === "scholar")) o[k] = x[k]; }); return o; });
-        await fs.updateDoc(fs.doc(db, "mosques", current.id), d);
-        const kept = new Set(d.scholars.map(x => x.photo).filter(Boolean));
-        await Promise.all((m.scholars || []).filter(x => x.photo && !kept.has(x.photo)).map(x => fs.deleteDoc(ref("photos", x.photo)).catch(() => {})));
-        Object.assign(current, d); MH.toast("Saved"); draw(); published();
+        const list = people.map(x => { const o = {}; ["name", "role", "bio", "url", "book", "group", "photo"].forEach(k => { if (x[k] && !(k === "group" && x[k] === "scholar")) o[k] = x[k]; }); return o; });
+        await fs.updateDoc(fs.doc(db, "mosques", m.id), d);
+        Object.assign(m, d);
+        // Then the people, a few new or edited ones at a time: the rules can't check them all in one save.
+        const before = m.scholars || [], key = x => JSON.stringify(Object.keys(x).sort().map(k => [k, x[k]])), keys = l => l.map(key).join();
+        while (keys(m.scholars || []) !== keys(list)) {
+          const had = new Set((m.scholars || []).map(key)), later = new Set(list.filter(x => !had.has(key(x))).slice(PEOPLE_PER_SAVE));
+          const now = list.filter(x => !later.has(x));
+          await fs.updateDoc(fs.doc(db, "mosques", m.id), { scholars: now, updated: fs.serverTimestamp(), updatedBy: me.uid });
+          m.scholars = now;
+        }
+        const kept = new Set(list.map(x => x.photo).filter(Boolean));
+        await Promise.all(before.filter(x => x.photo && !kept.has(x.photo)).map(x => fs.deleteDoc(ref("photos", x.photo)).catch(() => {})));
+        MH.toast("Saved"); draw(); published();
       });
     };
   }

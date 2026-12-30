@@ -92,11 +92,10 @@ service cloud.firestore {
         && optList(d, "features", 30) && optStr(d, "method", 20) && optBool(d, "verified")
         && optBool(d, "published") && optBool(d, "managed")
         && optMap(d, "iqamah") && optList(d, "jumuah", 6)
-        && optStr(d, "story", 3000) && optList(d, "scholars", 30) && validScholars(d);
+        && optStr(d, "story", 3000);
     }
     // About page people (stored as `scholars` for history): up to 30 of { name, role, bio, url, book, group, photo },
     // where group is scholar (or none), visiting, staff, board or volunteer, and photo names a doc in photos/.
-    // Rules can't loop over a list, so each possible position is checked in turn.
     function validScholar(x) {
       return x is map && x.keys().hasOnly(["name", "role", "bio", "url", "book", "visiting", "group", "photo"])
         && str(x.name, 1, 100) && optStr(x, "role", 80) && optStr(x, "bio", 600)
@@ -106,24 +105,26 @@ service cloud.firestore {
         && (!("group" in x) || x.group in ["scholar", "visiting", "staff", "board", "volunteer"])
         && (!("photo" in x) || (str(x.photo, 1, 60) && x.photo.matches("^[a-z0-9-]+$")));
     }
-    function scholarAt(d, i) { return d.scholars.size() <= i || validScholar(d.scholars[i]); }
-    function validScholars(d) {
-      return !("scholars" in d) || (scholarAt(d, 0) && scholarAt(d, 1) && scholarAt(d, 2) && scholarAt(d, 3) && scholarAt(d, 4)
-        && scholarAt(d, 5) && scholarAt(d, 6) && scholarAt(d, 7) && scholarAt(d, 8) && scholarAt(d, 9)
-        && scholarAt(d, 10) && scholarAt(d, 11) && scholarAt(d, 12) && scholarAt(d, 13) && scholarAt(d, 14)
-        && scholarAt(d, 15) && scholarAt(d, 16) && scholarAt(d, 17) && scholarAt(d, 18) && scholarAt(d, 19)
-        && scholarAt(d, 20) && scholarAt(d, 21) && scholarAt(d, 22) && scholarAt(d, 23) && scholarAt(d, 24)
-        && scholarAt(d, 25) && scholarAt(d, 26) && scholarAt(d, 27) && scholarAt(d, 28) && scholarAt(d, 29));
+    // Rules can't loop over a list, and one save may only use 1,000 steps, too few to check 30 people. So only people who
+    // are new or edited are checked, at most 2 per save (the dashboard saves more in turns: PEOPLE_PER_SAVE in admin.html).
+    // Everyone already in the list passed this check when they were added.
+    function validPeople(d) {
+      let list = d.get("scholars", []);
+      let fresh = list.removeAll(resource.data.get("scholars", []));
+      return list is list && list.size() <= 30 && fresh.size() <= 2
+        && (fresh.size() <= 0 || validScholar(fresh[0])) && (fresh.size() <= 1 || validScholar(fresh[1]));
     }
+    // A save that only changes the people skips the other fields, which leaves enough steps to check them.
+    function onlyPeople() { return changed().hasOnly(["scholars", "updated", "updatedBy"]); }
 
     match /mosques/{m} {
       allow read: if true;
       allow create, delete: if can("mosques");
       // Owners edit the profile; editors only the times.
-      allow update: if validMosque(request.resource.data) && (
+      allow update: if (onlyPeople() || validMosque(request.resource.data)) && validPeople(request.resource.data) && (
         can("mosques")
-        || (isOwner(m) && changed().hasOnly(profileKeys()) && !changed().hasAny(["published", "managed", "verified"]))
-        || (isMember(m) && changed().hasOnly(["iqamah", "jumuah", "updated", "updatedBy"])));
+        || (isMember(m) && (changed().hasOnly(["iqamah", "jumuah", "updated", "updatedBy"])
+          || (get(memberDoc(m)).data.role == "owner" && !changed().hasAny(["published", "managed", "verified"])))));
 
       // Team. People join by claiming an invite sent to their verified email.
       match /members/{uid} {
