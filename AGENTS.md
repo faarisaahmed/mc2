@@ -25,7 +25,8 @@ python3 -m http.server 8000     # then open http://localhost:8000
 ```
 
 Always use a local server, not `file://` (geolocation, `fetch`, and i18n need `http://`).
-There is no test suite. Verify changes by loading the affected pages in a browser and checking:
+Run `node --test` from the repo root (Node 22+, nothing to install): it checks prayer times, calendar files, the planner and settings.
+It doesn't open pages, so also load the affected pages in a browser and check:
 
 - No errors in the browser console
 - Light **and** dark mode
