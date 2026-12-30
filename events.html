@@ -150,7 +150,7 @@
     $("vol-only").checked = state.volunteer;
     $("vol-only").onchange = e => { state.volunteer = e.target.checked; render(); };
     MH.bindEventMenus($("list"), key => current.find(x => x.key === key));
-    $("ics").onclick = () => { MH.download("worshiply-events.ics", MH.icsFor(current), "text/calendar"); MH.toast(`${current.length} events downloaded`); };
+    $("ics").onclick = () => MH.saveCalendar("worshiply-events.ics", current, `${current.length} events downloaded`);
     MH.onPrefs(render);
     render();
   });

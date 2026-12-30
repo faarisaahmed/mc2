@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key><string>en</string>
+	<key>CFBundleDisplayName</key><string>Worshiply</string>
+	<key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+	<key>CFBundleName</key><string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>CFBundleURLTypes</key>
+	<array><dict>
+		<key>CFBundleURLName</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+		<key>CFBundleURLSchemes</key><array><string>worshiply</string></array>
+	</dict></array>
+	<key>LSRequiresIPhoneOS</key><true/>
+	<key>LSApplicationCategoryType</key><string>public.app-category.lifestyle</string>
+	<key>ITSAppUsesNonExemptEncryption</key><false/>
+	<key>WKAppBoundDomains</key>
+	<array><string>worshiply.pages.dev</string><string>worshiply.app</string></array>
+	<key>NSAppTransportSecurity</key>
+	<dict><key>NSAllowsLocalNetworking</key><true/></dict>
+	<key>NSLocationWhenInUseUsageDescription</key><string>Worshiply uses your location to work out prayer times and the direction of the Qibla, and to find mosques near you.</string>
+	<key>NSCalendarsWriteOnlyAccessUsageDescription</key><string>Worshiply adds the events and plans you choose to your calendar.</string>
+	<key>NSCalendarsUsageDescription</key><string>Worshiply adds the events and plans you choose to your calendar.</string>
+	<key>NSCameraUsageDescription</key><string>Lets mosque teams take a photo to add to their Worshiply page.</string>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array><string>app.worshiply.refresh</string></array>
+	<key>UIBackgroundModes</key>
+	<array><string>fetch</string></array>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key><false/>
+		<key>UISceneConfigurations</key>
+		<dict><key>UIWindowSceneSessionRoleApplication</key>
+			<array><dict>
+				<key>UISceneConfigurationName</key><string>Main</string>
+				<key>UISceneDelegateClassName</key><string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+			</dict></array>
+		</dict>
+	</dict>
+	<key>UIApplicationShortcutItems</key>
+	<array>
+		<dict><key>UIApplicationShortcutItemType</key><string>prayer.html</string><key>UIApplicationShortcutItemTitle</key><string>Prayer times</string><key>UIApplicationShortcutItemIconSymbolName</key><string>clock</string></dict>
+		<dict><key>UIApplicationShortcutItemType</key><string>qibla.html</string><key>UIApplicationShortcutItemTitle</key><string>Qibla</string><key>UIApplicationShortcutItemIconSymbolName</key><string>safari</string></dict>
+		<dict><key>UIApplicationShortcutItemType</key><string>planner.html</string><key>UIApplicationShortcutItemTitle</key><string>AI Planner</string><key>UIApplicationShortcutItemIconSymbolName</key><string>sun.max</string></dict>
+	</array>
+	<key>UILaunchScreen</key>
+	<dict><key>UIColorName</key><string>Brand</string><key>UIImageName</key><string>LaunchLogo</string></dict>
+	<key>UISupportedInterfaceOrientations</key>
+	<array><string>UIInterfaceOrientationPortrait</string></array>
+</dict>
+</plist>

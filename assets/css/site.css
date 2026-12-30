@@ -84,6 +84,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 /* ---------- Global nav ---------- */
 .gnav{position:sticky;top:0;z-index:50;background:var(--nav);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px)}
+.in-app .gnav{background:var(--green-deep)}   /* iPhone app: one colour with the strip behind the clock */
 .gnav .wrap{display:flex;align-items:center;gap:6px;height:46px}
 .gnav .logo{display:flex;align-items:center;min-height:44px;gap:8px;color:#fff;font-weight:700;letter-spacing:-.01em;font-size:1rem;margin-inline-end:auto;white-space:nowrap}
 @media (hover:hover){.gnav .logo:hover{text-decoration:none}}
@@ -118,7 +119,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   .tabbar [aria-current="page"],.tabbar .here,.tabbar [aria-expanded="true"]{color:var(--accent)}
   .tabbar [aria-current="page"] svg,.tabbar .here svg{background:var(--soft-green);box-shadow:0 0 0 5px var(--soft-green);border-radius:8px}
   body{padding-bottom:calc(65px + env(safe-area-inset-bottom,0px))}
-  .toast{bottom:84px}
+  body .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 }
 /* The menu: the same big icons as the home page, then a short list. */
 .menu-sheet{position:fixed;inset:46px 0 0 0;z-index:55;background:var(--bg);overflow:auto;padding:22px 0 32px;outline:none}

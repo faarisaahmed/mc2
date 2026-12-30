@@ -1,3 +1,7 @@
 # Playwright MCP browser session files (snapshots, logs, scraped data)
 .playwright-mcp/
 firebase-debug.log
+# Xcode's personal and build files
+xcuserdata/
+ios/build/
+.DS_Store

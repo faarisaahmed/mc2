@@ -105,7 +105,7 @@ The demo is built around the **[Muslim Center of Greater Princeton (MCGP)](https
 |---|---|
 | **Prayer times** | Fajr, Sunrise, Dhuhr, Asr, Maghrib, and Isha for any location, with a live countdown, a monthly timetable, printing, and optional adhan notifications. |
 | **School of thought** | Hanafi by default (Asr when shadow = 2×), or Shafi'i, Maliki, and Hanbali (shadow = 1×). Seven Fajr and Isha methods: ISNA, MWL, Egypt, Umm al-Qura, Karachi, Tehran, and Jafari. |
-| **Qibla finder** | Great-circle bearing to the Kaaba and a live phone compass (iOS and Android) that says "turn left" or "turn right", and vibrates when you face the Qibla (Android; iPhones don't allow vibration from websites). Shows the distance to Makkah. |
+| **Qibla finder** | Great-circle bearing to the Kaaba and a live phone compass (iOS and Android) that says "turn left" or "turn right", and vibrates when you face the Qibla (Android and the iPhone app; iPhones don't allow vibration from websites). Shows the distance to Makkah. |
 | **Events** | Adults, Teens, and Kids tabs (from the team's original sketch), plus Young adults and Seniors. Interest filters, a "Best for me" ranking, search, and `.ics` export. |
 | **AI Planner** | Pick a day, tap what you're doing (work, doctor, family), and set the time with big plus and minus buttons, or type it. Every prayer is placed in its valid window, Jumu'ah included, and matching events are suggested. If the day isn't working, "I'm tired", "It's too much" or your own words get a suggested change to accept or refuse. A day can repeat weekly, print, or go to a phone's calendar. |
 | **Chat** | Rooms for everyone, questions for the imam, events and rides, youth, sisters and volunteers. Opens read-only; writing takes a deliberate tap and a "Send this message?" step. Every message is checked for links, contact details, scams, insults and spam first. |
@@ -183,6 +183,7 @@ The team asked for a demo that needs no paid keys. Here is exactly what is real.
 | For mosques page, privacy policy, terms | **Real.** `join.html` explains what a mosque gets, how joining works and pricing (free during early access), then holds the application form. `privacy.html` and `terms.html` are linked from the footer and the Account page; update them when what we store changes. |
 | Add your mosque | **Real.** Applications are sent to the Worshiply team (Firebase Firestore) for review. A copy stays in your browser so the mosque shows on your map as "pending", and you can withdraw it. |
 | Install as an app | **Real.** Phones and computers can install Worshiply from the browser. After one visit, every page except the map opens offline. Adhan reminders still need the app open. |
+| iPhone app | **Built, not on TestFlight yet** ([`ios/`](ios/README.md)). The same site, plus adhan reminders with the app closed, widgets, a true-north compass and the iPhone calendar. |
 
 ## Run it locally
 
@@ -259,6 +260,7 @@ after: "isha", mins: 60          // starts ~20 min after Isha, lasts 60 min; add
 ├── account.html          Sign in, synced settings, notifications, your sign-ups
 ├── admin.html            Team and mosque dashboards (role-based)
 ├── firestore.rules       Database security rules: who can read and write what
+├── ios/                  The iPhone app (Swift), see ios/README.md
 ├── manifest.webmanifest  App name, icons and shortcuts for installing
 ├── sw.js                 Service worker: saves the site's files so pages open offline
 ├── assets/
@@ -306,7 +308,7 @@ The visitor-facing version is [privacy.html](privacy.html); keep the two in step
 2. **Mosque dashboard.** Done: iqamah and Jumu'ah times, events, announcements, sign-ups, and team roles. Next: emailed invites, and push notifications that arrive with the app closed.
 3. **Real chat.** A moderated backend with sign-in, reporting, and imam-verified answers.
 4. **Real payments.** Connect each mosque's own provider (Stripe, PayPal, LaunchGood).
-5. **Installable app.** Done: installable, with offline prayer times. Next: adhan reminders that work with the app closed, then Play Store and App Store versions.
+5. **Installable app.** Done: installable, with offline prayer times. The iPhone app with closed-app adhan reminders is built ([`ios/`](ios/README.md)). Next: TestFlight, then the App Store and an Android version.
 
 ## Team
 

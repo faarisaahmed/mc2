@@ -194,7 +194,7 @@
     };
     $("dl").onclick = () => {
       const evs = plan.items.filter(i => i.kind !== "free" && i.kind !== "wake").map((i, n) => ({ key: "plan" + n + MH.ymd(day), title: i.label, start: i.start, end: i.end, place: i.place || "", desc: i.why || "" }));
-      MH.download(`my-day-${MH.ymd(day)}.ics`, MH.icsFor(evs), "text/calendar"); MH.toast("Open the file to add it to your calendar");
+      MH.saveCalendar(`my-day-${MH.ymd(day)}.ics`, evs, "Open the file to add it to your calendar");
     };
     if ($("clear")) $("clear").onclick = () => { if (confirm("Remove everything you added to this day?")) { const w = MH.store.get("weekly", {}); delete w[day.getDay()]; MH.store.set("weekly", w); saveDay({ items: [] }); } };
     drawIdeas();

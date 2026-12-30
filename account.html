@@ -35,7 +35,7 @@
 
       <div class="panel" id="notifications">
         <h2 class="panel-h">${bell} Notifications</h2>
-        <p class="small muted" style="margin:0 0 14px">Adhan reminders work while Worshiply is open, or installed as an app and running in the background. They're saved on this device.</p>
+        <p class="small muted" id="n-how" style="margin:0 0 14px">Adhan reminders work while Worshiply is open, or installed as an app and running in the background. They're saved on this device.</p>
         <div class="setting-row">
           <div><strong>Adhan reminders</strong><div class="small muted" id="n-status"></div></div>
           <button class="btn sm" id="n-toggle" type="button" aria-pressed="false">Turn on</button>
@@ -89,7 +89,7 @@
     return `<div class="panel">
       <h2 class="panel-h" style="margin-bottom:6px">${MH.icon("user")} ${mode === "create" ? "Create your account" : mode === "reset" ? "Reset your password" : "Sign in"}</h2>
       <p class="muted" style="margin:0 0 18px">${safeNext ? "Sign in to sign up for events and volunteer. " : ""}An account keeps your settings on every device and lets you sign up for events. Mosque admins sign in here too.</p>
-      ${mode !== "reset" ? `<button class="btn block ghost" id="g" type="button">${GOOGLE} Continue with Google</button>
+      ${mode !== "reset" && !MH.app ? `<button class="btn block ghost" id="g" type="button">${GOOGLE} Continue with Google</button>
       <p class="or"><span>or with email</span></p>` : ""}
       <form id="f" novalidate>
         ${mode === "create" ? `<div class="field"><label for="f-name">Your name</label><input id="f-name" type="text" autocomplete="name" required></div>` : ""}
@@ -266,7 +266,7 @@
     $("n-toggle").textContent = on ? "Turn off" : "Turn on"; $("n-toggle").setAttribute("aria-pressed", on);
     $("n-toggle").classList.toggle("ghost", on);
     $("n-status").textContent = !("Notification" in window) ? (isIOS() ? "On iPhone, add Worshiply to your Home Screen first (see Get the app below)." : "This browser can't show notifications.")
-      : blocked ? "Notifications are blocked for this site. Allow them in your browser or phone settings." : on ? "On" : "Off";
+      : blocked ? MH.app ? "Notifications are blocked. Allow them for Worshiply in your iPhone's Settings." : "Notifications are blocked for this site. Allow them in your browser or phone settings." : on ? "On" : "Off";
     $("n-more").hidden = !on;
     $("n-prayers").innerHTML = ALL.map(id => { const p = MH.PRAYERS.find(x => x.id === id); return `<button type="button" class="chip" data-p="${id}" aria-pressed="${which.includes(id)}">${p.t}</button>`; }).join("");
     document.querySelectorAll("#n-when button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === before));
@@ -279,12 +279,13 @@
   const saved = () => { if (MH.store.get("account", null)) MH_DB.pushPrefs().catch(() => {}); };
 
   function bindNotify() {
+    if (MH.app) $("n-how").textContent = "Adhan reminders arrive even when the app is closed. They're saved on this phone.";
     $("n-toggle").onclick = async () => {
       if (MH.store.get("notify", false) && MH.canNotify()) { MH.store.set("notify", false); drawNotify(); return MH.toast("Reminders are off."); }
       if (!("Notification" in window)) return MH.toast(isIOS() ? "On iPhone, add Worshiply to your Home Screen first, then open it from there." : "This browser can't show notifications.");
       const perm = await Notification.requestPermission();
       MH.store.set("notify", perm === "granted"); drawNotify(); MH.checkReminders();
-      MH.toast(perm === "granted" ? "Reminders are on." : "Notifications are blocked. Allow them in your browser settings.");
+      MH.toast(perm === "granted" ? "Reminders are on." : `Notifications are blocked. Allow them in your ${MH.app ? "iPhone's" : "browser"} settings.`);
     };
     $("n-prayers").onclick = ev => {
       const b = ev.target.closest("[data-p]"); if (!b) return;

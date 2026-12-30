@@ -28,6 +28,9 @@
     mosque: null,          // whose iqamah times to show: null = nearest Worshiply mosque, "none" = off, or a mosque id
     onboarded: false
   };
+  // Set by the iPhone app (ios/Worshiply/bridge.js); null in a browser.
+  const APP = window.WorshiplyApp || null;
+  if (APP) document.documentElement.classList.add("in-app");
   // One-time upgrades for saved prefs. PREFS_MIGRATIONS[n] turns version n into n + 1, so each
   // step runs once per visitor. To change stored prefs: add step PREFS_VERSION, then bump PREFS_VERSION.
   // Never rewrite an old step, and never reset a setting the visitor may have chosen.
@@ -474,6 +477,16 @@
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
 
+  // Adds events to the person's own calendar: straight into the phone's calendar in the iPhone app, a file elsewhere.
+  function saveCalendar(name, list, done) {
+    if (!APP) { download(name, icsFor(list), "text/calendar"); return toast(done); }
+    APP.send("calendar", { events: list.map(e => ({ title: e.title, place: e.place || "", notes: e.desc || "", start: e.start.getTime() / 1000, end: e.end.getTime() / 1000 })) }).then(r => {
+      if (r === "saved") toast("Added to your calendar");
+      else if (r === "denied") toast("Allow calendars for Worshiply in your iPhone's Settings first.");
+      else if (r === "failed") toast("Couldn't add that to your calendar.");
+    }, () => toast("Couldn't open your calendar."));
+  }
+
   // "Add to calendar" and "Share" menus for one event card. `extra` is more HTML placed after the two
   // buttons (e.g. a "Plan my day" link). Wire a list of these up once with bindEventMenus.
   function eventActions(e, extra) {
@@ -485,7 +498,7 @@
       ${extra || ""}
       <div class="pop-menu" id="cal-${k}" role="group" aria-label="Add to calendar" hidden>
         <a href="${esc(l.google)}" target="_blank" rel="noopener">${icon("globe")} Google Calendar</a>
-        <button type="button" data-ics="${k}">${icon("calendar")} Apple, Outlook and others (.ics file)</button>
+        <button type="button" data-ics="${k}">${icon("calendar")} ${APP ? "My iPhone calendar" : "Apple, Outlook and others (.ics file)"}</button>
       </div>
       <div class="pop-menu" id="share-${k}" role="group" aria-label="Share" hidden>
         <a href="${esc(l.whatsapp)}" target="_blank" rel="noopener">${icon("chat")} WhatsApp</a>
@@ -537,7 +550,7 @@
       const e = find(b.dataset.ics || b.dataset.copy || b.dataset.share);
       closeMenus();
       if (!e) return;   // a plain link (Google Calendar, WhatsApp) opens by itself
-      if (b.dataset.ics) { download(e.id + ".ics", icsFor([e]), "text/calendar"); toast("Calendar file downloaded"); }
+      if (b.dataset.ics) saveCalendar(e.id + ".ics", [e], "Calendar file downloaded");
       else if (b.dataset.copy) {
         const url = eventLinks(e).url;
         (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toast("Link copied"), () => window.prompt("Copy this link:", url));
@@ -764,7 +777,8 @@
   // Early-access feedback (the users questionnaire, a Google Form). Linked from the menu and the footer on every page.
   const FEEDBACK = "https://forms.gle/wDNX4bUSS5LfVQRZ8";
   function renderChrome() {
-    const here = location.pathname.split("/").pop() || "index.html";
+    // Cloudflare shows /prayer.html as /prayer until the saved copy takes over.
+    const file = location.pathname.split("/").pop(), here = !file ? "index.html" : file.includes(".") ? file : file + ".html";
     const section = NAV.find(g => g.pages.some(p => p[0] === here) || (g.also || []).includes(here));
     const header = document.createElement("header");
     header.className = "gnav";
@@ -924,6 +938,7 @@
   async function showNotification(title, body, tag) {
     const opts = { body, icon: "assets/img/icon-192.png", badge: "assets/img/icon-192.png", tag: tag || "masjidhub" };
     try {
+      if (APP) return void new Notification(title, opts);
       // Android Chrome and installed apps only allow notifications through the service worker.
       const reg = "serviceWorker" in navigator && await navigator.serviceWorker.getRegistration();
       if (reg) return await reg.showNotification(title, opts);
@@ -933,6 +948,7 @@
   const canNotify = () => "Notification" in window && Notification.permission === "granted";
   const REMIND_WINDOW = 5 * 60000;   // phones slow timers in the background, so allow a few minutes' delay
   function checkReminders() {
+    if (APP) return;   // the iPhone app gives reminders to the phone itself (app.js)
     if (!store.get("notify", false) || !canNotify()) return;
     const now = new Date(), t = todayTimes(now), before = store.get("notify-before", 0);
     const which = store.get("notify-prayers", ["fajr", "dhuhr", "asr", "maghrib", "isha"]);
@@ -990,7 +1006,7 @@
         <p class="intro">This sets your prayer times and shows the mosques closest to you.</p>
         <div class="loc-now" id="sh-locnow">${icon("pin")}<span>Prayer times for <strong id="sh-locname">${esc(draft.loc.name)}</strong></span></div>
         <button class="btn block" type="button" id="sh-gps" style="margin-top:16px">${icon("locate")} Find me automatically</button>
-        <p class="hint" style="margin:8px 0 0;text-align:center">Your browser will ask to share your location. Tap <strong>Allow</strong>.</p>
+        <p class="hint" style="margin:8px 0 0;text-align:center">Your ${APP ? "iPhone" : "browser"} will ask to share your location. Tap <strong>Allow</strong>.</p>
         <div class="or">or type it in</div>
         <div class="search-box">${icon("search")}<input type="search" id="sh-q" placeholder="City or zip code, like Princeton or 08550" aria-label="Type your city or zip code" autocomplete="off" enterkeyhint="search"></div>
         <p class="hint" id="sh-status" aria-live="polite" style="margin:8px 2px 0;min-height:1.2em"></p>
@@ -1154,12 +1170,13 @@
     hijri, fmtHijri, HIJRI_MONTHS, ISLAMIC_DAYS, islamicDay, upcomingIslamicDays,
     uiLocale, fmtTime, fmtTimeHtml, tzName, tzNote, fmtDate, fmtCountdown, ymd, parseYmd, esc,
     locate, searchPlace, allMosques, myMosque, mosqueTimes, iqamahAt, hasIqamah, jumuahAt,
-    occurrences, matchScore, fitsAge, fitsAudience, isVolunteer, ageLabel, audienceLabel, interestName, icsFor, eventLinks, eventActions, bindEventMenus, download,
+    occurrences, matchScore, fitsAge, fitsAudience, isVolunteer, ageLabel, audienceLabel, interestName, icsFor, eventLinks, eventActions, bindEventMenus, download, saveCalendar, app: APP,
     openSettings, toast, icon, LOGO, MAIN, mainGrid, installCard, redraw, rsvpKey, showNotification, canNotify, checkReminders
   };
 
   document.addEventListener("DOMContentLoaded", () => {
     renderChrome(); applyLang();
+    if (APP) { const s = document.createElement("script"); s.src = "assets/js/app.js"; document.head.append(s); }
     // Show the page once every DOMContentLoaded handler (this one, then the page's own) has run.
     setTimeout(() => document.documentElement.classList.remove("mh-booting"), 0);
   });

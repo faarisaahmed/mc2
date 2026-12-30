@@ -45,6 +45,8 @@ There is no test suite. Verify changes by loading the affected pages in a browse
 | `assets/css/site.css` | All styles. Design tokens at the top |
 | `assets/i18n/<lang>.json` | Translations: maps English text to translated text (see i18n below) |
 | `docs/readme/` | README images only |
+| `ios/` | The iPhone app (Swift, no third-party code): a full-screen view of the live site plus reminders, widgets, compass and calendar. See `ios/README.md` |
+| `assets/js/app.js` | Loaded by `core.js` only inside the iPhone app: hands the phone prayer times for reminders and widgets. Pages check `MH.app` |
 | `manifest.webmanifest` | App name, icons, colours and shortcuts for installing the site as an app |
 | `sw.js` | Service worker: saves the site's own files so pages open offline. Add new pages or scripts to `SHELL` and bump `VERSION` |
 
@@ -74,6 +76,7 @@ Claude runs only in `server/assistant.js`, behind daily limits; the assistant ca
 - Do not add new third-party libraries or CDNs without asking. Approved today: Leaflet 1.9.4 on `map.html`, and the
   Firebase JS SDK (13.1.0, from www.gstatic.com), loaded only through `assets/js/db.js`.
 - Write modern vanilla JS that runs directly in current browsers. No TypeScript, no JSX.
+- The iPhone app shows the live site, so every push to `main` changes it too. Never add prayer maths in Swift: it comes from `core.js`.
 - Reuse helpers in `core.js` (icons, nav, settings, prayer math) instead of duplicating them per page.
 
 ### Content and data

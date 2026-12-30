@@ -72,7 +72,7 @@
         </div>
         <div class="panel">
           <h3 style="margin:0 0 4px;font-size:1.2rem">Adhan reminders</h3>
-          <p class="small muted" style="margin:0 0 12px">Get a notification at each prayer time while Worshiply is open. Choose which prayers on your <a href="account.html#notifications">Account</a> page.</p>
+          <p class="small muted" style="margin:0 0 12px">Get a notification at each prayer time<span id="n-open"> while Worshiply is open</span>. Choose which prayers on your <a href="account.html#notifications">Account</a> page.</p>
           <button class="btn sm" id="notify" aria-pressed="false">Turn on reminders</button>
         </div>
         <div class="panel">
@@ -202,6 +202,7 @@
     $("prev-m").onclick = () => { monthOff--; renderMonth(); };
     $("next-m").onclick = () => { monthOff++; renderMonth(); };
     $("print").onclick = () => window.print();
+    if (MH.app) $("n-open").textContent = ", even when the app is closed";
     renderNotify();
     $("notify").onclick = async () => {
       if (notifyOn) { notifyOn = false; MH.store.set("notify", false); renderNotify(); return MH.toast("Reminders are off."); }
@@ -210,7 +211,7 @@
       const perm = await Notification.requestPermission();
       notifyOn = perm === "granted";
       MH.store.set("notify", notifyOn); renderNotify(); MH.checkReminders();
-      MH.toast(notifyOn ? "You'll be reminded at each prayer while Worshiply is open." : "Notifications are blocked. Allow them in your browser settings.");
+      MH.toast(notifyOn ? `You'll be reminded at each prayer${MH.app ? "" : " while Worshiply is open"}.` : `Notifications are blocked. Allow them in your ${MH.app ? "iPhone's" : "browser"} settings.`);
     };
   });
 })();
