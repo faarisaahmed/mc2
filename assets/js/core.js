@@ -335,8 +335,9 @@
       .map(m => ({ m, km: distanceKm(prefs.loc, m) })).filter(x => x.km <= NEAR_KM).sort((a, b) => a.km - b.km)[0];
     return near ? near.m : null;
   }
-  // Adhan times at the mosque itself, with its own calculation method if it set one.
-  function mosqueTimes(m, date) { return prayerTimes(date || new Date(), m.lat, m.lng, Object.assign({}, prefs, m.method ? { method: m.method } : {})); }
+  // Adhan times at the mosque itself, worked out the way its dashboard shows them (drawTimes in admin.html). The
+  // visitor's own method and Asr school must not change these, or people would see different iqamah times for one mosque.
+  function mosqueTimes(m, date) { return prayerTimes(date || new Date(), m.lat, m.lng, { method: m.method || "ISNA", asr: "standard" }); }
   // iqamah values: "HH:MM", or "+N" minutes after the mosque's adhan. Returns a Date, or null if not set.
   function iqamahAt(m, prayerId, date) {
     const v = m && (m.iqamah || {})[prayerId]; if (!v) return null;
