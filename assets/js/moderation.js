@@ -6,17 +6,18 @@
   "use strict";
   // Undo common disguises ("fr33 m0ney", "s-c-a-m", accents, zero-width characters) before looking at words.
   const SWAP = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s", "!": "i" };
-  const clean = s => s.normalize("NFKD").replace(/[\u0300-\u036f\u200b-\u200f\u2060\ufeff]/g, "").toLowerCase();
+  const clean = s => s.normalize("NFKD").replace(/[\u0300-\u036f\u200b-\u200f\u2060\ufeff]/g, "").replace(/[\u2018\u2019]/g, "'").toLowerCase();
   const plain = s => clean(s).replace(/[a-z0-9@$!]*[a-z][a-z0-9@$!]*/g, w => w.replace(/[013457@$]|!(?=[a-z])/g, c => SWAP[c]))
     .replace(/\b(?:[a-z][\s.*_-]){2,}[a-z]\b/g, w => w.replace(/[^a-z]/g, "")).replace(/([a-z])\1{2,}/g, "$1");
 
-  const LINK = /\b(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]+\s?(?:\.|\(dot\)|\sdot\s)\s?(?:com|net|org|info|biz|io|co|me|ly|xyz|top|link|shop|site|online|ru|gg|app|tv)\b/i;
+  // "there. Me and my brother" is a new sentence, not a web address, so a space after the dot only counts before com, net or org.
+  const LINK = /\b(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]+\s?\.\s(?:com|net|org)\b|\b[a-z0-9-]+\s?(?:\.|\(dot\)\s?|\sdot\s)(?:com|net|org|info|biz|io|co|me|ly|xyz|top|link|shop|site|online|ru|gg|app|tv)\b/i;
   const EMAIL = /[^\s@]+\s?@\s?[^\s@]+\.[a-z]{2,}/i;
   const PHONE = /(?:\+?\d[\s().-]*){9,}\d/;
   const ID_NUMBER = /\b\d{3}-\d{2}-\d{4}\b|\b(?:\d[ -]?){15,16}\b/;
-  const SCAM = /\b(gift ?cards?|(?:buy|invest in|trade|trading|sell|mine|earn) (?:\w+ )?(?:crypto|bitcoin|forex)|(?:crypto|bitcoin|forex) (?:trading|investment|profits?|signals?)|investment opportunity|double your money|wire (?:me|money|transfer)|western union|cash ?app|venmo me|zelle me|free money|click here|act now|you(?:'ve| have)? won|loan offer|work from home|onlyfans|telegram me|whats ?app me|dm me|promo code)\b/;
+  const SCAM = /\b(gift ?cards?|(?:buy|invest in|trade|trading|sell|mine|earn) (?:\w+ )?(?:crypto|bitcoin|forex)|(?:crypto|bitcoin|forex) (?:trading|investment|profits?|signals?)|investment opportunity|double your money|wire (?:me|money|transfer)|western union|cash ?app|venmo me|zelle me|free money|click here|act now|you(?:'ve| have)? won (?:an? |the |our )?(?:\w+ )?(?:prize|gift|lottery|giveaway|jackpot|cash|money|iphone|\$ ?\d+|\d[\d,]* ?(?:dollars|usd))|loan offer|work from home (?:jobs?|opportunit\w+|and (?:earn|make))|(?:earn|make money|get paid|hiring)\b[^.!?]{0,40}\bwork from home|onlyfans|telegram me|whats ?app me|dm me|promo code)\b/;
   const RUDE = /\b(f+u+c+k\w*|shit\w*|bitch\w*|asshole|bastard|cunt|dick(?:head)?|whore|slut|retard(?:ed)?|fag\w*|nigg\w*|stfu|kys)\b/;
-  const HARSH = /\b(shut up|you(?:'re| are) (?:an? )?(?:idiot|stupid|dumb|moron|loser|kafir|kaffir|munafiq|hypocrite)|i hate you|go to hell|i(?:'ll| will) (?:hurt|kill|beat) (?:you|him|her|them)|kill yourself)\b/;
+  const HARSH = /\b(shut up|you(?:'re| are) (?:(?:so|such|really|very|just) )*(?:an? )?(?:idiot|stupid|dumb|moron|loser|kafir|kaffir|munafiq|hypocrite)|i hate you|go to hell|i(?:'ll| will) (?:(?:hurt|kill) (?:you|him|her|them)|beat (?:you|him|her|them)\b(?! at\b))|kill yourself)\b/;
   const HURTING = /\b(kill(?:ing)? myself|end my life|want to die|suicid\w*|hurt(?:ing)? myself|self.?harm|no reason to live)\b/;
 
   const LIMITS = { gap: 15000, window: 600000, max: 5, length: 500 };
