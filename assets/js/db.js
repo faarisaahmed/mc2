@@ -41,6 +41,24 @@
     if (b) { b.classList.toggle("signed-in", !!u); b.setAttribute("aria-label", u ? "My account" : "Sign in"); }
   }
 
+  // For forms: writes now or fails. Firestore's ordinary writes wait for a connection without ever failing, then send
+  // later, so a form would sit on "Sending…" and a second try would send it twice. A transaction isn't kept for later.
+  // A connection that never answers counts as failed after 20 seconds. Firestore would hold every later write behind the
+  // stuck one, so that connection is then dropped and the next try gets a new one.
+  function writeNow(fn) {
+    let timer, over = false, x = null;
+    const failed = () => Object.assign(new Error("No answer from the server"), { code: "unavailable" });
+    const limit = new Promise((_, no) => { timer = setTimeout(() => {
+      over = true; no(failed());
+      if (x) { const { app } = x.db; x.fs.terminate(x.db).catch(() => {}); x.db = x.fs.getFirestore(app); }
+    }, 20000); });
+    const work = load().then(async loaded => {
+      x = loaded; await firstUser;
+      return x.fs.runTransaction(x.db, async t => { if (over) throw failed(); return fn(t, x); }, { maxAttempts: 1 });
+    });
+    return Promise.race([work, limit]).finally(() => clearTimeout(timer));
+  }
+
   /* ---------- Signing in ---------- */
   const MESSAGES = {
     "auth/operation-not-allowed": "That way of signing in isn't switched on yet. Please tell the Worshiply team.",
@@ -56,7 +74,9 @@
     "auth/network-request-failed": "You seem to be offline. Check your connection and try again.",
     "auth/unauthorized-domain": "Sign-in isn't set up for this web address yet. Please tell the Worshiply team.",
     "auth/popup-closed-by-user": "Sign-in was cancelled.",
-    "permission-denied": "You don't have permission to do that."
+    "permission-denied": "You don't have permission to do that.",
+    "unavailable": "We couldn't reach the server. Check your connection and try again.",
+    "deadline-exceeded": "We couldn't reach the server. Check your connection and try again."
   };
   function friendly(err) { return new Error(MESSAGES[err && err.code] || (err && err.message) || "Something went wrong. Please try again."); }
   const wrap = fn => async (...args) => { try { return await fn(...args); } catch (e) { throw friendly(e); } };
@@ -214,12 +234,13 @@
   }
   // Sends a request. The mosque's team approves or declines it in the dashboard.
   const requestBooking = wrap(async (b) => {
-    const { fs, db, auth } = await load();
-    await firstUser; const u = auth.currentUser;
-    if (!u) throw new Error("Please sign in first.");
-    const ref = await fs.addDoc(fs.collection(db, "mosques", b.mosque, "bookings"),
-      Object.assign({}, b, { uid: u.uid, status: "pending", created: fs.serverTimestamp() }));
-    return ref.id;
+    return writeNow((t, { fs, db, auth }) => {
+      const u = auth.currentUser;
+      if (!u) throw new Error("Please sign in first.");
+      const ref = fs.doc(fs.collection(db, "mosques", b.mosque, "bookings"));
+      t.set(ref, Object.assign({}, b, { uid: u.uid, status: "pending", created: fs.serverTimestamp() }));
+      return ref.id;
+    });
   });
   // This person's own requests, newest first.
   async function myBookings() {
@@ -295,16 +316,15 @@
 
   /* ---------- "Add your mosque" ---------- */
   // Sends a mosque application. Returns its id, which is also what lets this browser withdraw it.
-  async function addApplication(a) {
-    const { fs, db, auth } = await load();
-    await firstUser; const u = auth.currentUser;
-    const data = Object.assign({}, a, { status: "pending", submitted: fs.serverTimestamp() }, u ? { uid: u.uid } : {});
-    const ref = await fs.addDoc(fs.collection(db, "applications"), data);
-    return ref.id;
+  function addApplication(a) {
+    return writeNow((t, { fs, db, auth }) => {
+      const u = auth.currentUser, ref = fs.doc(fs.collection(db, "applications"));
+      t.set(ref, Object.assign({}, a, { status: "pending", submitted: fs.serverTimestamp() }, u ? { uid: u.uid } : {}));
+      return ref.id;
+    });
   }
-  async function withdrawApplication(id) {
-    const { fs, db } = await load();
-    await fs.deleteDoc(fs.doc(db, "applications", id));
+  function withdrawApplication(id) {
+    return writeNow((t, { fs, db }) => { t.delete(fs.doc(db, "applications", id)); });
   }
 
   window.MH_DB = {

@@ -68,3 +68,18 @@ test("times are right on the days the clocks change", () => {
   assert.deepEqual(blocks("work 9am to 5pm", new Date(2027, 2, 14)), ["Work 09:00-17:00"]);
   assert.deepEqual(blocks("work 9am to 5pm", new Date(2027, 10, 7)), ["Work 09:00-17:00"]);
 });
+
+test("a night shift ends the next morning", () => {
+  const spans = text => read(text).blocks.map(b => `${hm(b.start)}-${hm(b.end)} ${(b.end - b.start) / 3600000}h`);
+  for (const text of ["shift 10pm to 6am", "shift 10 to 6am", "shift 10pm to 6", "shift from 10pm until 6am"]) assert.deepEqual(spans(text), ["22:00-06:00 8h"], text);
+  assert.deepEqual(spans("work 7pm to 7am"), ["19:00-07:00 12h"]);
+  assert.deepEqual(spans("work 11:30pm to 7:30am"), ["23:30-07:30 8h"]);
+  assert.deepEqual(spans("party 8pm to midnight"), ["20:00-00:00 4h"]);
+  assert.deepEqual(spans("party 8pm to 12am"), ["20:00-00:00 4h"]);
+  assert.deepEqual(spans("trip 10pm to noon"), ["22:00-12:00 14h"]);
+});
+
+test("ordinary times still stay on the same day", () => {
+  for (const [text, want] of [["work 9 to 5", "09:00-17:00"], ["work 9-5pm", "09:00-17:00"], ["class 2-5pm", "14:00-17:00"], ["school 8 to 3", "08:00-15:00"], ["class 11 to 1", "11:00-13:00"], ["shift 12am to 6am", "00:00-06:00"], ["gym 6am to 7am", "06:00-07:00"]])
+    assert.deepEqual(blocks(text).map(b => b.split(" ").pop()), [want], text);
+});

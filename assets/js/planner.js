@@ -57,10 +57,11 @@
           let s = startTok.mins, e = endTok.mins;
           const both = tok => tok.h == null ? [tok.mins] : [(tok.h % 12) * 60 + tok.m, (tok.h % 12 + 12) * 60 + tok.m];
           // "2-5pm" -> 2pm; "9-5pm" -> 9am: the latest reading of the start that's still before the end.
-          if (!startTok.explicit && endTok.explicit && startTok.h != null) s = both(startTok).filter(x => x < e).pop() ?? s;
+          // "10 to 6am" has none, so it runs overnight: the evening reading.
+          if (!startTok.explicit && endTok.explicit && startTok.h != null) s = both(startTok).filter(x => x < e).pop() ?? both(startTok)[1];
           // "8 to 3" -> 3pm: the first reading of the end that's after the start.
           if (!endTok.explicit && endTok.h != null) e = both(endTok).find(x => x > s) ?? e + 720;
-          if (e <= s) e += 720;
+          if (e <= s) e += endTok.explicit ? 1440 : 720;   // "10pm to 6am" ends the next morning
           // People list their day in order, so "work 9-5, class 7 to 9" means 7pm.
           if (!startTok.explicit && startTok.h != null && startTok.h < 12 && lastStart != null && s < lastStart && s + 720 > lastStart) { s += 720; e += 720; }
           start = s; end = e;

@@ -31,7 +31,8 @@
     });
     events = events.filter(e => !managed.has(e.mosque))
       .concat((c && c.events || []).filter(e => managed.has(e.mosque)));
-    const today = new Date().toISOString().slice(0, 10);
+    // The visitor's own date, like the dashboard uses. The UTC date is already tomorrow on a New Jersey evening.
+    const d = new Date(), pad = n => String(n).padStart(2, "0"), today = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     const live = new Set(mosques.filter(m => m.live).map(m => m.id));
     MH_DATA.mosques = mosques;
     MH_DATA.events = events;
@@ -106,6 +107,8 @@
     return out;
   }
 
-  window.MH_CONTENT = { refresh, photos, base, get loaded() { return !!saved; } };
-  if (location.protocol.startsWith("http")) window.addEventListener("load", () => setTimeout(refresh, 50));
+  // `first` settles once the first fetch has finished, whether or not it worked or changed anything.
+  const first = location.protocol.startsWith("http")
+    ? new Promise(done => window.addEventListener("load", () => setTimeout(() => refresh().then(done), 50))) : Promise.resolve();
+  window.MH_CONTENT = { refresh, photos, base, first, get loaded() { return !!saved; } };
 })();

@@ -146,7 +146,7 @@
   }
 
   async function geocode(q) {
-    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`);
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`, { signal: AbortSignal.timeout(15000) });
     const j = await r.json();
     return j[0] ? { lat: +(+j[0].lat).toFixed(5), lng: +(+j[0].lon).toFixed(5) } : null;
   }
@@ -185,8 +185,9 @@
       if (/https?:\/\/|www\./i.test(val("name") + val("address") + val("contact"))) { $("err").textContent = "Please leave web links out of the name and address."; return; }
       $("err").textContent = "";
       $("submit").disabled = true; $("submit").textContent = "Finding it on the map…";
-      let pos = null;
-      try { pos = await geocode(val("address")); } catch (err) { /* offline */ }
+      let pos = null, offline = false;
+      try { pos = await geocode(val("address")); } catch (err) { offline = true; }
+      if (offline) { $("submit").disabled = false; $("submit").textContent = "Send"; $("err").textContent = "We couldn't look up the address. Check your connection and try again."; return; }
       if (!pos) { $("submit").disabled = false; $("submit").textContent = "Send"; $("err").textContent = "We couldn't find that address. Try adding the city and state."; $("address").focus(); return; }
       const dupe = already(val("name"), pos);
       if (dupe) {
