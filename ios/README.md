@@ -31,12 +31,17 @@ Tests: Product > Test opens the app and taps through it.
 
 ## Put it on TestFlight
 
-1. Xcode > Settings > Accounts: sign in with the Apple Developer account.
-2. Click the Worshiply project, then **Signing & Capabilities**. Choose the team for `Worshiply` and for `WorshiplyWidget`.
-   Xcode registers `app.worshiply`, `app.worshiply.widget` and the shared group `group.app.worshiply`.
-3. On appstoreconnect.apple.com: Apps > + > New App, iOS, bundle ID `app.worshiply`.
-4. In Xcode choose **Any iOS Device**, then Product > Archive > Distribute App > TestFlight.
-5. For every later upload, raise **Build** (`CURRENT_PROJECT_VERSION`) by one.
+Build 1 (version 1.0) was uploaded on 31 December 2026. For every later upload:
+
+1. Raise **Build** (`CURRENT_PROJECT_VERSION`) by one. Apple refuses a number it has already had.
+2. In Xcode choose the team under **Signing & Capabilities** for `Worshiply` and `WorshiplyWidget` (don't commit the team ID).
+3. Pick **Any iOS Device**, then Product > Archive > Distribute App > TestFlight.
+
+Already set up, only needed again for a new account: the App IDs `app.worshiply` and `app.worshiply.widget`, both ticked for the
+App Group `group.app.worshiply` on developer.apple.com (building from the command line didn't add the group by itself), and the listing on
+appstoreconnect.apple.com. If signing or a new listing suddenly fails, the account owner probably has a new Apple agreement to accept.
+
+The listing is called **Worshiply: Prayer & Mosque**, because "Worshiply" alone was taken. Under the icon it still says Worshiply.
 
 The bundle ID can't be changed once an app is uploaded.
 
