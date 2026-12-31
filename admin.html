@@ -793,20 +793,23 @@
           <button class="btn sm" type="submit">Save space</button> <button class="btn sm ghost" type="button" id="sp-cancel" hidden>Cancel</button></form>`
           : `<p class="small muted">Only owners can change the spaces.</p>`}</div>`);
 
-    // Approve, decline or cancel. Approved times go on the space's public busy list (past dates are dropped).
+    // Each space's public busy list is the times of its approved bookings from today on. The server keeps it right
+    // (updateBusyTimes in server/index.js); checking it here as well fixes any time left behind by an old cancellation.
+    // Not awaited, so a slow connection doesn't hold up the buttons below.
+    spaces.forEach(sp => {
+      const want = [...new Set(upcoming.filter(b => b.space === sp.id).map(b => `${b.date} ${b.start}-${b.end}`))].sort().slice(0, 300);
+      const have = (sp.busy || []).filter(x => x.slice(0, 10) >= today).sort();
+      sp.busy = want;
+      if (want.join() !== have.join()) fs.updateDoc(ref("spaces", sp.id), { busy: want, updated: fs.serverTimestamp() }).catch(fail);
+    });
+
+    // Approve, decline or cancel. Drawing the list again then updates the busy times.
     $("pane").querySelectorAll("[data-act]").forEach(btn => btn.onclick = () => busy(btn, async () => {
       const b = list.find(x => x.id === btn.closest("[data-b]").dataset.b), status = btn.dataset.act, reply = ($("br-" + b.id) || {}).value || "";
       if (status === "approved" && clashWith(b) && !confirm(`This overlaps ${clashWith(b).name}'s approved booking. Approve anyway?`)) return;
       const upd = { status, decided: fs.serverTimestamp(), decidedBy: me.uid };
       if (reply.trim()) upd.reply = reply.trim();
       await fs.updateDoc(ref("bookings", b.id), upd);
-      const sp = spaces.find(x => x.id === b.space);
-      if (sp) {
-        const slot = `${b.date} ${b.start}-${b.end}`;
-        let busyList = (sp.busy || []).filter(x => x.slice(0, 10) >= today && x !== slot);
-        if (status === "approved") busyList.push(slot);
-        await fs.updateDoc(ref("spaces", sp.id), { busy: busyList.sort().slice(-300), updated: fs.serverTimestamp() });
-      }
       MH.toast(status === "approved" ? "Approved" : b.status === "approved" ? "Booking cancelled" : "Declined");
       drawBookings();
     }));

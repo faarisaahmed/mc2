@@ -10,7 +10,7 @@ const { defineSecret } = require("firebase-functions/params");
 const { logger } = require("firebase-functions");
 const { initializeApp } = require("firebase-admin/app");
 const { getAuth } = require("firebase-admin/auth");
-const { getFirestore } = require("firebase-admin/firestore");
+const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const nodemailer = require("nodemailer");
 const { inviteEmail, applicationEmail, reminderEmail, changeEmail, bookingEmail } = require("./email");
 
@@ -190,6 +190,25 @@ exports.emailBookingUpdate = onDocumentUpdated({ document: "mosques/{mosque}/boo
     reply: after.reply || "", bookUrl: SITE + "book.html?id=" + encodeURIComponent(event.params.mosque), repliesToMosque: !!replyTo
   }), replyTo);
   logger.info("Sent booking update", { mosque: event.params.mosque, status: after.status });
+});
+
+/* A space's public `busy` list is the times of its approved bookings from today on. The person who booked can't write to
+   it (firestore.rules), so when a booking is approved, cancelled or deleted, by either side or with the person's whole
+   account, work the list out again from the bookings. In a transaction, so two changes at once can't undo each other. */
+exports.updateBusyTimes = onDocumentWritten({ document: "mosques/{mosque}/bookings/{id}", region: "us-central1", maxInstances: 2 }, async event => {
+  const approved = s => s.exists && s.get("status") === "approved" ? s.get("space") : null;
+  const was = approved(event.data.before), is = approved(event.data.after);
+  if (was === is) return;   // no time was taken or freed
+  const db = getFirestore(), at = "mosques/" + event.params.mosque, today = dates.todayIn("America/New_York");
+  for (const id of [was, is].filter(Boolean)) {
+    await db.runTransaction(async t => {
+      const space = await t.get(db.doc(`${at}/spaces/${id}`));
+      if (!space.exists) return;
+      const booked = await t.get(db.collection(at + "/bookings").where("space", "==", id).where("status", "==", "approved"));
+      const busy = [...new Set(booked.docs.map(d => d.data()).filter(b => b.date >= today).map(b => `${b.date} ${b.start}-${b.end}`))].sort().slice(0, 300);
+      if (busy.join() !== (space.get("busy") || []).join()) t.update(space.ref, { busy, updated: FieldValue.serverTimestamp() });
+    });
+  }
 });
 
 exports.assistant = require("./assistant").assistant;

@@ -202,7 +202,11 @@
     $("mine").querySelectorAll("[data-cancel]").forEach(b => b.onclick = async () => {
       if (!confirm("Cancel this booking request?")) return;
       b.disabled = true;
-      try { await MH_DB.cancelBooking(list.find(x => x.id === b.dataset.cancel)); MH.toast("Cancelled"); loadMine(); }
+      const r = list.find(x => x.id === b.dataset.cancel), s = m && r.mosque === m.id && spaces.find(x => x.id === r.space);
+      try {
+        await MH_DB.cancelBooking(r); MH.toast("Cancelled"); loadMine();
+        if (s) { s.busy = (s.busy || []).filter(x => x !== `${r.date} ${r.start}-${r.end}`); check(); }   // free here too, without a reload
+      }
       catch (ex) { MH.toast(ex.message); b.disabled = false; }
     });
   }
