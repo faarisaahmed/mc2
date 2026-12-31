@@ -30,14 +30,18 @@ final class AppTests: XCTestCase {
             sleep(1); shot(tab)
         }
         web.buttons["Menu"].firstMatch.tap()
-        XCTAssertTrue(web.links["Qibla"].firstMatch.waitForExistence(timeout: 5)); sleep(1); shot("menu")
-        web.links["Qibla"].firstMatch.tap()
+        // The page behind the menu has a Qibla link too, so look inside the menu.
+        let menu = web.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Menu, '")).firstMatch
+        let qibla = menu.links["Qibla"].firstMatch
+        XCTAssertTrue(qibla.waitForExistence(timeout: 5)); sleep(1); shot("menu")
+        qibla.tap()
         XCTAssertTrue(text("clockwise from true north").waitForExistence(timeout: 10)); shot("qibla")
     }
 
     func testRemindersAskAndTurnOn() {
         web.links["Prayer"].firstMatch.tap()
-        let b = button("eminders")
+        // On/off buttons count as switches on iPhone.
+        let b = web.switches.matching(NSPredicate(format: "label CONTAINS 'eminders'")).firstMatch
         XCTAssertTrue(b.waitForExistence(timeout: 10)); b.tap()
         let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]
         if allow.waitForExistence(timeout: 5) { shot("ask-notifications"); allow.tap() }
