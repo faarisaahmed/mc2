@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chat · Worshiply</title>
-<meta name="description" content="Talk to your community: ask the imam, plan carpools, and share reminders.">
+<meta name="description" content="Talk to your community: say salam, plan for events, and help out at the masjid.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Worshiply">
 <meta property="og:title" content="Chat · Worshiply">
-<meta property="og:description" content="Talk to your community: ask the imam, plan carpools, and share reminders.">
+<meta property="og:description" content="Talk to your community: say salam, plan for events, and help out at the masjid.">
 <meta property="og:image" content="https://faarisaahmed.github.io/mc2/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -33,21 +33,22 @@
     <div class="wrap">
       <div class="chat-top"><span class="w-ic"><i data-ic="chat"></i></span><div>
         <h2 class="title" style="font-size:clamp(1.7rem,4vw,2.5rem)">Chat with your community</h2>
-        <p class="lead" style="margin:4px 0 0">Pick a room to read. You only write if you choose to.</p></div></div>
-      <div class="notice" style="margin:18px 0 22px"><i data-ic="flask"></i><span><strong>Preview:</strong> the messages here are samples, and what you write stays on this device. Nobody else can see it yet.</span></div>
-      <div class="chat" id="chat">
+        <p class="lead" id="lead" style="margin:4px 0 0" hidden>Pick a room to read. You only write if you choose to.</p></div></div>
+      <div id="gate" aria-live="polite" style="margin-top:22px"><p class="muted">Loading…</p></div>
+      <div class="chat" id="chat" style="margin-top:22px" hidden>
         <nav class="channels" id="channels" aria-label="Chat rooms"></nav>
         <div class="panel room" id="room">
           <button class="link-btn all-rooms" type="button" id="back"><i data-ic="back"></i> All rooms</button>
           <h3 id="ch-title" tabindex="-1"></h3><p class="muted" id="ch-desc"></p>
-          <div class="msgs" id="msgs" role="log" aria-live="polite"></div>
+          <div class="msgs" id="msgs" role="log" aria-live="polite" tabindex="0" aria-labelledby="ch-title"></div>
+          <p class="small muted" id="muted" hidden></p>
           <div id="write"></div>
         </div>
       </div>
-      <div class="safe-row">
+      <div class="safe-row" id="safe">
         <span><i data-ic="shield"></i> Every message is checked before it's sent</span>
         <span><i data-ic="link"></i> No links or phone numbers</span>
-        <span><i data-ic="alert"></i> Anyone can report a message</span>
+        <span><i data-ic="alert"></i> Anyone can report or block</span>
       </div>
     </div>
   </section>
@@ -59,47 +60,49 @@
 <script src="assets/js/moderation.js"></script>
 <script>
 (function () {
-  const $ = id => document.getElementById(id);
+  const $ = id => document.getElementById(id), params = new URLSearchParams(location.search);
+  // The same rooms as ROOMS in server/chat.js.
   const CHANNELS = [
     { id: "general", t: "Everyone", icon: "mosque", d: "Hellos and reminders" },
-    { id: "imam", t: "Ask the Imam", icon: "book", d: "Questions for the imam" },
-    { id: "events", t: "Events and rides", icon: "car", d: "Plans and carpools" },
-    { id: "youth", t: "Youth", icon: "star", d: "Teens and young adults" },
-    { id: "sisters", t: "Sisters", icon: "flower", d: "A space for sisters" },
+    { id: "events", t: "Events and plans", icon: "calendar", d: "Who's going to what" },
     { id: "volunteer", t: "Volunteers", icon: "hand", d: "Help out at the masjid" }
   ];
-  const H = 3600000, ago = h => Date.now() - h * H;
-  const SEED = {
-    general: [{ who: "Worshiply Team", text: "Assalamu alaikum and welcome! This is a demo of the community space. Messages you write stay on this device.", at: ago(30), sample: true },
-              { who: "Community member", text: "Reminder: Family Fun Night is Saturday 4–8 PM. Bring the kids!", at: ago(5), sample: true }],
-    imam: [{ who: "Worshiply Team", text: "In the full version, MCGP's imam or scholars answer questions here, or privately through “Book a session with our scholars”. For now, book at themuslimcenter.org/book-online.", at: ago(48), sample: true }],
-    events: [{ who: "Community member", text: "Anyone driving to Family Fun Night from Plainsboro?", at: ago(6), sample: true },
-             { who: "Community member", text: "I can take 3 people, leaving at 3:30!", at: ago(5.5), sample: true }],
-    youth: [{ who: "Worshiply Team", text: "Friday Night Live for middle schoolers is 6:30–7:30 PM in MP-1. RSVP required.", at: ago(20), sample: true }],
-    sisters: [{ who: "Worshiply Team", text: "Ladies Night: Women Leaders in Islam with Dr. Dalia Fahmy, Nov 6, 6–8 PM. Sisters 12+, $10.", at: ago(26), sample: true }],
-    volunteer: [{ who: "Worshiply Team", text: "The Hunger Van always needs packers and drivers. Sign up at themuslimcenter.org/volunteer.", at: ago(40), sample: true }]
-  };
-  const asked = CHANNELS.some(c => c.id === new URLSearchParams(location.search).get("c")) && new URLSearchParams(location.search).get("c");
-  let ch = asked || "general", openedAt = 0;
+  const asked = CHANNELS.some(c => c.id === params.get("c")) && params.get("c");
+  let ch = asked || "general", openedAt = 0, me = null, list = null, stop = null, turn = 0, watching = false;
 
-  const mine = () => MH.store.get("chat", {});
-  const allMine = () => Object.values(mine()).flat().sort((a, b) => a.at - b.at);
-  const hidden = () => MH.store.get("chat-hidden", []);
+  const blocked = () => MH.store.get("chat-blocked", []);   // people this visitor doesn't want to see, on this device
   const room = () => CHANNELS.find(x => x.id === ch);
+  const mine = () => (list || []).filter(m => m.uid === me.uid);
+  const when = t => new Date(t).toLocaleString(MH.uiLocale(), Date.now() - t < 6 * 86400000 ? { weekday: "short", hour: "numeric", minute: "2-digit" } : { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
   function renderChannels() {
     $("channels").innerHTML = CHANNELS.map(c => `<button type="button" data-c="${c.id}" aria-pressed="${c.id === ch}">${MH.icon(c.icon)}<span>${c.t}<span class="d">${c.d}</span></span>${MH.icon("arrow", "go")}</button>`).join("");
   }
   function renderMsgs() {
-    const c = room(), gone = hidden();
+    const c = room(), box = $("msgs"), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80, gone = blocked();
     $("ch-title").textContent = c.t; $("ch-desc").textContent = c.d;
-    const list = (SEED[ch] || []).map((m, i) => Object.assign({ key: `${ch}-s${i}` }, m)).filter(m => !gone.includes(m.key))
-      .concat((mine()[ch] || []).map(m => Object.assign({ me: true, key: m.at }, m))).sort((a, b) => a.at - b.at);
-    $("msgs").innerHTML = list.map(m => `<div class="msg${m.me ? " mine" : ""}"><div class="who">${MH.esc(m.who)}${m.sample ? ' <span class="pill gray" style="font-size:.7rem;padding:1px 7px">sample</span>' : ""}</div>
+    const show = (list || []).filter(m => !gone.some(b => b.uid === m.uid));
+    box.innerHTML = !list ? `<p class="muted center" style="margin:auto">Loading…</p>` : show.map(m => `<div class="msg${m.uid === me.uid ? " mine" : ""}"><div class="who">${MH.esc(m.name)}${m.team ? ` <span class="pill" style="font-size:.74rem;padding:2px 9px">Worshiply team</span>` : ""}</div>
       <div>${MH.esc(m.text).replace(/\n/g, "<br>")}</div>
-      <div class="when"><span>${new Date(m.at).toLocaleString(MH.uiLocale(), { weekday: "short", hour: "numeric", minute: "2-digit" })}</span>
-      ${m.me ? `<button type="button" data-del="${m.key}">Delete</button>` : `<button type="button" data-rep="${m.key}">Report</button>`}</div></div>`).join("") || `<p class="muted center" style="margin:auto">No messages here yet.</p>`;
-    $("msgs").scrollTop = $("msgs").scrollHeight;
+      <div class="when"><span>${when(m.at)}</span>
+      ${m.uid === me.uid ? `<button type="button" data-del="${m.id}">Delete</button>` : `<button type="button" data-rep="${m.id}" aria-label="Report or block: message from ${MH.esc(m.name)}">Report</button>`}</div></div>`).join("") || `<p class="muted center" style="margin:auto">No messages here yet. Be the first to say salam.</p>`;
+    if (atEnd || !box.dataset.ch || box.dataset.ch !== ch) box.scrollTop = box.scrollHeight;
+    if (list) box.dataset.ch = ch;
+    $("muted").hidden = !gone.length;
+    $("muted").innerHTML = gone.length ? `You blocked ${gone.map(b => MH.esc(b.name)).join(", ")}. <button class="link-btn" type="button" id="unblock">Show their messages again</button>` : "";
+    if (gone.length) $("unblock").onclick = () => { MH.store.set("chat-blocked", []); renderMsgs(); };
+  }
+  async function listen() {
+    const t = ++turn; if (stop) { stop(); stop = null; }
+    list = null; renderMsgs();
+    const lost = ex => {
+      if (t === turn && ex && ex.code === "permission-denied" && params.get("team") === "1") return gate("closed");   // the team's link, opened by someone else
+      if (t === turn) { list = []; $("msgs").innerHTML = `<p class="muted center" style="margin:auto">Couldn't load the messages. Check your connection, then reload the page.</p>`; }
+    };
+    try {
+      const off = await MH_DB.chatListen(ch, l => { if (t === turn) { list = l; renderMsgs(); } }, lost);
+      if (t === turn) stop = off; else off();
+    } catch (ex) { lost(); }
   }
 
   /* Reading is the normal state: there is no text box on the page to type into by mistake. Writing takes a tap on
@@ -124,11 +127,12 @@
     // Enter makes a new line, never sends.
     $("compose").onsubmit = ev => {
       ev.preventDefault();
-      const v = $("text").value.trim(), r = MHMod.check(v, { mine: allMine(), openedAt, trap: $("website").value });
-      if (!r.ok) { $("why").textContent = r.reason; $("why").className = "why notice" + (r.code === "help" ? " green" : ""); $("text").focus(); return; }
-      confirmSend(v);
+      const v = $("text").value.trim(), trap = $("website").value, r = MHMod.check(v, { mine: mine(), openedAt, trap });
+      if (!r.ok) return refuse(r);
+      confirmSend(v, trap);
     };
   }
+  function refuse(r) { $("why").textContent = r.reason; $("why").className = "why notice" + (r.code === "help" ? " green" : ""); $("text").focus(); }
   function dialog(html) {
     const before = document.activeElement, bd = document.createElement("div");
     bd.className = "sheet-backdrop open";
@@ -145,13 +149,18 @@
     document.body.appendChild(bd);
     return { bd, close };
   }
-  function confirmSend(v) {
-    const { bd, close } = dialog(`<h2 id="dlg-t">Send this message?</h2><p class="intro">Everyone in <strong>${MH.esc(room().t)}</strong> would see it.</p>
+  function confirmSend(v, trap) {
+    const { bd, close } = dialog(`<h2 id="dlg-t">Send this message?</h2><p class="intro">Everyone in <strong>${MH.esc(room().t)}</strong> will see it, with your name.</p>
       <div class="msg mine" style="max-width:none;align-self:stretch">${MH.esc(v).replace(/\n/g, "<br>")}</div>
       <div class="actions"><button class="btn block" type="button" data-send>Yes, send it</button><button class="btn ghost block" type="button" data-x>No, go back</button></div>`);
-    bd.querySelector("[data-send]").onclick = () => {
-      const all = mine(); (all[ch] = all[ch] || []).push({ who: MH.store.get("chat-name", ""), text: v, at: Date.now() });
-      MH.store.set("chat", all); close(); readMode(); renderMsgs(); MH.toast("Sent");
+    bd.querySelector("[data-send]").onclick = async ev => {
+      const b = ev.currentTarget; b.disabled = true; b.textContent = "Sending…";
+      let r;
+      try { r = await MH_DB.chatDo("send", { room: ch, text: v, name: MH.store.get("chat-name", ""), website: trap }); }
+      catch (ex) { r = { ok: false, reason: ex.message }; }
+      close();
+      if (!r.ok) return refuse(r);   // what they wrote is still in the box
+      readMode(); $("msgs").scrollTop = $("msgs").scrollHeight; $("start").scrollIntoView({ block: "center" }); MH.toast("Sent");
     };
     bd.querySelector("[data-x]").focus();
   }
@@ -161,15 +170,13 @@
       <ul class="rules"><li>${MH.icon("smile")}<span><strong>Be kind.</strong> No arguing or backbiting.</span></li>
         <li>${MH.icon("shield")}<span><strong>Stay safe.</strong> Never share phone numbers, addresses or money details.</span></li>
         <li>${MH.icon("book")}<span><strong>Religious rulings</strong> are for the imam, in person.</span></li></ul>
-      <form id="wf" novalidate><div class="field" style="margin:18px 0 0"><label for="wn">What should we call you?</label><input type="text" id="wn" maxlength="40" autocomplete="given-name" value="${MH.esc(MH.store.get("chat-name", ""))}"></div>
-      <p id="we" role="alert" class="why"></p>
+      <form id="wf" novalidate><div class="field" style="margin:18px 0 0"><label for="wn">What should we call you?</label><input type="text" id="wn" maxlength="40" autocomplete="given-name" value="${MH.esc(MH.store.get("chat-name", "") || (me.displayName || "").split(" ")[0])}"></div>
+      <p class="small muted" style="margin:8px 0 0">Everyone in the chat sees this name.</p><p id="we" role="alert" class="why"></p>
       <div class="actions"><button class="btn block" type="submit">I agree</button><button class="btn ghost block" type="button" data-x>Just reading</button></div></form>`);
     bd.querySelector("#wn").focus();
     bd.querySelector("#wf").onsubmit = ev => {
       ev.preventDefault();
-      const n = bd.querySelector("#wn").value.trim().slice(0, 40), r = MHMod.check(n, {});
-      const err = !n ? "Please add a name." : !/\p{L}{2}/u.test(n) ? "Please use your name." : !r.ok && r.code !== "mistake" && r.code !== "caps" ? "Please choose a different name."
-        : /\b(imam|shaykh|sheikh|admin|moderator|worshiply|masjidhub)\b/i.test(n) ? "That name could be mistaken for an official account. Please use your own name." : "";
+      const n = bd.querySelector("#wn").value.trim().slice(0, 40), err = MHMod.checkName(n);
       if (err) { bd.querySelector("#we").textContent = err; return; }
       MH.store.set("chat-name", n); MH.store.set("chat-ok", true); close(); writeMode(draft || "");
     };
@@ -177,26 +184,64 @@
 
   // On phones the rooms are a page of their own: pick one, read it, go back.
   function openRoom(id, focus) {
-    ch = id; $("chat").classList.add("in-room"); renderChannels(); renderMsgs(); readMode();
+    ch = id; $("chat").classList.add("in-room"); renderChannels(); readMode(); listen();
     if (focus) { $("ch-title").focus({ preventScroll: true }); if (innerWidth <= 760) window.scrollTo(0, 0); }
   }
 
+  /* Before the chat itself: is it open, and is this someone who can read it? */
+  const GATES = {
+    closed: { icon: "chat", t: "Chat isn't open yet", d: "We'll open it once our team is ready to look after it. Until then, see what's on at the masjid.", acts: `<a class="btn" href="events.html">See events</a><a class="btn ghost" href="involved.html">Ways to help</a>` },
+    offline: { icon: "alert", t: "You seem to be offline", d: "Chat needs a connection. Check it, then try again.", acts: `<button class="btn" type="button" data-retry>Try again</button>` },
+    signin: { icon: "user", t: "Sign in to join the chat", d: "An account keeps out spam and fake messages. It's free and takes a minute. Accounts are for people 13 and older.", acts: `<a class="btn" href="account.html?next=${encodeURIComponent("community.html" + location.search)}">Sign in or create an account</a>` },
+    verify: { icon: "mail", t: "Verify your email first", d: "Open the link we emailed you, then come back here. Your Account page can send it again.", acts: `<button class="btn" type="button" data-retry>I've verified it</button><a class="btn ghost" href="account.html?next=community.html">My account</a>` }
+  };
+  function gate(name) {
+    const g = GATES[name];
+    $("chat").hidden = $("lead").hidden = true; $("safe").hidden = name === "closed" || name === "offline"; $("gate").hidden = false;
+    $("gate").innerHTML = `<div class="panel chat-gate"><span class="w-ic">${MH.icon(g.icon)}</span><h3>${g.t}</h3><p class="muted">${g.d}</p><div class="cta-row">${g.acts}</div></div>`;
+    const b = $("gate").querySelector("[data-retry]"); if (b) b.onclick = () => { b.disabled = true; start(); };
+  }
+  async function start() {
+    const state = await MH_DB.chatState(), team = params.get("team") === "1";   // the team's "Try it first" link; firestore.rules still decide
+    if (state === "offline") return gate("offline");
+    if (state === "closed" && !team) return gate("closed");
+    if (!MH.store.get("account", null)) return gate("signin");
+    try {
+      me = await MH_DB.user();
+      if (!me) return gate("signin");
+      if (!me.emailVerified) me = await MH_DB.reloadUser();
+      if (!me.emailVerified) return gate("verify");
+      // The sign-in pass must say "verified" too: one made before the email was verified doesn't.
+      if (!(await me.getIdTokenResult()).claims.email_verified) await me.getIdToken(true);
+    } catch (ex) { return gate("offline"); }
+    $("gate").hidden = true; $("chat").hidden = $("lead").hidden = $("safe").hidden = false;
+    renderChannels(); readMode();
+    if (asked) openRoom(asked); else listen();
+    if (!watching && !team) { watching = true; MH_DB.chatWatch(open => { if (!open) { turn++; if (stop) { stop(); stop = null; } gate("closed"); } }).catch(() => { watching = false; }); }
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
-    renderChannels(); renderMsgs(); readMode();
-    if (asked) openRoom(asked);
+    start();
     $("channels").onclick = ev => {
       const b = ev.target.closest("[data-c]"); if (!b) return;
       if ($("text") && $("text").value.trim() && b.dataset.c !== ch && !confirm("Leave without sending your message?")) return;
       openRoom(b.dataset.c, true);
     };
     $("back").onclick = () => { $("chat").classList.remove("in-room"); readMode(); $("channels").querySelector('[aria-pressed="true"]').focus(); };
-    $("msgs").onclick = ev => {
+    $("msgs").onclick = async ev => {
       const d = ev.target.closest("[data-del]"), r = ev.target.closest("[data-rep]");
-      if (d && confirm("Delete your message?")) { const all = mine(); all[ch] = all[ch].filter(m => String(m.at) !== d.dataset.del); MH.store.set("chat", all); renderMsgs(); MH.toast("Deleted"); }
+      const act = async (b, action, id, done) => {
+        b.disabled = true;
+        try { const x = await MH_DB.chatDo(action, { room: ch, id }); if (!x.ok) throw new Error(x.reason); done(); }
+        catch (ex) { b.disabled = false; MH.toast(ex.message); }
+      };
+      if (d && confirm("Delete your message for everyone?")) act(d, "delete", d.dataset.del, () => MH.toast("Deleted"));
       if (r) {
-        const { bd, close } = dialog(`<h2 id="dlg-t">Report this message?</h2><p class="intro">It disappears for you. In the full version, the mosque's moderators are told straight away and never say who reported it.</p>
-          <div class="actions"><button class="btn block" type="button" data-yes>Yes, report it</button><button class="btn ghost block" type="button" data-x>Cancel</button></div>`);
-        bd.querySelector("[data-yes]").onclick = () => { MH.store.set("chat-hidden", hidden().concat(r.dataset.rep)); close(); renderMsgs(); MH.toast("Hidden. Thank you for looking out for everyone."); };
+        const m = (list || []).find(x => x.id === r.dataset.rep); if (!m) return;
+        const { bd, close } = dialog(`<h2 id="dlg-t">Is something wrong?</h2><p class="intro">Reporting sends this message to the Worshiply team. We never say who reported it. Blocking hides everything ${MH.esc(m.name)} writes, just for you.</p>
+          <div class="actions"><button class="btn block" type="button" data-yes>Report this message</button><button class="btn ghost block" type="button" data-block>Block ${MH.esc(m.name)}</button><button class="btn ghost block" type="button" data-x>Cancel</button></div>`);
+        bd.querySelector("[data-yes]").onclick = e2 => act(e2.currentTarget, "report", m.id, () => { close(); MH.toast("Reported. Thank you for looking out for everyone."); });
+        bd.querySelector("[data-block]").onclick = () => { MH.store.set("chat-blocked", blocked().filter(b => b.uid !== m.uid).concat({ uid: m.uid, name: m.name })); close(); renderMsgs(); MH.toast("Blocked. You won't see their messages."); };
         bd.querySelector("[data-x]").focus();
       }
     };

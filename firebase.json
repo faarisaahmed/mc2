@@ -9,6 +9,7 @@
     {
       "source": "server",
       "codebase": "default",
+      "predeploy": ["cp \"$RESOURCE_DIR/../assets/js/moderation.js\" \"$RESOURCE_DIR/moderation.js\""],
       "ignore": [
         "node_modules",
         "preview.js",

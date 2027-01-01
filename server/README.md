@@ -7,6 +7,9 @@ runs `firebase deploy --only functions`; pushing to `main` only updates the webs
 
 | Function | When it runs | What it does |
 |---|---|---|
+| `chat` | Someone sends, deletes or reports a chat message, or the team moderates (callable function) | The only way anything in the chat changes. Checks sign-in, verified email, blocks, daily limits and the wording (`assets/js/moderation.js`, copied in on deploy), then saves. Emails the team's inbox about each newly reported message, up to 20 a day. Limits are at the top of `chat.js` |
+| `eraseChat` | Someone deletes their account (`users/{uid}` is deleted) | Deletes all their chat messages |
+| `purgeChat` | Every day at 3:30 AM New York time | Deletes messages and reports older than 90 days, and old counters |
 | `emailAdminInvite` | The top admin invites a site admin (`adminInvites/{email}`) | Emails a Worshiply-branded invite with a one-tap "Accept the invite" button |
 | `emailApplicationUpdate` | A reviewer asks an "Add your mosque" applicant for more info, or declines | Emails the applicant the reviewer's note; replies go to the sending inbox |
 | `emailEventReminders` | Every day at 6 PM New York time (Cloud Scheduler) | Emails each person the events they signed up for or volunteer at tomorrow, one email each. Skipped for people who turned off "Event reminders by email" on the Account page. Needs the `rsvps.date` index in `firestore.indexes.json` |

@@ -1,7 +1,6 @@
-/* Chat safety checks (community.html), exposed as window.MHMod.
-   Every message is read by check() before it can be sent. It runs in the browser and needs no server.
-   When chat goes live for real, the same checks must ALSO run on the server and in firestore.rules: anything
-   that runs only in a visitor's browser can be skipped by someone determined. */
+/* Chat safety checks, used twice: by the page (community.html, as window.MHMod) so people get an answer straight away,
+   and by the server (server/chat.js), which has the final say because a visitor can change what runs in their browser.
+   A change here reaches the server only when the functions are deployed again. */
 (function () {
   "use strict";
   // Undo common disguises ("fr33 m0ney", "s-c-a-m", accents, zero-width characters) before looking at words.
@@ -49,5 +48,17 @@
     if (recent.length >= LIMITS.max) return no("slow", "You've sent quite a few messages. Please take a short break and come back in a few minutes.");
     return { ok: true };
   }
-  window.MHMod = { check, LIMITS };
+  // The name shown next to someone's messages. Returns what's wrong with it, or "".
+  function checkName(name) {
+    const n = (name || "").trim(), r = check(n, {});
+    if (!n) return "Please add a name.";
+    if (!/\p{L}{2}/u.test(n)) return "Please use your name.";
+    if (n.length > 40 || (!r.ok && !["mistake", "caps"].includes(r.code))) return "Please choose a different name.";
+    if (/\b(imam|shaykh|sheikh|admin|administrator|moderator|worshiply|masjidhub)\b/.test(clean(n) + " " + plain(n))) return "That name could be mistaken for an official account. Please use your own name.";
+    return "";
+  }
+
+  const api = { check, checkName, LIMITS };
+  if (typeof window !== "undefined") window.MHMod = api;
+  if (typeof module === "object" && module.exports) module.exports = api;
 })();

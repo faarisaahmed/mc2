@@ -276,6 +276,19 @@ service cloud.firestore {
     match /{path=**}/events/{e} { allow read: if true; }
     match /{path=**}/announcements/{a} { allow read: if true; }
 
+    // ---------- Community chat (community.html) ----------
+    // Only the server writes here (server/chat.js), after its own checks, so there are no create, update or delete rules.
+    // Messages are for signed-in people with a verified email while the chat is open; the team can also read while it's
+    // closed. At most 100 at a time, and only by listing a room.
+    // chatReporters (who reported) and chatUsage have no rule on purpose: nobody can read them from a browser.
+    function chatOpen() { return exists(doc("chatConfig/main")) && get(doc("chatConfig/main")).data.get("open", false) == true; }
+    match /chatConfig/main { allow get: if true; }   // just whether it's open, so the page can say so
+    match /chatRooms/{room}/messages/{id} {
+      allow list: if verified() && request.query.limit <= 100 && (chatOpen() || can("mosques"));
+    }
+    match /chatReports/{id} { allow get, list: if can("mosques"); }
+    match /chatBlocked/{uid} { allow get, list: if can("mosques"); }
+
     // ---------- "Add your mosque" applications (join.html) ----------
     // Anyone can submit one; signed-in applicants can see theirs. Admins with perms.applications review them.
     match /applications/{id} {

@@ -17,7 +17,7 @@
 
 <br>
 
-**Worshiply** gives a mosque one clean, simple home for everything its community needs: accurate prayer times, the Qibla, events sorted by age and interest, a day planner that fits every salah into your schedule, a community space, a map of nearby mosques, an Islamic calendar, and donations. It is designed for every age, from grandparents to kids.
+**Worshiply** gives a mosque one clean, simple home for everything its community needs: accurate prayer times, the Qibla, events sorted by age and interest, a day planner that fits every salah into your schedule, a community chat, a map of nearby mosques, an Islamic calendar, and donations. It is designed for every age, from grandparents to kids.
 
 It starts with the **[Muslim Center of Greater Princeton (MCGP)](https://themuslimcenter.org)** in West Windsor, NJ.
 
@@ -176,7 +176,7 @@ Nothing on the site is pretend. Here is what each part does and where its inform
 | Accounts, mosque dashboard, iqamah times, announcements, RSVPs | **Real** (Firebase Auth and Firestore). What a mosque team saves is live for everyone within seconds. |
 | Booking the hall or rooms (`book.html`) | **Real** for mosques managed on Worshiply: their team lists spaces in the dashboard, signed-in visitors send requests, and the team approves or declines them in the Bookings tab. Other mosques, MCGP included for now, handle bookings themselves, so the page links to their booking page and phone number. |
 | AI Planner | **Real, open to everyone.** Claude Haiku reads what someone writes and suggests changes when the day isn't working (`server/assistant.js`), up to 40 requests a day per network and 400 for the whole site. After that, or with the AI turned off, rules in the browser handle short phrases and the quick fixes. Either way prayers are placed by `planner.js`, never by the AI. |
-| Chat | **Demo.** The safety checks (`moderation.js`) run in the browser only; a real shared chat needs sign-in and the same checks on a server. Messages stay in your browser. Sample posts are labelled. "Ask the Imam" never invents answers from a real person. |
+| Chat | **Real, and closed until the team opens it** (dashboard, Chat tab). Three shared rooms for people signed in with a verified email. Only the server can add a message (`server/chat.js`), after the same checks the page runs (`moderation.js`) and daily limits. Two reports hide a message, the team is emailed, and the Chat tab keeps, removes or blocks. Messages are deleted after 90 days. No private messages, and nobody answers as an imam. |
 | Donations | **Real, on the mosque's own pages.** Each button opens the mosque's own payment page (for MCGP, the ones linked from its site). Worshiply never takes a payment, a fee or card details. |
 | Tips for the team (`support.html`) | **Not open yet.** The page says so until the team's Buy Me a Coffee (or similar) link is in `team.supportUrl` in `data.js`; then it shows a "Leave a tip" button. Payment happens on that site, never on Worshiply. |
 | Languages | **English only for now.** The site is built for translation (right-to-left included), and a language appears in the menu once its translation file exists and a fluent speaker has checked it. |

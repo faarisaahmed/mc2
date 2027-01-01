@@ -49,5 +49,6 @@ The bundle ID can't be changed once an app is uploaded.
 
 - **Move to worshiply.app first**, if we buy it. Settings are saved per web address, so changing it later resets everyone's app.
   Change `home` in `WebViewController.swift`; the address is already in `WKAppBoundDomains`.
-- Apple doesn't accept demo features, so chat and donations must be real or left out.
+- Apple doesn't accept demo features. Donations open the mosque's own page. Chat must be open and looked after, with reports
+  answered within a day, or its link left out of the app.
 - Tips to our own team inside the app may have to use Apple's payments.

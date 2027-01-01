@@ -51,6 +51,9 @@ async function signInLink(email) {
 
 const opts = { secrets: [SMTP_USER, SMTP_PASS], region: "us-central1", maxInstances: 2 };
 
+// Community chat: see chat.js. Reports are emailed to the sending account's own inbox, which the team reads.
+Object.assign(exports, require("./chat").make({ secrets: [SMTP_USER, SMTP_PASS], notify: mail => send(SMTP_USER.value(), mail) }));
+
 exports.emailAdminInvite = onDocumentWritten({ document: "adminInvites/{email}", ...opts }, async event => {
   const inv = isNewInvite(event);
   if (!inv) return;

@@ -5,3 +5,5 @@ firebase-debug.log
 xcuserdata/
 ios/build/
 .DS_Store
+# Copied from assets/js/moderation.js when the server code is deployed (firebase.json)
+server/moderation.js

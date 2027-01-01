@@ -108,7 +108,7 @@
     const siteTabs = [];
     if (roles.perms.applications || roles.perms.mosques) siteTabs.push(["overview", "Overview"]);
     if (roles.perms.applications) siteTabs.push(["applications", "Applications"]);
-    if (roles.perms.mosques) siteTabs.push(["mosques", "Mosques"]);
+    if (roles.perms.mosques) siteTabs.push(["mosques", "Mosques"], ["chat", "Chat"]);
     if (roles.top) siteTabs.push(["admins", "Our team"]);
     if (!current && !siteTabs.length) return screen(`<p class="muted">Nothing to manage yet.</p>`);
     const siteView = !current || SITE_TABS.includes(tab) && siteTabs.length > 0;
@@ -131,10 +131,10 @@
     document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; setUrl(); draw(); });
     if ($("view-sw")) $("view-sw").onclick = () => { tab = siteView ? "home" : siteTabs[0][0]; setUrl(); draw(); };
     if (!siteView && !current.inDb) return drawStart();
-    Promise.resolve(({ overview: drawOverview, home: drawHome, applications: drawApplications, mosques: drawMosques, admins: drawAdmins, announcements: drawAnnouncements, events: drawEvents, times: drawTimes, signups: drawSignups, bookings: drawBookings, info: drawInfo, team: drawTeam, plan: drawPlan, assistant: drawAssistant }[tab] || drawStart)())
+    Promise.resolve(({ overview: drawOverview, home: drawHome, applications: drawApplications, mosques: drawMosques, chat: drawChat, admins: drawAdmins, announcements: drawAnnouncements, events: drawEvents, times: drawTimes, signups: drawSignups, bookings: drawBookings, info: drawInfo, team: drawTeam, plan: drawPlan, assistant: drawAssistant }[tab] || drawStart)())
       .catch(ex => pane(`<div class="notice">${MH.icon("alert")}<span>Couldn't load this: ${e(MH_DB.friendly(ex).message)} Reload the page to try again.${ex && ex.code ? ` <span class="small muted">(${e(ex.code)})</span>` : ""}</span></div>`));
   }
-  const SITE_TABS = ["overview", "applications", "mosques", "admins"];   // about the whole site, not the mosque picked above
+  const SITE_TABS = ["overview", "applications", "mosques", "chat", "admins"];   // about the whole site, not the mosque picked above
   function setUrl() { history.replaceState(null, "", `admin.html?m=${encodeURIComponent(current ? current.id : "")}&tab=${tab}`); }
   const pane = html => { $("pane").innerHTML = html; };
   const col = name => fs.collection(db, "mosques", current.id, name);
@@ -1053,6 +1053,33 @@
     $("ac-new").onclick = () => { chats[current.id] = { turns: [], cards: [] }; drawAssistant(); };
     $("ac-lock").onclick = () => { codeSet(""); drawAssistant(); };
     drawLog();
+  }
+
+  /* ---------------- Chat (site admins who manage mosques) ---------------- */
+  // Everything here is done by the server (server/chat.js); this page can only read the reports and who's blocked.
+  const ROOM_NAMES = { general: "Everyone", events: "Events and plans", volunteer: "Volunteers" };
+  async function drawChat() {
+    pane(`<p class="muted">Loading…</p>`);
+    const [conf, reps, blk] = await Promise.all([fs.getDoc(fs.doc(db, "chatConfig", "main")), fs.getDocs(fs.query(fs.collection(db, "chatReports"), fs.orderBy("at", "desc"), fs.limit(200))), fs.getDocs(fs.collection(db, "chatBlocked"))]);
+    if (tab !== "chat") return;
+    const open = conf.exists() && conf.data().open === true, all = reps.docs.map(d => d.data()), todo = all.filter(r => r.status === "open"), out = blk.docs.map(d => d.data());
+    const when = t => t && t.seconds ? new Date(t.seconds * 1000).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
+    pane(`<div class="panel"><h2 class="panel-h">${MH.icon("chat")} Community chat <span class="pill${open ? "" : " gray"}">${open ? "Open" : "Closed"}</span></h2>
+        <p class="small muted" style="margin:0 0 14px">${open ? "Anyone with a verified account can read and write. Closing it hides every room at once; nothing is deleted." : "Nobody outside the team can read or write. Before opening it, decide who will check reports every day: each one is also emailed to the team's inbox."}</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sm${open ? " danger" : ""}" type="button" id="ct-open">${open ? "Close the chat" : "Open the chat to everyone"}</button><a class="btn sm ghost" href="community.html?team=1">${open ? "Go to the chat" : "Try it first"}</a></div></div>
+      <div class="panel"><h2 class="panel-h">${MH.icon("alert")} Reported messages${todo.length ? ` <span class="pill gold">${todo.length}</span>` : ""}</h2>
+        ${todo.map((r, i) => `<div class="list-row" style="align-items:flex-start"><div style="min-width:0"><strong>${e(r.name)}</strong> <span class="small muted">in ${e(ROOM_NAMES[r.room] || r.room)}, ${when(r.sent)}</span>
+          <div style="margin:6px 0;overflow-wrap:anywhere;white-space:pre-line">${e(r.text)}</div>
+          <div class="small muted">Reported by ${r.count} ${r.count === 1 ? "person" : "people"}. ${r.hidden ? "Hidden until you decide." : "Still showing in the chat."}</div></div>
+          <div class="acts"><button class="btn sm ghost" type="button" data-ck="${i}">${r.hidden ? "It's fine, put it back" : "It's fine, keep it"}</button><button class="btn sm" type="button" data-cr="${i}">Remove it</button><button class="btn sm danger" type="button" data-cb="${i}">Remove and block</button></div></div>`).join("") || `<p class="muted" style="margin:0">Nothing to review.</p>`}</div>
+      <div class="panel"><h2 class="panel-h">${MH.icon("lock")} Blocked people</h2>
+        ${out.map(b => `<div class="list-row"><div><strong>${e(b.name || "Someone")}</strong> <span class="small muted">since ${when(b.at)}</span></div><div class="acts"><button class="btn sm ghost" type="button" data-cu="${e(b.uid)}">Unblock</button></div></div>`).join("") || `<p class="muted" style="margin:0">Nobody is blocked.</p>`}</div>`);
+    const run = (b, action, data, msg) => busy(b, async () => { await MH_DB.chatDo(action, data); MH.toast(msg); await drawChat(); });
+    $("ct-open").onclick = ev => { if (confirm(open ? "Close the chat for everyone?" : "Open the chat? Anyone with a verified account will be able to read and write.")) run(ev.currentTarget, "open", { open: !open }, open ? "Chat closed" : "Chat is open"); };
+    $("pane").querySelectorAll("[data-ck]").forEach(b => b.onclick = () => { const r = todo[+b.dataset.ck]; run(b, "keep", { room: r.room, id: r.id }, "Kept"); });
+    $("pane").querySelectorAll("[data-cr]").forEach(b => b.onclick = () => { const r = todo[+b.dataset.cr]; run(b, "remove", { room: r.room, id: r.id }, "Removed"); });
+    $("pane").querySelectorAll("[data-cb]").forEach(b => b.onclick = () => { const r = todo[+b.dataset.cb]; if (confirm(`Block ${r.name}? They can't write in the chat any more, and all their messages are removed.`)) run(b, "block", { uid: r.uid, name: r.name }, "Blocked"); });
+    $("pane").querySelectorAll("[data-cu]").forEach(b => b.onclick = () => run(b, "unblock", { uid: b.dataset.cu }, "Unblocked"));
   }
 
   /* ---------------- Plan and giving (owners) ---------------- */

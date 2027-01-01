@@ -815,6 +815,8 @@ button.day-item .edit{flex:none;color:var(--accent);font-weight:700;text-decorat
 .rules{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
 .rules li{display:flex;gap:14px;align-items:flex-start;font-size:1.05rem}
 .rules svg{width:26px;height:26px;color:var(--accent);flex:none}
+.chat[hidden],.safe-row[hidden]{display:none}
+.chat-gate{display:grid;justify-items:center;text-align:center;gap:10px;padding:34px 22px}.chat-gate h3{margin:6px 0 0;font-size:1.4rem}.chat-gate p{margin:0;max-width:46ch}
 .safe-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:22px;color:var(--muted);font-size:.95rem}
 .safe-row span{display:inline-flex;align-items:center;gap:8px}.safe-row svg{color:var(--accent)}
 @media (max-width:760px){.chat{grid-template-columns:minmax(0,1fr)}.chat .channels .go{display:block}.chat .channels button[aria-pressed="true"]{background:var(--card);border-color:var(--line);color:var(--ink)}.chat .channels button[aria-pressed="true"] svg{color:var(--accent)}

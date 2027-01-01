@@ -313,6 +313,40 @@
     addApplication, withdrawApplication, spaces, requestBooking, myBookings, cancelBooking, SYNCED
   };
 
+  /* ---------- Chat (community.html and the dashboard's Chat tab) ---------- */
+  const CHAT_URL = "https://us-central1-masjidhub-mc2.cloudfunctions.net/chat";
+  // "open", "closed" or "offline". Plain fetch, so people who can't use the chat yet don't download Firebase to find out.
+  async function chatState() {
+    try {
+      const r = await fetch(`https://firestore.googleapis.com/v1/projects/${CONFIG.projectId}/databases/(default)/documents/chatConfig/main?key=${CONFIG.apiKey}`);
+      const open = r.ok && ((await r.json()).fields || {}).open;
+      return open && open.booleanValue ? "open" : "closed";
+    } catch (e) { return "offline"; }
+  }
+  // Calls `onList` with a room's newest messages, oldest first, now and after every change. Returns a function that stops it.
+  async function chatListen(room, onList, onError) {
+    const { fs, db } = await load(); await firstUser;
+    const q = fs.query(fs.collection(db, "chatRooms", room, "messages"), fs.orderBy("at", "desc"), fs.limit(80));
+    return fs.onSnapshot(q, s => onList(s.docs.map(d => Object.assign({}, d.data(), { id: d.id, at: d.get("at") ? d.get("at").toMillis() : Date.now() })).reverse()), onError);
+  }
+  // Tells the page when the team opens or closes the chat. Firebase doesn't cut off people who are already reading, so the page does.
+  async function chatWatch(onChange) {
+    const { fs, db } = await load();
+    return fs.onSnapshot(fs.doc(db, "chatConfig", "main"), d => onChange(d.exists() && d.get("open") === true), () => {});
+  }
+  // Every change goes through the server (server/chat.js). Resolves to { ok } or { ok: false, code, reason }.
+  async function chatDo(action, data) {
+    const u = await user(); if (!u) throw new Error("Please sign in first.");
+    let res;
+    try {
+      res = await fetch(CHAT_URL, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + await u.getIdToken() }, body: JSON.stringify({ data: Object.assign({ action }, data) }) });
+    } catch (e) { throw new Error("Couldn't reach the chat. Check your connection and try again."); }
+    const j = await res.json().catch(() => ({}));
+    if (j.result) return j.result;
+    throw new Error(j.error && j.error.status !== "INTERNAL" && j.error.message || "Something went wrong. Please try again.");
+  }
+  Object.assign(window.MH_DB, { chatState, chatListen, chatWatch, chatDo });
+
   // Signed-in visitors: save setting changes to the account, and pick up changes from other devices
   // at most every 6 hours. Visitors who never signed in never load Firebase from here.
   document.addEventListener("DOMContentLoaded", () => {

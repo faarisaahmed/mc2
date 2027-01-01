@@ -157,4 +157,13 @@ function bookingEmail({ status, wasApproved, name, mosqueName, spaceName, date, 
   return { subject, html: frame(eyebrow, body, "You're getting this because you asked to book a space through Worshiply."), text };
 }
 
-module.exports = { inviteEmail, applicationEmail, reminderEmail, changeEmail, bookingEmail };
+// To the team: someone reported a chat message (chat.js).
+function chatReportEmail({ room, name, text, hidden }) {
+  const url = "https://faarisaahmed.github.io/mc2/admin.html?tab=chat";
+  const state = hidden ? "It's hidden until you decide." : "It's still showing. A second report hides it.";
+  const body = para(`Someone reported a message from <strong>${esc(name)}</strong> in <strong>${esc(room)}</strong>. ${state}`) + quote(text)
+    + `<p style="margin:0 0 14px"><a href="${url}" style="display:inline-block;background:${GREEN};color:#ffffff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:999px">Review it</a></p>`;
+  return { subject: "A chat message was reported", html: frame("Chat report", body, "You're getting this because this inbox belongs to the Worshiply team."), text: `Someone reported a message from ${name} in ${room}. ${state}\n\n${text}\n\nReview it: ${url}` };
+}
+
+module.exports = { chatReportEmail, inviteEmail, applicationEmail, reminderEmail, changeEmail, bookingEmail };

@@ -42,7 +42,7 @@ It doesn't open pages, so also load the affected pages in a browser and check:
 | `assets/js/core.js` | Shared engine: settings, prayer math, Hijri, Qibla, icons, nav, setup, i18n |
 | `assets/js/data.js` | **Content**: mosques, events, interests, age groups, causes. Edit content here, not in HTML |
 | `assets/js/planner.js` | Day planner engine (rule-based, runs in the browser) |
-| `assets/js/moderation.js` | Chat safety checks (`MHMod.check`), used by `community.html`. Browser only: a real chat must repeat them on a server |
+| `assets/js/moderation.js` | Chat safety checks, run by `community.html` (`MHMod.check`) and again by the server (`server/chat.js`), which has the final say. A change needs a functions deploy too |
 | `assets/css/site.css` | All styles. Design tokens at the top |
 | `assets/i18n/<lang>.json` | Translations: maps English text to translated text (see i18n below) |
 | `docs/readme/` | README images only |
@@ -142,6 +142,9 @@ Claude runs only in `server/assistant.js`, behind daily limits; the assistant ca
     `email`); the dashboard only enables Approve after a phone call or the reference, plus one more check.
     `role` "Suggested by a visitor" (`SUGGEST` in `join.html` and `admin.html`) is someone who only prays there: no reference is asked,
     approving needs `listing` only, and it must never invite the sender or mark the mosque verified.
+  - Chat (`server/chat.js`, which alone writes all of it): `chatRooms/{room}/messages` (verified accounts read, while open),
+    `chatConfig/main` (`open`; missing means closed), `chatReports` and `chatBlocked` (site admins with `perms.mosques` read),
+    `chatReporters` and `chatUsage` (nobody reads from a browser). Never add a rule that lets a browser write a message.
 - Public pages read content through `assets/js/content.js` (Firestore REST, no SDK, cached in `mh:content`) and
   redraw through `MH.onPrefs` listeners when it changes. `data.js` stays the fallback for mosques not yet managed.
 - Server code lives in `server/` (Cloud Functions, Node 22; not named `functions/`, because Cloudflare Pages would
