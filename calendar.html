@@ -79,7 +79,7 @@
   function buildEvents() {
     const from = new Date(view.getFullYear(), view.getMonth() - 1, 20), to = new Date(view.getFullYear(), view.getMonth() + 1, 12);
     evByDay = {};
-    MH.occurrences(from, to).filter(e => !["fajr-halaqa", "jumuah", "isha-halaqa", "family-friday"].includes(e.id) && MH.fitsAudience(e))
+    MH.occurrences(from, to).filter(e => !e.routine && MH.fitsAudience(e))
       .forEach(e => (evByDay[MH.ymd(e.start)] = evByDay[MH.ymd(e.start)] || []).push(e));
   }
 

@@ -27,6 +27,7 @@
       Object.keys(r).forEach(k => { if (r[k] != null) clean[k] = r[k]; });
       const merged = Object.assign({}, i > -1 ? mosques[i] : EMPTY_MOSQUE, clean, { live: true });
       if (i > -1) mosques[i] = merged; else mosques.push(merged);
+      if (clean.jumuah) delete merged.jumuahUntil;   // the mosque sets its own Friday times now
       if (r.managed) managed.add(r.id);
     });
     events = events.filter(e => !managed.has(e.mosque))

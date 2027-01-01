@@ -1,4 +1,4 @@
-/* Worshiply AI Day Planner (demo engine).
+/* Worshiply AI Day Planner (rule-based engine).
    Reads a schedule written in everyday words, places each prayer in the first free
    moment inside its time window, and suggests events that fit the gaps and the
    person's profile. It runs entirely in the browser, so no API key is needed. */
@@ -268,7 +268,7 @@
     // even if they no longer match the age or interests they picked.
     const mine = new Set(MH.store.get("rsvps", []));
     const isMine = e => mine.has(MH.rsvpKey(e));
-    const evs = all.filter(e => !isMine(e) && MH.fitsAudience(e)).map(e => Object.assign(e, { score: MH.matchScore(e) }));
+    const evs = all.filter(e => !isMine(e) && e.id !== "jumuah" && MH.fitsAudience(e)).map(e => Object.assign(e, { score: MH.matchScore(e) }));
     const taken = items.filter(i => i.kind !== "prayer").slice();
     const going = all.filter(isMine).sort((a, b) => a.start - b.start).map(e => {
       const clash = taken.find(b => overlaps(b, e));

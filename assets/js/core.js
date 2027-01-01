@@ -347,7 +347,11 @@
   }
   function hasIqamah(m) { return !!(m && m.iqamah && Object.keys(m.iqamah).length); }
   // Jumu'ah khutbah times on a given day, as Dates.
-  function jumuahAt(m, date) { return ((m && m.jumuah) || []).map(v => atTime(date || new Date(), v)); }
+  function jumuahAt(m, date) {
+    const day = date || new Date();
+    if (!m || (m.jumuahUntil && ymd(day) > m.jumuahUntil)) return [];
+    return (m.jumuah || []).map(v => atTime(day, v));
+  }
 
   /* ---------------- Events ---------------- */
   const prayerCache = {};
@@ -387,13 +391,14 @@
           end = new Date(start.getTime() + ev.mins * 60000);
         } else {
           start = atTime(day, ev.start);
-          end = atTime(day, ev.end);
+          end = ev.end ? atTime(day, ev.end) : new Date(start.getTime() + 60 * 60000);   // calendars need an end; pages show only the start
         }
-        if (end > from && start < to) out.push(Object.assign({}, ev, { start, end, key: ev.id + ymd(day), mosque }));
+        if (end > from && start < to) out.push(Object.assign({}, ev, { start, end, openEnd: !!ev.openEnd || (!ev.after && !ev.end), key: ev.id + ymd(day), mosque }));
       });
     });
     return out.sort((a, b) => a.start - b.start);
   }
+  function timeRange(e) { return fmtTime(e.start) + (e.openEnd ? "" : ` – ${fmtTime(e.end)}`); }
   function ageRange(groupId) { const g = MH_DATA.ageGroups.find(a => a.id === groupId); return g ? [g.min, g.max] : null; }
   function fitsAge(ev, groupId) {
     const r = ageRange(groupId); if (!r) return true;
@@ -443,7 +448,7 @@
       }
       return out;
     };
-    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Worshiply//Demo//EN"];
+    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Worshiply//Worshiply//EN"];
     list.forEach(e => {
       lines.push("BEGIN:VEVENT", `UID:${e.key || Math.random()}@masjidhub`, `DTSTAMP:${z(new Date())}`, `DTSTART:${z(e.start)}`, `DTEND:${z(e.end)}`,
         `SUMMARY:${esc(e.title)}`, `LOCATION:${esc(e.place)}`, `DESCRIPTION:${esc(e.desc)}`, "END:VEVENT");
@@ -461,8 +466,8 @@
     const placeShort = !e.place || e.place === m.short ? m.short : isAddress ? e.place : `${e.place}, ${m.short}`;
     const where = isAddress ? e.place : [e.place && e.place !== m.short ? e.place : "", m.name, m.address].filter(Boolean).join(", ");
     const url = new URL(`events.html?ev=${encodeURIComponent(e.key)}`, location.href).href;
-    const when = `${fmtDate(e.start, { weekday: "short", month: "short", day: "numeric" })} · ${fmtTime(e.start)} – ${fmtTime(e.end)}`;
-    const note = e.sample ? "Time to be confirmed with the mosque." : "";
+    const when = `${fmtDate(e.start, { weekday: "short", month: "short", day: "numeric" })} · ${timeRange(e)}`;
+    const note = e.sample ? "Confirm the details with the mosque." : "";
     const text = [e.title, `${when} · ${placeShort}`, note].filter(Boolean).join("\n");
     const g = new URLSearchParams({ action: "TEMPLATE", text: e.title, details: [e.desc, note, url].filter(Boolean).join("\n\n"), location: where });
     return {
@@ -1171,7 +1176,7 @@
     hijri, fmtHijri, HIJRI_MONTHS, ISLAMIC_DAYS, islamicDay, upcomingIslamicDays,
     uiLocale, fmtTime, fmtTimeHtml, tzName, tzNote, fmtDate, fmtCountdown, ymd, parseYmd, esc,
     locate, searchPlace, allMosques, myMosque, mosqueTimes, iqamahAt, hasIqamah, jumuahAt,
-    occurrences, matchScore, fitsAge, fitsAudience, isVolunteer, ageLabel, audienceLabel, interestName, icsFor, eventLinks, eventActions, bindEventMenus, download, saveCalendar, app: APP,
+    occurrences, timeRange, matchScore, fitsAge, fitsAudience, isVolunteer, ageLabel, audienceLabel, interestName, icsFor, eventLinks, eventActions, bindEventMenus, download, saveCalendar, app: APP,
     openSettings, toast, icon, LOGO, MAIN, mainGrid, installCard, redraw, rsvpKey, showNotification, canNotify, checkReminders
   };
 

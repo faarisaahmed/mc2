@@ -1056,10 +1056,10 @@
   }
 
   /* ---------------- Plan and giving (owners) ---------------- */
-  /* A preview, so the place exists when pricing and giving are ready. Nothing here charges or pays anything.
+  /* Nothing here charges or pays anything: Donate buttons open the mosque's own donation page.
      The team's finance plan is a yearly fee plus a share of giving that comes through Worshiply; neither is final,
      so owners see "free during early access" and only site admins see the proposal and the calculator.
-     When giving launches, payouts go through a payment provider (such as Stripe Connect) straight to the mosque's
+     If giving inside Worshiply is ever built, payouts go through a payment provider (such as Stripe Connect) straight to the mosque's
      own account; card and bank details must never be stored in Firestore. */
   const PROPOSED = { yearly: 1500, share: null };   // share: percent of giving through Worshiply, not decided yet
   const money = n => "$" + (Math.round(n * 100) / 100).toLocaleString(undefined, { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
@@ -1069,13 +1069,8 @@
         <p style="margin:0 0 8px"><span class="pill">Early access</span> <strong>Free</strong></p>
         <p class="small muted" style="margin:0">${e(m.short || m.name)} uses Worshiply at no cost during early access. Nothing is charged automatically, and any paid plan is agreed with your board in writing first.</p>
         <p class="small muted" style="margin:10px 0 0">${MH.icon("shield")} ${m.verified ? "Verified by Worshiply: we've confirmed your team runs this mosque." : "Not verified yet. The Worshiply team marks a mosque verified once they've confirmed who runs it."}</p></div>
-      <div class="panel"><h2 class="panel-h">${MH.icon("heart")} Giving through Worshiply <span class="nav-tag">Preview</span></h2>
-        <p class="small muted" style="margin:0 0 10px">Coming later. Today your Donate buttons send people to your own donation page (set it under Mosque info). When this launches, people can give to ${e(m.short || m.name)} inside the app:</p>
-        <ol class="small" style="margin:0 0 14px;padding-inline-start:20px;line-height:1.6">
-          <li style="margin-bottom:6px"><strong>Connect your mosque's account</strong> through a secure payment provider. Money goes straight to your mosque; Worshiply never sees card or bank details.</li>
-          <li style="margin-bottom:6px"><strong>Choose your causes:</strong> general fund, zakat, building, food pantry, or your own.</li>
-          <li><strong>See what came in,</strong> by cause and month, ready for your treasurer.</li></ol>
-        <button class="btn sm" type="button" disabled>Connect payouts (not available yet)</button></div>
+      <div class="panel"><h2 class="panel-h">${MH.icon("heart")} Donations</h2>
+        <p class="small muted" style="margin:0">${/^https:\/\//.test(m.donateUrl || "") ? `Your Donate buttons open <a href="${e(m.donateUrl)}" target="_blank" rel="noopener">your own donation page</a>. The money goes straight to you: Worshiply never handles it. Change the link under Mosque info.` : "Add your donation page's link under Mosque info, and Donate buttons will open it. The money goes straight to you: Worshiply never handles it."}</p></div>
       ${roles.perms.mosques ? `<div class="panel"><h2 class="panel-h">${MH.icon("briefcase")} Proposed pricing</h2>
         <p class="small muted" style="margin:0 0 12px">Only site admins see this. From the team's finance plan: ${money(PROPOSED.yearly)} a year, plus a share of giving that comes through Worshiply. ${PROPOSED.share == null ? "The share isn't decided yet, so try a rate below." : `The share is ${PROPOSED.share}%.`} Card fees from the payment provider (about 2 to 3%) come on top.</p>
         <div class="row"><div class="field"><label for="pl-give">Giving through Worshiply, per month</label><input id="pl-give" type="number" min="0" step="100" value="5000"></div>

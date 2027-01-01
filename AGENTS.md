@@ -5,7 +5,7 @@ Read this before making changes. The README has the full product description.
 
 ## What this is
 
-**Worshiply**: a static website for a mosque community (demo built around the Muslim Center of
+**Worshiply**: a static website for a mosque community (starting with the Muslim Center of
 Greater Princeton). Prayer times, Qibla, Islamic calendar, events, a day planner, community chat,
 a mosque map, and donations.
 
@@ -85,8 +85,8 @@ Claude runs only in `server/assistant.js`, behind daily limits; the assistant ca
 - Never invent facts about a real mosque, person, or scholar. Placeholder times must set `sample: true`
   so the page shows "Confirm with the mosque."
 - "Ask the Imam" and similar features must never fabricate answers attributed to a real person.
-- The README table "What is real and what is demo" is the source of truth. Keep demo features (chat, donations,
-  planner, mosque applications) clearly labelled, and never collect real payment details.
+- The README table "What works today" is the source of truth. Nothing on the site may pretend to work: no sample
+  posts, made-up totals or forms that send nothing. Donate buttons open the mosque's own page; never collect payment details.
 
 ### Religious accuracy
 - Prayer times, Hijri dates, and Qibla must stay correct. If you change that math, re-check against

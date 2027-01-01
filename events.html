@@ -53,7 +53,7 @@
         </div>
         <div style="display:flex;gap:4px 22px;flex-wrap:wrap">
           <label class="small" style="display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer"><input type="checkbox" id="vol-only"> Only ways to volunteer</label>
-          <label class="small" style="display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer"><input type="checkbox" id="hide-daily"> Hide regular prayer gatherings (Jumu'ah, halaqas)</label>
+          <label class="small" style="display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer"><input type="checkbox" id="hide-daily"> Hide regular prayer gatherings (Jumu'ah, Fajr)</label>
         </div>
       </div>
       <p class="muted small" id="count" aria-live="polite"></p>
@@ -82,7 +82,6 @@
     const days = (MH.parseYmd(evDate[1]) - new Date()) / 86400000;
     state.range = days < 7 ? 7 : days < 14 ? 14 : 31;
   }
-  const ROUTINE = ["jumuah", "fajr-halaqa", "isha-halaqa"];
   let current = [];
 
   function seg(id, val) { document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute("aria-pressed", b.dataset.v === String(val))); }
@@ -98,10 +97,13 @@
       .filter(e => !state.age || MH.fitsAge(e, state.age))
       .filter(e => MH.fitsAudience(e, profile))
       .filter(e => !state.interests.length || state.interests.some(i => e.interests.includes(i)))
-      .filter(e => !state.hideDaily || !ROUTINE.includes(e.id))
+      .filter(e => !state.hideDaily || !e.routine)
       .filter(e => !state.volunteer || MH.isVolunteer(e))
       .filter(e => !q || (e.title + " " + e.desc + " " + e.place + " " + e.interests.map(MH.interestName).join(" ")).toLowerCase().includes(q))
       .map(e => Object.assign(e, { score: MH.matchScore(e, profile) }));
+    // Daily and weekly prayers would fill the page, so only the next one shows (or the one a link asked for).
+    const seen = new Set();
+    list = list.filter(e => !e.routine || e.key === focusKey || (!seen.has(e.id) && seen.add(e.id)));
     current = list;
     $("count").textContent = `${list.length} event${list.length === 1 ? "" : "s"} in the next ${state.range === 7 ? "week" : state.range === 14 ? "2 weeks" : "month"}`;
 
@@ -127,11 +129,11 @@
     return `<article class="card ev" id="${e.key}">
       ${match}
       <div class="when"><div class="date-badge"><div class="m">${e.start.toLocaleDateString(MH.uiLocale(), { month: "short" })}</div><div class="d">${e.start.getDate()}</div></div>
-      <div><div class="meta">${e.start.toLocaleDateString(MH.uiLocale(), { weekday: "long" })}</div><div style="font-weight:600">${MH.fmtTime(e.start)} – ${MH.fmtTime(e.end)}</div></div></div>
+      <div><div class="meta">${e.start.toLocaleDateString(MH.uiLocale(), { weekday: "long" })}</div><div style="font-weight:600">${MH.timeRange(e)}</div></div></div>
       <h3 style="margin-top:6px${match ? ";padding-inline-end:110px" : ""}">${MH.esc(e.title)}</h3>
       <p class="muted" style="margin:0">${MH.esc(e.desc)}</p>
       <div class="meta">${MH.icon("pin")}<span>${MH.esc(e.place)}${e.cost ? " · " + MH.esc(e.cost) : ""}</span></div>
-      ${e.sample ? `<div class="meta">${MH.icon("clock")}<span>${e.after ? "Time follows " + e.after[0].toUpperCase() + e.after.slice(1) + " prayer" : "Sample time"}. Confirm with the mosque.</span></div>` : ""}
+      ${e.sample ? `<div class="meta">${MH.icon("clock")}<span>${e.after ? "Time follows " + e.after[0].toUpperCase() + e.after.slice(1) + " prayer. " : ""}Confirm with the mosque.</span></div>` : ""}
       <div class="tags">${MH.isVolunteer(e) ? `<span class="pill vol">${MH.icon("hand")} Volunteer</span>` : ""}<span class="pill">${MH.ageLabel(e)}</span>${aud ? `<span class="pill gold">${aud}</span>` : ""}${e.interests.filter(i => !(aud && i === "sisters")).map(i => `<span class="pill gray">${MH.interestName(i)}</span>`).join("")}</div>
       ${MH.eventActions(e, `<a class="btn sm ghost" href="planner.html?add=${encodeURIComponent(e.key)}&date=${MH.ymd(e.start)}">Plan my day around it</a>`)}
     </article>`;

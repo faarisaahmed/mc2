@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
-<div class="subnav"><div class="wrap"><h1 id="sub-name">Mosque</h1><div class="right"><a class="btn sm gold" href="donate.html">Donate</a></div></div></div>
+<div class="subnav"><div class="wrap"><h1 id="sub-name">Mosque</h1><div class="right"><a class="btn sm gold" id="donate-link" href="donate.html">Donate</a></div></div></div>
 <main id="page"></main>
 <script src="assets/js/data.js"></script>
 <script src="assets/js/content.js"></script>
@@ -50,10 +50,11 @@
     const anns = (MH_DATA.announcements || []).filter(a => a.mosque === m.id);
     document.title = `${m.name} · Worshiply`;
     document.getElementById("sub-name").textContent = m.short;
+    document.getElementById("donate-link").href = `donate.html?id=${encodeURIComponent(m.id)}`;
     const now = new Date(), t = MH.prayerTimes(now, m.lat, m.lng, Object.assign({}, MH.prefs, m.method ? { method: m.method } : {}));
     const next = MH.PRAYERS.filter(p => !p.notPrayer).find(p => t[p.id] > now);
     const to = new Date(now.getTime() + 14 * 86400000);
-    const evs = MH.occurrences(now, to).filter(x => x.mosque.id === m.id && !["fajr-halaqa", "isha-halaqa", "jumuah"].includes(x.id));
+    const evs = MH.occurrences(now, to).filter(x => x.mosque.id === m.id && !x.routine);
     const seen = new Set(), upcoming = evs.filter(x => !seen.has(x.id) && seen.add(x.id)).slice(0, 6);
     shown = upcoming;
 
@@ -112,7 +113,7 @@
           <p class="lead">${e(m.address)}</p>
           ${m.phone ? `<p style="font-size:1.1rem;margin:16px 0 0;display:flex;gap:8px;align-items:center">${MH.icon("phone")}<a href="tel:${m.phone.replace(/\D/g, "")}">${e(m.phone)}</a></p>` : ""}
           <p style="margin:10px 0 0">${m.social.map(s => `<a href="${s.url}" target="_blank" rel="noopener">${e(s.t)}</a>`).join(" · ")}</p>
-          ${(m.spaces || []).length || m.live || m.bookingUrl ? `<p style="margin:16px 0 0"><a class="chev" href="book.html?id=${encodeURIComponent(m.id)}">Book the hall or a room</a></p>` : ""}</div>
+          ${m.live || m.bookingUrl ? `<p style="margin:16px 0 0"><a class="chev" href="book.html?id=${encodeURIComponent(m.id)}">Book the hall or a room</a></p>` : ""}</div>
         <div class="panel">${m.email && !m.contacts.length ? `<div style="padding:10px 0"><div class="small muted">Email</div><a href="mailto:${e(m.email)}">${e(m.email)}</a></div>` : ""}${m.contacts.map(c => `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="small muted">${e(c.t)}</div><a href="mailto:${c.v}">${e(c.v)}</a></div>`).join("")}
           ${m.id === "mcgp" ? `<p class="small muted" style="margin:14px 0 0">© 2018–2026 Muslim Center of Greater Princeton. Not-for-profit organization recognized as tax-exempt under IRS code section 501(c)(3).</p>` : ""}</div>
       </div>

@@ -66,7 +66,7 @@
           <span class="pill">${x.start.toLocaleDateString(MH.uiLocale(), { weekday: "short", month: "short", day: "numeric" })} · ${MH.fmtTime(x.start)}</span>
           <h3 style="margin-top:10px">${e(x.title)}</h3><p class="muted small">${e(x.desc)}</p>
           <p class="small">${MH.icon("pin")} ${e(x.place)}${more[x.id] > 1 ? ` · ${more[x.id] - 1} more date${more[x.id] > 2 ? "s" : ""} in the next six weeks` : ""}</p>
-          ${x.sample ? `<p class="small muted">Sample time. Confirm with the mosque.</p>` : ""}
+          ${x.sample ? `<p class="small muted">Confirm with the mosque.</p>` : ""}
           ${MH.eventActions(x)}</div>`).join("") : `<p class="muted">No volunteer shifts listed in the next six weeks.</p>`}</div>
         ${vol && link(vol.url) ? `<div class="panel involve-cta">
           <span class="verify-ic" aria-hidden="true">${MH.icon("hand")}</span>

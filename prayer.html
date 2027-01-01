@@ -130,12 +130,12 @@
 
   function renderDay() {
     const now = new Date(), day = new Date(); day.setDate(day.getDate() + dayOff);
-    const t = MH.todayTimes(day), next = MH.nextPrayer(now), m = MH.myMosque(), showIq = MH.hasIqamah(m) || (m && (m.jumuah || []).length);
+    const t = MH.todayTimes(day), next = MH.nextPrayer(now), m = MH.myMosque(), showIq = MH.hasIqamah(m) || (m && MH.jumuahAt(m, day).length);
     const friday = day.getDay() === 5;
     const iqCell = p => {
       if (!showIq) return "";
       if (p.notPrayer) return "<td></td>";
-      if (p.id === "dhuhr" && friday && (m.jumuah || []).length) return `<td class="t iqt ju">Jumu'ah ${MH.jumuahAt(m, day).map(MH.fmtTime).join(" · ")}</td>`;
+      if (p.id === "dhuhr" && friday && MH.jumuahAt(m, day).length) return `<td class="t iqt ju">Jumu'ah ${MH.jumuahAt(m, day).map(MH.fmtTime).join(" · ")}</td>`;
       const v = MH.iqamahAt(m, p.id, day); return `<td class="t iqt">${v ? MH.fmtTimeHtml(v) : "–"}</td>`;
     };
     $("iq-note").textContent = !m ? "These are adhan (start) times. Iqamah (congregation) is usually 10–20 minutes later. Pick your mosque to see its times."

@@ -19,7 +19,7 @@
 
 **Worshiply** gives a mosque one clean, simple home for everything its community needs: accurate prayer times, the Qibla, events sorted by age and interest, a day planner that fits every salah into your schedule, a community space, a map of nearby mosques, an Islamic calendar, and donations. It is designed for every age, from grandparents to kids.
 
-The demo is built around the **[Muslim Center of Greater Princeton (MCGP)](https://themuslimcenter.org)** in West Windsor, NJ.
+It starts with the **[Muslim Center of Greater Princeton (MCGP)](https://themuslimcenter.org)** in West Windsor, NJ.
 
 > Most mosques don't have an organized app. People miss prayers and events (the ones that help them grow closer to Allah and to their community) because the information is scattered across flyers, group chats, and websites. Worshiply puts it in one place and personalizes it for each person.
 
@@ -38,7 +38,7 @@ The demo is built around the **[Muslim Center of Greater Princeton (MCGP)](https
 - [A closer look](#a-closer-look)
 - [All features](#all-features)
 - [Accuracy](#accuracy)
-- [What is real and what is demo](#what-is-real-and-what-is-demo)
+- [What works today](#what-works-today)
 - [Run it locally](#run-it-locally)
 - [Editing content](#editing-content)
 - [Project structure](#project-structure)
@@ -162,28 +162,28 @@ Prayer times are the part that matters most, so every number was checked against
 
 </details>
 
-## What is real and what is demo
+## What works today
 
-The team asked for a demo that needs no paid keys. Here is exactly what is real.
+Nothing on the site is pretend. Here is what each part does and where its information comes from.
 
 | Part | Status |
 |---|---|
 | Prayer times, Hijri dates, Qibla, fasting guidance | **Real**, verified (see [Accuracy](#accuracy)) |
 | Mosque map | **Real** mosques from OpenStreetMap (free Overpass API) |
 | City search and "Find me automatically" | **Real** (browser location and OpenStreetMap Nominatim) |
-| MCGP info, services, education, contacts, dated events | **Real**, from [themuslimcenter.org](https://themuslimcenter.org) |
-| Recurring program times | Some are **placeholders**, and those event cards say "Sample time. Confirm with the mosque." Programs tied to a prayer ("after Isha") follow the real prayer time. Once a mosque's team takes over in the dashboard, they confirm or correct these. |
+| MCGP info, services, education, contacts, events, Friday khutbah times | **Real**, copied from [themuslimcenter.org](https://themuslimcenter.org) and its flyers on 1 January 2027. The khutbah times are for 1 January to 19 February and stop showing after that, so update them then. |
+| Programs without a published time | **Left out.** MCGP lists some programs (halaqas, Family Friday Night, Hunger Van shifts) with no day or time, so they aren't on the calendar. Events with a detail still to check say "Confirm with the mosque." Once a mosque's team takes over in the dashboard, they add their own. |
 | Accounts, mosque dashboard, iqamah times, announcements, RSVPs | **Real** (Firebase Auth and Firestore). What a mosque team saves is live for everyone within seconds. |
-| Booking the hall or rooms (`book.html`) | **Real** for mosques managed on Worshiply: their team lists spaces in the dashboard, signed-in visitors send requests, and the team approves or declines them in the Bookings tab. MCGP isn't managed yet, so its booking page is a labelled **preview** that sends nothing and links to MCGP's own hall bookings page. |
+| Booking the hall or rooms (`book.html`) | **Real** for mosques managed on Worshiply: their team lists spaces in the dashboard, signed-in visitors send requests, and the team approves or declines them in the Bookings tab. Other mosques, MCGP included for now, handle bookings themselves, so the page links to their booking page and phone number. |
 | AI Planner | **Real, open to everyone.** Claude Haiku reads what someone writes and suggests changes when the day isn't working (`server/assistant.js`), up to 40 requests a day per network and 400 for the whole site. After that, or with the AI turned off, rules in the browser handle short phrases and the quick fixes. Either way prayers are placed by `planner.js`, never by the AI. |
 | Chat | **Demo.** The safety checks (`moderation.js`) run in the browser only; a real shared chat needs sign-in and the same checks on a server. Messages stay in your browser. Sample posts are labelled. "Ask the Imam" never invents answers from a real person. |
-| Donations | **Demo.** No card details are collected and nothing is charged. Every donate screen links to MCGP's real donation page. |
+| Donations | **Real, on the mosque's own pages.** Each button opens the mosque's own payment page (for MCGP, the ones linked from its site). Worshiply never takes a payment, a fee or card details. |
 | Tips for the team (`support.html`) | **Not open yet.** The page says so until the team's Buy Me a Coffee (or similar) link is in `team.supportUrl` in `data.js`; then it shows a "Leave a tip" button. Payment happens on that site, never on Worshiply. |
 | Languages | **English only for now.** The site is built for translation (right-to-left included), and a language appears in the menu once its translation file exists and a fluent speaker has checked it. |
 | For mosques page, privacy policy, terms | **Real.** `join.html` explains what a mosque gets, how joining works and pricing (free during early access), then holds the application form. `privacy.html` and `terms.html` are linked from the footer and the Account page; update them when what we store changes. |
 | Add your mosque | **Real.** Applications are sent to the Worshiply team (Firebase Firestore) for review. A copy stays in your browser so the mosque shows on your map as "pending", and you can withdraw it. |
 | Install as an app | **Real.** Phones and computers can install Worshiply from the browser. After one visit, every page except the map opens offline. Adhan reminders still need the app open. |
-| iPhone app | **Built, not on TestFlight yet** ([`ios/`](ios/README.md)). The same site, plus adhan reminders with the app closed, widgets, a true-north compass and the iPhone calendar. |
+| iPhone app | **In testing on TestFlight** ([`ios/`](ios/README.md)), not on the App Store yet. The same site, plus adhan reminders with the app closed, widgets, a true-north compass and the iPhone calendar. |
 
 ## Run it locally
 
@@ -238,6 +238,8 @@ after: "isha", mins: 60          // starts ~20 min after Isha, lasts 60 min; add
 | `ages: [min, max]` | Ages the event is for. `[0, 120]` means all ages. |
 | `audience` | `all`, `sisters`, `brothers`, or `girls` |
 | `interests` | Any of `faith`, `learning`, `youth`, `sports`, `family`, `sisters`, `service`, `social`, `business` |
+| `end` | Leave it out if the mosque only gave a start time; the page then shows just the start |
+| `routine: true` | Daily or weekly things that would crowd the calendar and the mosque page |
 | `sample: true` | Shows the "Confirm with the mosque" note |
 </details>
 

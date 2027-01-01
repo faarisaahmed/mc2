@@ -1,6 +1,6 @@
-/* Worshiply demo data.
-   Mosque and event details for MCGP come from themuslimcenter.org.
-   Anything marked `sample: true` has a placeholder time because the source didn't list one. */
+/* Worshiply content: mosques, events, interests and age groups.
+   Mosque and event details for MCGP come from themuslimcenter.org and its flyers. Never make up a time.
+   Anything marked `sample: true` still has a detail to confirm with the mosque. */
 window.MH_DATA = {
   // Tips for the Worshiply team (support.html), not for a mosque. Paste the team's Buy Me a Coffee, Ko-fi or similar
   // https:// link here. While it's empty, the page says tips aren't open yet.
@@ -16,7 +16,6 @@ window.MH_DATA = {
       email: "Admin@Themuslimcenter.org",
       website: "https://themuslimcenter.org",
       donateUrl: "https://themuslimcenter.org/donate",
-      paypalUrl: "https://themuslimcenter.org/paypal-new",
       values: "Unity • Compassion • Peace",
       about: "A mosque, youth center, and community center open to all.",
       // About page (about.html). From themuslimcenter.org/about-3 and /ourscholars. Bios stay on the mosque's own
@@ -74,12 +73,11 @@ window.MH_DATA = {
         { t: "Social work", d: "Social work services through the free clinic.", url: "https://mcgpfreeclinic.org/socialwork", icon: "users" },
         { t: "Hunger Van", d: "Meals for neighbors in need.", url: "https://themuslimcenter.org/hunger-van", icon: "hand" }
       ],
-      // Booking page (book.html). MCGP isn't managed on Worshiply yet, so its page is a preview that sends nothing and
-      // points to MCGP's own hall bookings page. Its site lists no rooms, sizes or prices, so none are given here.
+      // Booking page (book.html). MCGP isn't managed on Worshiply yet, so its page points to MCGP's own hall bookings page.
       bookingUrl: "https://themuslimcenter.org/hall-bookings",
-      spaces: [
-        { id: "hall", name: "Hall", desc: "Sizes, prices and rules are on MCGP's hall bookings page.", sample: true }
-      ],
+      // Friday khutbah times from MCGP's flyer, for 1 January to 19 February 2027. They stop showing after jumuahUntil.
+      jumuah: ["12:15", "13:30", "14:30"],
+      jumuahUntil: "2027-02-19",
       contacts: [
         { t: "General", v: "Admin@Themuslimcenter.org" },
         { t: "Programs", v: "programming@themuslimcenter.org" },
@@ -91,12 +89,13 @@ window.MH_DATA = {
         { t: "Facebook", url: "https://www.facebook.com/mcgpnj" },
         { t: "YouTube", url: "https://www.youtube.com/@mcgpnj" }
       ],
+      // Donate page (donate.html). Each opens the mosque's own payment page, linked from themuslimcenter.org/donate.
+      taxExempt: true,
       causes: [
-        { id: "general", t: "General Fund", d: "Keeps the lights on, the carpets clean, and the doors open.", goal: 50000, raised: 31250 },
-        { id: "zakat", t: "Zakat", d: "Distributed to eligible families through Social Services.", goal: 40000, raised: 22600 },
-        { id: "hunger", t: "Hunger Van", d: "Hot meals and groceries for neighbors in need.", goal: 15000, raised: 11900 },
-        { id: "youth", t: "Youth Programs", d: "Basketball, ping pong, lectures, and the game room.", goal: 20000, raised: 8400 },
-        { id: "clinic", t: "Free Medical Clinic", d: "Free care for uninsured patients.", goal: 25000, raised: 17300 }
+        { id: "general", t: "Masjid operations", d: "Where MCGP suggests giving: it goes to the most urgent needs.", url: "https://payments.madinaapps.com/mcgp/e8e1c5a9-6961-11ed-8091-0a5309febefe" },
+        { id: "zakat", t: "Zakat", d: "For zakat only.", url: "https://payments.madinaapps.com/mcgp/e8e17a24-6961-11ed-8091-0a5309febefe" },
+        { id: "sadaqah", t: "Sadaqah", d: "Voluntary charity, any amount.", url: "https://payments.madinaapps.com/mcgp/e8e17e7b-6961-11ed-8091-0a5309febefe" },
+        { id: "stocks", t: "Donate stocks", d: "Tell MCGP about a gift of shares.", url: "https://www.cognitoforms.com/MCGP1/StockDonationInformation" }
       ]
     }
   ],
@@ -123,35 +122,29 @@ window.MH_DATA = {
 
   /* Event fields:
      date | recur {days:[0-6 Sun-Sat], from, to, every:1|2}
-     start/end "HH:MM" OR after:"fajr|dhuhr|maghrib|isha" + mins (duration)
-     ages [min,max], audience: all | sisters | brothers | girls */
+     start "HH:MM" + end "HH:MM" OR after:"fajr|dhuhr|maghrib|isha" + mins (duration)
+     No end (or openEnd: true): the mosque gave only a start, so the page shows only the start.
+     ages [min,max], audience: all | sisters | brothers | girls
+     routine: true for daily or weekly things that would crowd the calendar; the events list shows only the next one
+     sample: true when something isn't confirmed; the page then says "Confirm with the mosque."
+     MCGP's events below were copied from its website and flyers on 1 January 2027. Programs it lists without a day and
+     time (halaqas, Family Friday Night, Hunger Van shifts and others) are left out until it publishes them. */
   events: [
-    { id: "media-dinner", title: "From Margin to Mainstream: Muslim Representation in Media", date: "2026-10-24", start: "18:00", end: "22:00", ages: [13, 120], audience: "all", interests: ["service", "social"], cost: "Fundraising dinner", place: "MCGP", desc: "Fundraising dinner with HHRD supporting the Zaatari Refugee Camp in Jordan." },
-    { id: "summit", title: "MC² Entrepreneurship Builders Summit", recur: { days: [6, 0], from: "2026-10-24", to: "2026-10-25" }, start: "10:00", end: "17:00", sample: true, ages: [10, 120], audience: "all", interests: ["business", "learning", "youth"], cost: "Early bird $20 (2-day) · $15 (1-day) · members 50% off", place: "379 Princeton Hightstown Rd, East Windsor", desc: "Two days of building, pitching, and learning from Muslim founders. Ages 10+." },
-    { id: "gaza", title: "GAZA: Eyewitness Stories", date: "2026-10-29", after: "isha", mins: 75, ages: [13, 120], audience: "all", interests: ["service", "learning"], cost: "Free", place: "MCGP", desc: "Speakers: Dr. Qaiser Usmani, Dr. Mateen Khan, and Dr. Zain Yusuf." },
-    { id: "shamail", title: "Al-Shama'il Al-Muhammadiyyah Series", date: "2026-10-30", start: "20:30", end: "21:30", ages: [13, 120], audience: "all", interests: ["faith", "learning"], cost: "Free · no registration", place: "MCGP", desc: "Learning the beautiful character of the Prophet ﷺ with Shaykh Yusuf Hussain." },
-    { id: "fun-night", title: "Annual Family Fun Night", date: "2026-10-31", start: "16:00", end: "20:00", ages: [0, 120], audience: "all", interests: ["family", "social", "youth"], cost: "$10 suggested donation", place: "MCGP", desc: "Food trucks, games, free bounce houses, crafts, and free cotton candy and popcorn. Contact Amna Malik: (609) 686-0327." },
-    { id: "ladies-night", title: "Ladies Night: Women Leaders in Islam", date: "2026-11-06", start: "18:00", end: "20:00", ages: [12, 120], audience: "sisters", interests: ["sisters", "learning", "social"], cost: "$10 registration", place: "MP1", desc: "An evening with Dr. Dalia Fahmy. Sisters 12+." },
-
-    { id: "pilates", title: "Sisters Mat Pilates", recur: { days: [2], from: "2026-10-06", to: "2026-12-15" }, start: "11:00", end: "12:00", ages: [18, 120], audience: "sisters", interests: ["sports", "sisters"], cost: "$25 per class (4 sessions)", place: "Room MP-2", desc: "Gentle strength and flexibility for sisters." },
-    { id: "fnl", title: "Friday Night Live (Middle School)", recur: { days: [5], from: "2026-10-02", to: "2026-10-30" }, start: "18:30", end: "19:30", ages: [11, 14], audience: "all", interests: ["youth", "social"], cost: "Free · RSVP required", place: "MP-1", desc: "Games, snacks, and a short talk for middle schoolers." },
-    { id: "bball-wknd", title: "Fall Basketball Training", recur: { days: [6, 0], from: "2026-09-12", to: "2026-12-13" }, start: "11:00", end: "12:00", ages: [9, 13], audience: "all", interests: ["sports", "youth"], cost: "Registration required", place: "MCGP court", desc: "Skills, drills, and teamwork. Ages 9–13." },
-    { id: "bball-fri", title: "Fall Basketball Training", recur: { days: [5], from: "2026-09-11", to: "2026-12-11" }, start: "16:30", end: "17:30", ages: [9, 13], audience: "all", interests: ["sports", "youth"], cost: "Registration required", place: "MCGP court", desc: "Friday session. Ages 9–13." },
-    { id: "pingpong", title: "Youth Ping Pong Fall Academy", recur: { days: [0], from: "2026-09-13", to: "2026-12-06" }, start: "14:00", end: "16:00", sample: true, ages: [9, 14], audience: "all", interests: ["sports", "youth"], cost: "26 hours over 13 weeks", place: "MP2", desc: "Ages 9–14." },
-    { id: "hijabista", title: "Hijabista", recur: { days: [3], from: "2026-09-16", to: "2027-05-26", every: 2 }, start: "18:00", end: "19:30", sample: true, ages: [8, 13], audience: "girls", interests: ["youth", "sisters", "faith"], cost: "$125 per year", place: "MCGP", desc: "A girls' club for ages 8–10 and 11–13. Coordinator: Quratulain \"Annie\" Hassan." },
-    { id: "shariah", title: "Wisdom of Shariah", recur: { days: [1], from: "2026-09-14", to: "2026-12-14" }, after: "isha", mins: 60, sample: true, ages: [16, 120], audience: "all", interests: ["learning", "faith"], cost: "Register at mcgp.link", place: "Musalla-1", desc: "With Shaykh Yusuf Hussain." },
-    { id: "zakaat", title: "Fiqh of Zakaat", recur: { days: [4], from: "2026-09-17", to: "2026-12-17" }, after: "isha", mins: 60, sample: true, ages: [16, 120], audience: "all", interests: ["learning", "faith", "service"], cost: "Register at mcgp.link", place: "Musalla-1", desc: "With Shaykh Yusuf Hussain." },
-    { id: "fajr-halaqa", title: "Fajr Micro Halaqa", recur: { days: [6, 0], from: "2026-01-01", to: "2027-12-31" }, after: "fajr", mins: 20, sample: true, ages: [10, 120], audience: "all", interests: ["faith"], cost: "Free", place: "Main musalla", desc: "A short reminder right after Fajr." },
-    { id: "isha-halaqa", title: "Post-Isha Halaqa", recur: { days: [3], from: "2026-01-01", to: "2027-12-31" }, after: "isha", mins: 40, sample: true, ages: [13, 120], audience: "all", interests: ["faith", "learning"], cost: "Free", place: "Main musalla", desc: "Weekly reflection and Q&A." },
-    { id: "jumuah", title: "Jumu'ah Prayer & Khutbah", recur: { days: [5], from: "2026-01-01", to: "2027-12-31" }, after: "dhuhr", mins: 50, offset: 15, sample: true, ages: [0, 120], audience: "all", interests: ["faith"], cost: "", place: "Main musalla", desc: "The Friday prayer. Confirm khutbah time with the mosque." },
-    { id: "family-friday", title: "Family Friday Night", recur: { days: [5], from: "2026-01-01", to: "2027-12-31" }, after: "maghrib", mins: 120, sample: true, ages: [0, 120], audience: "all", interests: ["family", "social", "faith"], cost: "Free", place: "MCGP", desc: "Dinner, a short talk, and time together." },
-    { id: "weekend-school", title: "MCGP Weekend School", recur: { days: [0], from: "2026-09-13", to: "2027-06-06" }, start: "10:00", end: "13:00", sample: true, ages: [5, 15], audience: "all", interests: ["learning", "faith", "youth"], cost: "Enrollment at mcgpschool.org", place: "MCGP", desc: "Quran, Arabic, and Islamic studies for KG–9." },
-    { id: "sisters-quran", title: "Sisters Quran Class", recur: { days: [4], from: "2026-09-10", to: "2027-06-10" }, start: "10:30", end: "12:00", sample: true, ages: [16, 120], audience: "sisters", interests: ["faith", "sisters", "learning"], cost: "Free", place: "MCGP", desc: "Recitation and tajweed for sisters." },
-    { id: "book-club", title: "Sisters Book Club: A Light of Her Own", date: "2026-11-14", start: "10:30", end: "12:00", sample: true, ages: [16, 120], audience: "sisters", interests: ["sisters", "social", "learning"], cost: "Free · bring a friend", place: "MCGP", desc: "Open to all women." },
-    { id: "mommy-me", title: "Mommy & Me", recur: { days: [3], from: "2026-09-09", to: "2027-06-09" }, start: "10:00", end: "11:00", sample: true, ages: [0, 5], audience: "all", interests: ["family"], cost: "Free", place: "MCGP", desc: "Songs, stories, and play for little ones and their parents." },
-    { id: "clubhouse", title: "Kids Clubhouse", date: "2026-11-21", start: "17:00", end: "18:30", ages: [6, 11], audience: "all", interests: ["youth", "social", "family"], cost: "$5, includes dinner · RSVP at themuslimcenter.org/youth", place: "MP-2, 2030 Old Trenton Road", desc: "The monthly kids' night: crafts, games, Islamic stories and dinner." },
-    { id: "family-dhikr", title: "Family Dhikr Night", date: "2026-11-20", start: "19:00", end: "20:30", ages: [0, 120], audience: "all", interests: ["family", "faith"], cost: "Register at mcgp.link/FamilyNight", place: "MP1", desc: "An evening of remembrance for the whole family." },
-    { id: "thanksgiving-prep", title: "Thanksgiving Meal Prep and Pack", recur: { days: [1, 2, 3, 4], from: "2026-11-23", to: "2026-11-26" }, start: "10:00", end: "18:00", ages: [14, 120], audience: "all", interests: ["service"], cost: "Volunteer · sign up at mcgp.link/Thanksgiving2026", place: "MCGP", desc: "Help prepare and pack Thanksgiving meals for neighbors in need. Come for any part of the day." },
-    { id: "hunger-van", title: "Hunger Van Volunteer Shift", recur: { days: [6], from: "2026-09-05", to: "2027-06-26", every: 2 }, start: "09:00", end: "11:30", sample: true, ages: [14, 120], audience: "all", interests: ["service"], cost: "Volunteer", place: "MCGP parking lot", desc: "Pack and deliver meals to neighbors in need." }
+    { id: "jumuah", title: "Jumu'ah Prayer & Khutbah", recur: { days: [5], from: "2027-01-01", to: "2027-02-19" }, start: "12:15", routine: true, ages: [0, 120], audience: "all", interests: ["faith"], cost: "", place: "MCGP", desc: "Every Friday. Three khutbahs: 12:15 PM, 1:30 PM and 2:30 PM." },
+    { id: "ascent", title: "Ascent of the Beloved: Reflecting on the Night Journey", date: "2027-01-01", start: "20:15", end: "21:00", ages: [0, 120], audience: "all", interests: ["faith", "learning"], cost: "No registration", place: "Main musalla", desc: "With Mufti Yusuf Hussain, right after Isha. All are welcome." },
+    { id: "men-of-dawn", title: "Men of Dawn", recur: { days: [0, 1, 2, 3, 4, 5, 6], from: "2027-01-03", to: "2027-01-31" }, start: "06:30", routine: true, ages: [11, 18], audience: "brothers", interests: ["youth", "faith"], cost: "", place: "Musalla-1", desc: "Every day, January 3–31: a Fajr challenge for middle and high school boys, led by Ustadh Ameen Ahmed. Monthly prizes and weekend breakfast." },
+    { id: "mc2-careers", title: "MC² Professional Networking & Growth", recur: { days: [0], from: "2027-01-03", to: "2027-01-31" }, start: "11:00", end: "13:00", sample: true, ages: [18, 120], audience: "all", interests: ["business", "learning"], cost: "Limited spots, apply first", place: "The Muslim Center Campus", desc: "Navigating the job market in 2027: job search, resumes, referrals, LinkedIn and interviews. With Saud Zafar. Check which building before you go." },
+    { id: "mc2-persuasion", title: "Prophetic Persuasion & Convincing Communications", recur: { days: [0], from: "2027-01-03", to: "2027-01-31" }, start: "13:00", sample: true, ages: [11, 18], audience: "all", interests: ["youth", "learning"], cost: "Limited spots, apply first", place: "The Muslim Center Campus", desc: "Pitches, interviews and tough conversations, for middle and high school. With Dean Alam. Check which building before you go." },
+    { id: "mc2-ai", title: "AI with Ihsan Series", recur: { days: [0], from: "2027-01-03", to: "2027-01-17" }, start: "14:00", end: "16:00", sample: true, ages: [14, 120], audience: "all", interests: ["learning", "business", "youth"], cost: "Limited spots, apply first", place: "The Muslim Center Campus", desc: "Three weeks on using AI as a thought partner, for high school, college and professionals. Check which building before you go." },
+    { id: "seerah", title: "Journey with the Prophet ﷺ: Family Seerah Series", recur: { days: [2], from: "2026-12-01", to: "2027-02-02" }, start: "18:30", end: "19:30", sample: true, ages: [8, 14], audience: "all", interests: ["family", "faith", "youth"], cost: "No registration", place: "Main musalla", desc: "Weekly with Ustadh Ameen Ahmed. Ages 8–14, parents welcome." },
+    { id: "hikam", title: "Awakening the Heart: Ibn Ata Allah's Hikam", recur: { days: [2], from: "2026-12-15", to: "2027-02-02" }, start: "20:15", sample: true, ages: [13, 120], audience: "all", interests: ["faith", "learning"], cost: "No registration", place: "Main musalla", desc: "A weekly series with Shaykh Yousef Bakeer, right after Isha at MCGP, around 8:15 PM. All are welcome." },
+    { id: "hijabista", title: "Hijabista", recur: { days: [3], from: "2026-09-23", to: "2027-05-26", every: 2 }, start: "18:00", end: "20:00", ages: [8, 13], audience: "girls", interests: ["youth", "sisters", "faith"], cost: "Register at mcgp.link/Hijabista", place: "MCGP", desc: "A program for girls ages 8–10 and 11–13 on Islamic identity and love for hijab. Coordinator: Quratulain \"Annie\" Hassan." },
+    { id: "book-club", title: "Sisters Book Club: A Light of Her Own", recur: { days: [3], from: "2026-10-07", to: "2027-06-30", every: 2 }, start: "11:00", end: "13:00", ages: [16, 120], audience: "sisters", interests: ["sisters", "social", "learning"], cost: "", place: "MP1", desc: "Every other Wednesday. All ladies welcome, and bring a friend." },
+    { id: "shariah", title: "Wisdom of Shariah", recur: { days: [4], from: "2026-10-01", to: "2027-06-24", every: 2 }, start: "20:00", end: "21:00", ages: [16, 120], audience: "all", interests: ["learning", "faith"], cost: "Register at mcgp.link/WisdomOfShariah", place: "Musalla-1", desc: "Every other Thursday with Shaykh Yusuf Hussain. All are welcome." },
+    { id: "western-academy", title: "Pursuit of Knowledge as a Muslim in the Western Academy", date: "2027-01-08", start: "19:00", ages: [16, 120], audience: "all", interests: ["learning"], cost: "", place: "Diwan Collective, 379 Princeton-Hightstown Road, Building #2, East Windsor, NJ 08512", desc: "Reflections from the social sciences, with Dr. Mustafa Hussein." },
+    { id: "quran-night", title: "9th Annual Qur'an Night", date: "2027-01-08", start: "20:00", end: "22:00", ages: [0, 120], audience: "all", interests: ["faith", "family"], cost: "Free · registration required", place: "Musalla-1", desc: "Tarteel Academy, with Shaykh Fouad Elkassas and Shaykh Hassan Saleh. Babysitting available. Questions: tarteel@themuslimcenter.org." },
+    { id: "islamic-fiction", title: "Is Islamic Fiction Possible?", date: "2027-01-16", start: "14:00", ages: [16, 120], audience: "all", interests: ["learning", "social"], cost: "", place: "Diwan Collective, 379 Princeton-Hightstown Road, Building #2, East Windsor, NJ 08512", desc: "The Islamic novel between scripture and world literature. A talk by PhD candidate Ahmed Elbenni." },
+    { id: "ramadan-kickoff", title: "Kickoff to Ramadan: A Family Festival & Bazaar", date: "2027-01-17", start: "15:00", end: "19:00", ages: [0, 120], audience: "all", interests: ["family", "social", "youth"], cost: "$5 per child suggested · register at mcgp.link/ramadankickoff", place: "MCGP", desc: "Story time, crafts, nasheeds, a kids' bazaar and food trucks. Proceeds support the Weekend School's Islamic library." },
+    { id: "fundraiser", title: "MCGP Annual Fundraiser Dinner", date: "2027-01-30", start: "18:00", end: "21:00", ages: [13, 120], audience: "all", interests: ["service", "social"], cost: "$25 · register at mcgp.link/fundraiser2027", place: "MCGP", desc: "With Imam Yousef Bakeer and keynote speaker Dr. Altaf Hussain." }
   ]
 };

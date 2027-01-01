@@ -65,6 +65,23 @@ test("repeating events: every two weeks on two days keeps both in the same week"
   assert.deepEqual(dates({ days: [1, 5], from: "2027-01-04", to: "2027-01-31", every: 2 }), ["01-04", "01-08", "01-18", "01-22"]);
 });
 
+test("an event with only a start time shows only the start", () => {
+  const { MH, MH_DATA } = load();
+  MH_DATA.events = [{ id: "x", title: "Talk", date: "2027-01-16", start: "14:00" }, { id: "y", title: "Class", date: "2027-01-16", start: "15:00", end: "16:00" }]
+    .map(e => Object.assign({ mosque: "mcgp", ages: [0, 120], interests: [] }, e));
+  const [x, y] = MH.occurrences(new Date(2027, 0, 16), new Date(2027, 0, 17));
+  assert.equal(MH.timeRange(x), MH.fmtTime(x.start));
+  assert.equal(MH.timeRange(y), `${MH.fmtTime(y.start)} – ${MH.fmtTime(y.end)}`);
+  assert.equal(x.end - x.start, 3600000);
+});
+
+test("Friday khutbah times stop after the date the mosque gave", () => {
+  const m = { jumuah: ["12:15", "13:30"], jumuahUntil: "2027-02-19" };
+  assert.equal(MH.jumuahAt(m, new Date(2027, 1, 19)).length, 2);
+  assert.equal(MH.jumuahAt(m, new Date(2027, 1, 26)).length, 0);
+  assert.equal(MH.jumuahAt({ jumuah: ["13:00"] }, new Date(2030, 0, 4)).length, 1);
+});
+
 test("every event on the site belongs to a listed mosque and ends after it starts", () => {
   const all = MH.occurrences(new Date(2026, 8, 1), new Date(2027, 8, 1));
   assert.ok(all.length > 0);

@@ -32,21 +32,15 @@
   <section class="tile gold on-gold" style="padding:48px 20px 48px">
     <p class="eyebrow">Give</p>
     <h2 class="title">Every gift keeps a masjid's doors open.</h2>
-    <p class="lead">Choose a cause, pick an amount, done.</p>
+    <p class="lead">Choose where it goes. You give on the masjid's own secure page.</p>
   </section>
 
   <section class="section" style="padding-top:36px">
     <div class="wrap two-col">
       <div class="panel">
-        <div class="notice" style="margin-bottom:18px"><i data-ic="flask"></i><span><strong>Demo:</strong> no payment is taken on this page. To give for real, use MCGP's <a href="https://themuslimcenter.org/donate" target="_blank" rel="noopener">official donation page</a>.</span></div>
-        <div class="field"><label for="mosque">Mosque</label><select id="mosque"></select></div>
-        <span class="label">Cause</span>
-        <div id="causes" style="display:grid;gap:10px;margin:8px 0 18px"></div>
-        <span class="label">Amount</span>
-        <div class="amounts" id="amounts" style="margin:8px 0 10px"></div>
-        <div class="field"><label for="custom" class="sr-only">Custom amount</label><input type="number" id="custom" min="1" step="1" placeholder="Other amount ($)" inputmode="decimal"></div>
-        <div class="seg" id="freq" role="group" aria-label="How often"><button type="button" data-v="once" aria-pressed="true">One time</button><button type="button" data-v="monthly">Monthly</button><button type="button" data-v="friday">Every Friday</button></div>
-        <button class="btn gold" id="give" style="width:100%;margin-top:20px;min-height:54px;font-size:1.1rem">Give</button>
+        <div class="field" id="mosque-field"><label for="mosque">Mosque</label><select id="mosque"></select></div>
+        <h3 id="give-h" style="margin:0 0 12px;font-size:1.3rem"></h3>
+        <div id="causes" class="give-list"></div>
       </div>
       <div style="display:grid;gap:20px;align-content:start">
         <div class="panel" id="mosque-card"></div>
@@ -82,7 +76,7 @@
           <div class="field"><label for="z-price">Today's price per gram (USD)</label><input type="number" id="z-price" min="0" step="0.01" placeholder="Look up today's price" inputmode="decimal"><span class="hint" id="z-price-hint"></span></div>
         </form>
         <div class="notice green" id="z-out" aria-live="polite" style="font-size:1rem"></div>
-        <button class="btn" id="z-give" style="margin-top:14px;display:none">Give this as Zakat</button>
+        <a class="btn" id="z-give" style="margin-top:14px" target="_blank" rel="noopener" hidden>Give your zakat</a>
       </div>
     </div>
   </section>
@@ -94,39 +88,27 @@
 <script>
 (function () {
   const $ = id => document.getElementById(id);
-  const AMOUNTS = [10, 25, 50, 100, 250, 500];
-  let mosque = MH_DATA.mosques[0], cause = "general", amount = 50, freq = "once";
+  const e = MH.esc, link = u => /^https:\/\//.test(u || "");
   const money = n => "$" + Math.round(n).toLocaleString(MH.uiLocale());
+  let id = new URLSearchParams(location.search).get("id") || (MH.myMosque() || MH_DATA.mosques[0]).id;
+  const mosque = () => MH_DATA.mosques.find(m => m.id === id) || MH_DATA.mosques[0];
+  const funds = m => (m.causes || []).filter(c => link(c.url));
 
+  // Worshiply never handles the money: every button opens the mosque's own donation page.
   function render() {
-    $("causes").innerHTML = mosque.causes.map(c => `<label class="card cause${c.id === cause ? " on" : ""}">
-      <input type="radio" name="cause" value="${c.id}" ${c.id === cause ? "checked" : ""} style="margin-top:5px;accent-color:var(--green);width:18px;height:18px">
-      <span style="flex:1"><strong>${MH.esc(c.t)}</strong><span class="small muted" style="display:block">${MH.esc(c.d)}</span>
-      <span class="progress" style="display:block;margin-top:8px" aria-hidden="true"><i style="width:${Math.min(100, c.raised / c.goal * 100)}%"></i></span>
-      <span class="small muted">${money(c.raised)} of ${money(c.goal)} goal (sample figures)</span></span></label>`).join("");
-    $("amounts").innerHTML = AMOUNTS.map(a => `<button type="button" data-a="${a}" aria-pressed="${a === amount}">$${a}</button>`).join("");
-    const label = { once: "", monthly: " / month", friday: " every Friday" }[freq];
-    $("give").textContent = amount ? `Give ${money(amount)}${label}` : "Choose an amount";
-    $("give").disabled = !amount;
-    $("mosque-card").innerHTML = `<p class="eyebrow" style="margin:0">Giving to</p><h3 style="margin:2px 0 4px;font-size:1.3rem">${MH.esc(mosque.name)}</h3>
-      <p class="muted small" style="margin:0 0 12px">${MH.esc(mosque.address)}</p>
-      <p class="small" style="margin:0">Tax-exempt 501(c)(3) not-for-profit. Real donations: <a href="${mosque.donateUrl}" target="_blank" rel="noopener">official page</a> or <a href="${mosque.paypalUrl}" target="_blank" rel="noopener">PayPal</a>.</p>`;
-  }
-
-  function confirmGift() {
-    const c = mosque.causes.find(x => x.id === cause);
-    const bd = document.createElement("div");
-    bd.className = "sheet-backdrop open";
-    bd.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="g-t" style="text-align:center">
-      <div style="color:var(--gold)">${MH.icon("heart","ic-lg")}</div>
-      <h2 id="g-t">JazakAllahu khayran!</h2>
-      <p class="muted">You chose to give <strong>${money(amount)}${{ once: "", monthly: " every month", friday: " every Friday" }[freq]}</strong> to <strong>${MH.esc(c.t)}</strong> at ${MH.esc(mosque.short)}.</p>
-      <div class="notice" style="text-align:start"><span>This is a demo, so <strong>no money was charged</strong>. In the full version, this step opens the mosque's secure payment provider. To give right now, use the official page.</span></div>
-      <div class="actions" style="justify-content:center"><button class="btn ghost" id="g-close">Close</button><a class="btn gold" href="${mosque.donateUrl}" target="_blank" rel="noopener">Give on themuslimcenter.org</a></div></div>`;
-    document.body.appendChild(bd);
-    const close = () => bd.remove();
-    bd.querySelector("#g-close").onclick = close;
-    bd.onclick = e => { if (e.target === bd) close(); };
+    const m = mosque(), name = m.short || m.name, list = funds(m);
+    $("mosque").innerHTML = MH_DATA.mosques.map(x => `<option value="${e(x.id)}"${x.id === m.id ? " selected" : ""}>${e(x.name)}</option>`).join("");
+    $("mosque-field").hidden = MH_DATA.mosques.length < 2;
+    $("give-h").textContent = `Give to ${name}`;
+    const row = (url, t, d) => `<a class="give-row" href="${e(url)}" target="_blank" rel="noopener"><span><strong>${e(t)}</strong>${d ? `<span class="small muted">${e(d)}</span>` : ""}</span>${MH.icon("arrow", "go")}</a>`;
+    $("causes").innerHTML = list.length || link(m.donateUrl)
+      ? list.map(c => row(c.url, c.t, c.d)).join("") + (link(m.donateUrl) ? row(m.donateUrl, list.length ? "All ways to give" : `Give to ${name}`, `Opens ${name}'s own donation page`) : "")
+        + `<p class="small muted" style="margin:10px 0 0">These open ${e(name)}'s own payment pages. Worshiply doesn't take a payment, a fee, or your card details.</p>`
+      : `<p class="muted" style="margin:0 0 12px">${e(name)} hasn't added a donation page yet. You can give at the masjid${m.phone ? ` or call <a href="tel:${e(m.phone.replace(/\D/g, ""))}">${e(m.phone)}</a>` : ""}.</p><a class="btn ghost" href="mosque.html?id=${encodeURIComponent(m.id)}">Contact ${e(name)}</a>`;
+    $("mosque-card").innerHTML = `<p class="eyebrow" style="margin:0">Giving to</p><h3 style="margin:2px 0 4px;font-size:1.3rem">${e(m.name)}</h3>
+      <p class="muted small" style="margin:0">${e(m.address)}</p>
+      ${m.taxExempt ? `<p class="small" style="margin:12px 0 0">A tax-exempt 501(c)(3) not-for-profit. Ask ${e(name)} for your receipt.</p>` : ""}`;
+    zakat();
   }
 
   function zakat() {
@@ -134,27 +116,24 @@
     const net = v("z-cash") + v("z-gold") + v("z-inv") + v("z-biz") - v("z-debt");
     const grams = $("z-basis").value === "gold" ? 85 : 595, price = v("z-price");
     $("z-price-hint").innerHTML = `Enter the price of ${$("z-basis").value} per gram. Check a live source such as <a href="https://www.kitco.com/" target="_blank" rel="noopener">Kitco</a>.`;
-    $("z-give").style.display = "none";
+    $("z-give").hidden = true;
     // .notice lays its children out side by side, so each message is one <span>.
     if (!price) { $("z-out").innerHTML = `<span>Your zakatable wealth: <strong>${money(Math.max(0, net))}</strong>.<br>Add today's ${$("z-basis").value} price to check it against the nisab.</span>`; return; }
     const nisab = grams * price;
     if (net < nisab) { $("z-out").innerHTML = `<span>Your zakatable wealth (<strong>${money(Math.max(0, net))}</strong>) is below the nisab of <strong>${money(nisab)}</strong>. No zakat is due, but sadaqah is always welcome.</span>`; return; }
     const due = net * 0.025;
     $("z-out").innerHTML = `<span>Nisab: ${money(nisab)} · Your zakatable wealth: ${money(net)}<br><span style="font-size:1.6rem;font-weight:700">Zakat due: $${due.toLocaleString(MH.uiLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span><br><span class="small">Only if you've held at least the nisab for a full lunar year.</span></span>`;
-    $("z-give").style.display = "inline-flex";
-    $("z-give").onclick = () => { cause = "zakat"; amount = Math.round(due); $("custom").value = amount; render(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+    const m = mosque(), z = funds(m).find(c => c.id === "zakat"), url = z ? z.url : m.donateUrl;
+    if (!link(url)) return;
+    $("z-give").href = url;
+    $("z-give").textContent = `Give your zakat to ${m.short || m.name}`;
+    $("z-give").hidden = false;
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    $("mosque").innerHTML = MH_DATA.mosques.map(m => `<option value="${m.id}">${MH.esc(m.name)}</option>`).join("");
-    render(); zakat();
-    $("causes").addEventListener("change", e => { cause = e.target.value; render(); });
-    $("amounts").addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b) return; amount = +b.dataset.a; $("custom").value = ""; render(); });
-    $("custom").oninput = e => { amount = Math.max(0, Math.round(+e.target.value || 0)); render(); };
-    document.querySelectorAll("#freq button").forEach(b => b.onclick = () => { freq = b.dataset.v; document.querySelectorAll("#freq button").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); });
-    $("give").onclick = confirmGift;
+    render(); MH.onPrefs(render);
+    $("mosque").onchange = ev => { id = ev.target.value; render(); };
     $("zform").addEventListener("input", zakat);
-    $("z-basis").onchange = zakat;
   });
 })();
 </script>
