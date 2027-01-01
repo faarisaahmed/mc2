@@ -127,16 +127,19 @@
     await fs.setDoc(fs.doc(db, "users", auth.currentUser.uid), { name, updated: fs.serverTimestamp() }, { merge: true });
     remember(auth.currentUser);
   });
-  // Deletes the person's RSVPs, profile and sign-in. Firebase may ask them to sign in again first.
+  // Deletes the person's RSVPs, booking requests, place on mosque teams, profile and sign-in. Firebase only deletes a
+  // sign-in within 5 minutes of signing in, so check that first: otherwise their data would go but the account stay.
   const deleteAccount = wrap(async () => {
     const { au, auth, fs, db } = await load();
-    const u = auth.currentUser;
-    const [mine, booked] = await Promise.all(["rsvps", "bookings"].map(c => fs.getDocs(fs.query(fs.collectionGroup(db, c), fs.where("uid", "==", u.uid)))));
-    await Promise.all(mine.docs.concat(booked.docs).map(d => fs.deleteDoc(d.ref)));
+    const u = auth.currentUser, AGAIN = "For your safety, please sign out, sign in again, then delete your account.";
+    const token = await u.getIdTokenResult(true);   // both times come from the server, so a wrong device clock doesn't matter
+    if (Date.parse(token.issuedAtTime) - Date.parse(token.authTime) > 4 * 60000) throw new Error(AGAIN);
+    const found = await Promise.all(["rsvps", "bookings", "members"].map(c => fs.getDocs(fs.query(fs.collectionGroup(db, c), fs.where("uid", "==", u.uid)))));
+    await Promise.all(found.flatMap(s => s.docs).map(d => fs.deleteDoc(d.ref)));
     await fs.deleteDoc(fs.doc(db, "users", u.uid));
     await fs.deleteDoc(fs.doc(db, "admins", u.uid));   // allowed (and harmless) even if they weren't an admin
     try { await au.deleteUser(u); }
-    catch (e) { if (e.code === "auth/requires-recent-login") throw new Error("For your safety, please sign out, sign in again, then delete your account."); throw e; }
+    catch (e) { if (e.code === "auth/requires-recent-login") throw new Error(AGAIN); throw e; }
   });
 
   /* ---------- Settings that follow you ---------- */
@@ -228,6 +231,7 @@
     const snap = await fs.getDocs(fs.query(fs.collectionGroup(db, "bookings"), fs.where("uid", "==", u.uid)));
     return snap.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (b.date + b.start).localeCompare(a.date + a.start));
   }
+  // If it was approved, the server then frees its time on the booking page (updateBusyTimes in server/index.js).
   const cancelBooking = wrap(async (b) => {
     const { fs, db } = await load();
     await fs.updateDoc(fs.doc(db, "mosques", b.mosque, "bookings", b.id), { status: "cancelled" });
