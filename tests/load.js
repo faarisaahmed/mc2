@@ -4,17 +4,19 @@ process.env.TZ = "America/New_York";   // the mosque's own time zone, so results
 const fs = require("node:fs"), path = require("node:path");
 const read = f => fs.readFileSync(path.join(__dirname, "..", "assets", "js", f), "utf8");
 
-// load({ now, prefs, files }) -> { MH, MHPlanner, MH_IMPORT, saved }
+// load({ now, prefs, content, files }) -> { MH, MHPlanner, MH_IMPORT, saved }
 //   now:   what the scripts see as the current time
 //   prefs: settings already saved in the visitor's browser
+//   content: mosque details already saved from the database (assets/js/content.js)
 //   saved: read back what the scripts stored, e.g. saved("prefs")
-function load({ now = "2027-01-13T12:00:00-05:00", prefs, files = ["data.js", "core.js"] } = {}) {
+function load({ now = "2027-01-13T12:00:00-05:00", prefs, content, files = ["data.js", "core.js"] } = {}) {
   const fixed = new Date(now).getTime();
   class FakeDate extends Date {
     constructor(...a) { if (a.length) super(...a); else super(fixed); }
     static now() { return fixed; }
   }
   const disk = new Map(prefs ? [["mh:prefs", JSON.stringify(prefs)]] : []);
+  if (content) disk.set("mh:content", JSON.stringify(content));
   const localStorage = { getItem: k => (disk.has(k) ? disk.get(k) : null), setItem: (k, v) => disk.set(k, String(v)), removeItem: k => disk.delete(k) };
   const on = () => {};
   const document = {

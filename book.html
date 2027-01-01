@@ -213,28 +213,47 @@
     if (acct) { $("b-name").value = $("b-name").value || acct.name || ""; $("b-email").value = $("b-email").value || acct.email || ""; }
   }
 
-  document.addEventListener("DOMContentLoaded", async () => {
-    m = MH_DATA.mosques.find(x => x.id === id) || MH_DATA.mosques[0];
-    const name = m.short || m.name;
+  // Shows the mosque in the link. On a first visit the mosque list is still on its way, so this runs again when it
+  // arrives. Another mosque's form is never shown in its place: the request would go to the wrong mosque.
+  let shown = "", turn = 0;
+  async function show(listLoaded) {
+    const found = MH_DATA.mosques.find(x => x.id === id);
+    if (!found) {
+      if (listLoaded) $("spaces").innerHTML = `<p class="muted">We couldn't find that mosque. Check your connection and try again, or <a href="map.html">find it on the map</a>.</p>`;
+      return;
+    }
+    if (JSON.stringify(found) === shown) return;   // nothing new
+    shown = JSON.stringify(found); m = found;
+    const mine = ++turn, name = m.short || m.name;
     document.title = `Book a space at ${m.name} · Worshiply`;
     $("eyebrow").textContent = `Book a space at ${name}`;
     $("sub-name").textContent = `Book at ${name}`;
     $("back-mosque").href = `mosque.html?id=${encodeURIComponent(m.id)}`;
-    $("bf-h").innerHTML = `${MH.icon("calendar")} Request a booking`;
-    $("b-purpose").innerHTML = PURPOSES.map(p => `<option>${e(p)}</option>`).join("");
-    fillDefaults();
-    const draft = loadDraft();
-    ["b-space", "b-date", "b-start", "b-end", "b-guests"].forEach(f => $(f).addEventListener("input", () => { if (f === "b-space") renderSpaces(); check(); }));
-    $("bf").onsubmit = submit;
 
     // Spaces from the database for mosques managed on Worshiply; otherwise data.js samples (a preview).
     let live = [];
     if (m.live && location.protocol.startsWith("http")) { try { live = await MH_DB.spaces(m.id); } catch (ex) { /* offline */ } }
+    if (mine !== turn) return;   // newer details arrived while waiting
+    const chosen = $("b-space").value || (draft || {})["b-space"];
     spaces = live.length ? live : (m.spaces || []);
     $("b-space").innerHTML = spaces.map(s => `<option value="${e(s.id)}">${e(s.name)}</option>`).join("");
-    if (draft && spaces.some(s => s.id === draft["b-space"])) $("b-space").value = draft["b-space"];
+    if (spaces.some(s => s.id === chosen)) $("b-space").value = chosen;
     setMode(live.length ? "live" : spaces.length ? "preview" : "none");
+  }
+
+  let draft = null;
+  document.addEventListener("DOMContentLoaded", () => {
+    $("bf-h").innerHTML = `${MH.icon("calendar")} Request a booking`;
+    $("b-purpose").innerHTML = PURPOSES.map(p => `<option>${e(p)}</option>`).join("");
+    fillDefaults();
+    draft = loadDraft();
+    ["b-space", "b-date", "b-start", "b-end", "b-guests"].forEach(f => $(f).addEventListener("input", () => { if (f === "b-space") renderSpaces(); check(); }));
+    $("bf").onsubmit = submit;
+    show();
+    document.addEventListener("mh:content", () => show(true));
+    Promise.race([MH_CONTENT.first, new Promise(r => setTimeout(r, 10000))]).then(() => show(true));
     loadMine();
+    document.addEventListener("mh:content", loadMine);   // the mosques' names in "Your requests"
   });
 })();
 </script>
