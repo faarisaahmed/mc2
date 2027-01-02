@@ -22,8 +22,7 @@
 <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
@@ -123,7 +122,7 @@
     const inWeek = list.some(d => MH.ymd(d) === key());
     $("days").innerHTML = list.map((d, i) => {
       const on = MH.ymd(d) === key(), g = getDay(d), has = g.items.length || g.bed != null || g.wake != null;
-      return `<button type="button" data-d="${MH.ymd(d)}" aria-pressed="${on}"${has ? ' class="has"' : ""} aria-label="${MH.fmtDate(d)}${has ? ", has plans" : ""}"><span>${i === 0 ? "Today" : d.toLocaleDateString(MH.uiLocale(), { weekday: "short" })}</span><b>${d.getDate()}</b></button>`;
+      return `<button type="button" data-d="${MH.ymd(d)}" aria-pressed="${on}"${has ? ' class="has"' : ""} aria-label="${i === 0 ? "Today, " : ""}${MH.fmtDate(d)}${has ? ", has plans" : ""}"><span>${i === 0 ? "Today" : d.toLocaleDateString(MH.uiLocale(), { weekday: "short" })}</span><b>${d.getDate()}</b></button>`;
     }).join("") + `<button type="button" id="other" aria-pressed="${!inWeek}">${inWeek ? `${MH.icon("calendar")}<span>Other</span>` : `<span>${day.toLocaleDateString(MH.uiLocale(), { month: "short" })}</span><b>${day.getDate()}</b>`}</button>`;
     $("days").querySelectorAll("[data-d]").forEach(b => b.onclick = () => { day = MH.parseYmd(b.dataset.d); $("day").hidden = true; draw(); });
     $("other").onclick = () => { $("day").hidden = false; $("day").value = key(); $("day").focus(); try { $("day").showPicker(); } catch (ex) { /* not supported: the field is there to tap */ } };

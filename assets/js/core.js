@@ -648,9 +648,9 @@
      fluent speaker has checked it, and add its id to the list in boot.js. */
   const LANGS = [
     { id: "en", name: "English", en: "English", ready: true },
-    { id: "ar", name: "العربية", en: "Arabic", rtl: true, font: "Noto+Sans+Arabic:wght@400;500;600;700;800", family: "Noto Sans Arabic" },
-    { id: "ur", name: "اردو", en: "Urdu", rtl: true, font: "Noto+Nastaliq+Urdu:wght@400;500;600;700", family: "Noto Nastaliq Urdu" },
-    { id: "bn", name: "বাংলা", en: "Bengali", font: "Noto+Sans+Bengali:wght@400;500;600;700;800", family: "Noto Sans Bengali" },
+    { id: "ar", name: "العربية", en: "Arabic", rtl: true, font: true, family: "Noto Sans Arabic" },
+    { id: "ur", name: "اردو", en: "Urdu", rtl: true, font: true, family: "Noto Nastaliq Urdu" },
+    { id: "bn", name: "বাংলা", en: "Bengali", font: true, family: "Noto Sans Bengali" },
     { id: "tr", name: "Türkçe", en: "Turkish" },
     { id: "fr", name: "Français", en: "French" },
     { id: "es", name: "Español", en: "Spanish" }
@@ -728,7 +728,7 @@
     if (L.font && !document.getElementById("mh-font-" + L.id)) {
       const link = document.createElement("link");
       link.id = "mh-font-" + L.id; link.rel = "stylesheet";
-      link.href = `https://fonts.googleapis.com/css2?family=${L.font}&display=swap`;
+      link.href = `assets/fonts/${L.id}.css`;
       document.head.appendChild(link);
     }
     h.style.setProperty("--lang-font", L.family ? `"${L.family}"` : "");

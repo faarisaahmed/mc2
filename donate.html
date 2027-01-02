@@ -22,8 +22,7 @@
 <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
@@ -115,7 +114,7 @@
     const v = id => Math.max(0, parseFloat($(id).value) || 0);
     const net = v("z-cash") + v("z-gold") + v("z-inv") + v("z-biz") - v("z-debt");
     const grams = $("z-basis").value === "gold" ? 85 : 595, price = v("z-price");
-    $("z-price-hint").innerHTML = `Enter the price of ${$("z-basis").value} per gram. Check a live source such as <a href="https://www.kitco.com/" target="_blank" rel="noopener">Kitco</a>.`;
+    $("z-price-hint").innerHTML = `Enter the price of ${$("z-basis").value} per gram. Check a live source such as <a href="https://www.kitco.com/" target="_blank" rel="noopener" style="text-decoration:underline">Kitco</a>.`;
     $("z-give").hidden = true;
     // .notice lays its children out side by side, so each message is one <span>.
     if (!price) { $("z-out").innerHTML = `<span>Your zakatable wealth: <strong>${money(Math.max(0, net))}</strong>.<br>Add today's ${$("z-basis").value} price to check it against the nisab.</span>`; return; }

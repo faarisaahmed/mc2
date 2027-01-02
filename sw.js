@@ -3,22 +3,22 @@
      Each time a page is opened, every file in SHELL is refreshed together in the background, so the
      next open shows the new version as one consistent set (never a new page with an old core.js).
      Anything not saved yet comes from the network.
-   - Fonts and Leaflet from their CDNs: saved copy first, refreshed in the background.
+   - Leaflet from its CDN: saved copy first, refreshed in the background.
    - Everything else (map tiles, Overpass, Nominatim) is never touched or stored.
    Bump VERSION when the list of files below changes. */
-const VERSION = "v44";
+const VERSION = "v45";
 const CACHE = `masjidhub-${VERSION}`;
 
 const SHELL = [
   "./", "index.html", "prayer.html", "qibla.html", "calendar.html", "events.html", "planner.html",
   "community.html", "map.html", "join.html", "donate.html", "support.html", "mosque.html", "about.html", "involved.html", "book.html", "account.html", "admin.html", "privacy.html", "terms.html",
-  "assets/css/site.css",
+  "assets/css/site.css", "assets/fonts/fonts.css",
   "assets/js/boot.js", "assets/js/data.js", "assets/js/core.js", "assets/js/planner.js", "assets/js/db.js", "assets/js/content.js", "assets/js/import.js", "assets/js/moderation.js", "assets/js/app.js",
   "assets/img/icon.svg", "assets/img/icon-192.png", "assets/img/icon-512.png", "assets/img/icon-maskable-512.png",
   "assets/img/apple-touch-icon.png", "manifest.webmanifest"
 ];
 
-const CDN_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com", "cdnjs.cloudflare.com"];
+const CDN_HOSTS = ["cdnjs.cloudflare.com"];
 const REFRESH_EVERY = 10 * 60 * 1000;   // at most one background refresh of SHELL per 10 minutes
 
 // Cloudflare Pages answers /page.html with a redirect to /page. A page load can't be answered with a redirected
