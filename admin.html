@@ -643,7 +643,7 @@
 
       <label class="check"><input type="checkbox" id="ef-rsvp"${x.rsvp ? " checked" : ""}> <span><strong>Take RSVPs.</strong> Shows an "I'm going" button; you see who's coming under Sign-ups.</span></label>
       <label class="check"><input type="checkbox" id="ef-vol"${x.volunteer ? " checked" : ""}> <span><strong>Ask for volunteers.</strong> Shows a "Volunteer" button.</span></label>
-      <label class="check"><input type="checkbox" id="ef-sample"${x.sample ? " checked" : ""}> <span><strong>Time not confirmed yet.</strong> The event says "Confirm with the mosque".</span></label>
+      <label class="check"><input type="checkbox" id="ef-sample"${x.sample ? " checked" : ""}> <span><strong>Time not confirmed yet.</strong> The event shows a "Check details" tag.</span></label>
       <p class="small" id="ef-err" role="alert" style="color:var(--danger);min-height:1.2em"></p>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit">Save event</button><button class="btn ghost" type="button" id="ef-x">Cancel</button></div></form>`;
     const seg = (id, on) => $(id).onclick = ev => { const b = ev.target.closest("[data-v]"); if (!b) return; $(id).querySelectorAll("button").forEach(z => z.setAttribute("aria-pressed", z === b)); on(b.dataset.v === "1"); };

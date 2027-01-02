@@ -494,23 +494,24 @@
   }
 
   // "Add to calendar" and "Share" menus for one event card. `extra` is more HTML placed after the two
-  // buttons (e.g. a "Plan my day" link). Wire a list of these up once with bindEventMenus.
-  function eventActions(e, extra) {
-    const l = eventLinks(e), k = e.key;
+  // buttons (e.g. a "Plan my day" link). `part` splits them in two rows: "cal" is only Add to calendar, "rest" is
+  // everything else. Wire a list of these up once with bindEventMenus.
+  function eventActions(e, extra, part) {
+    const l = eventLinks(e), k = e.key, cal = part !== "rest", rest = part !== "cal";
     return `<div class="ev-actions">
-      <button type="button" class="btn sm ghost" data-menu="cal-${k}" aria-expanded="false" aria-controls="cal-${k}">${icon("calendar")} Add to calendar</button>
-      <button type="button" class="btn sm ghost" data-menu="share-${k}" aria-expanded="false" aria-controls="share-${k}">${icon("share")} Share</button>
-      ${rsvpButton(e)}
+      ${cal ? `<button type="button" class="btn sm ghost" data-menu="cal-${k}" aria-expanded="false" aria-controls="cal-${k}">${icon("calendar")} Add to calendar</button>` : ""}
+      ${rest ? `<button type="button" class="btn sm ghost" data-menu="share-${k}" aria-expanded="false" aria-controls="share-${k}">${icon("share")} Share</button>
+      ${rsvpButton(e)}` : ""}
       ${extra || ""}
-      <div class="pop-menu" id="cal-${k}" role="group" aria-label="Add to calendar" hidden>
+      ${cal ? `<div class="pop-menu" id="cal-${k}" role="group" aria-label="Add to calendar" hidden>
         <a href="${esc(l.google)}" target="_blank" rel="noopener">${icon("globe")} Google Calendar</a>
         <button type="button" data-ics="${k}">${icon("calendar")} ${APP ? "My iPhone calendar" : "Apple, Outlook and others (.ics file)"}</button>
-      </div>
-      <div class="pop-menu" id="share-${k}" role="group" aria-label="Share" hidden>
+      </div>` : ""}
+      ${rest ? `<div class="pop-menu" id="share-${k}" role="group" aria-label="Share" hidden>
         <a href="${esc(l.whatsapp)}" target="_blank" rel="noopener">${icon("chat")} WhatsApp</a>
         <button type="button" data-copy="${k}">${icon("link")} Copy link</button>
         ${navigator.share ? `<button type="button" data-share="${k}">${icon("share")} More apps…</button>` : ""}
-      </div>
+      </div>` : ""}
     </div>`;
   }
   // "I'm going" / "Volunteer" for events the mosque opened for sign-ups (needs an account; see db.js).

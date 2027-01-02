@@ -126,7 +126,7 @@ window.MH_DATA = {
      No end (or openEnd: true): the mosque gave only a start, so the page shows only the start.
      ages [min,max], audience: all | sisters | brothers | girls
      routine: true for daily or weekly things that would crowd the calendar; the events list shows only the next one
-     sample: true when something isn't confirmed; the page then says "Confirm with the mosque."
+     sample: true when something isn't confirmed; the card then shows "Check details" and the details say "Confirm with the mosque."
      MCGP's events below were copied from its website and flyers on 1 January 2027. Programs it lists without a day and
      time (halaqas, Family Friday Night, Hunger Van shifts and others) are left out until it publishes them. */
   events: [

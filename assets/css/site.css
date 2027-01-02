@@ -359,15 +359,29 @@ details.more[open] summary::before{content:"– "}
 
 /* ---------- Events ---------- */
 .ev{display:flex;flex-direction:column;gap:6px;position:relative}
-.ev .when{display:flex;gap:12px;align-items:center}
+.ev-grid{align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
+.ev-top{display:flex;gap:14px;align-items:flex-start;cursor:pointer}
+.ev-main{min-width:0;flex:1}
+.ev-main p{margin:2px 0 0;font-size:.95rem;overflow-wrap:anywhere}
+.ev-main .ev-time{color:var(--ink);font-weight:600}
+.ev-main .pill{margin-top:8px}
+.ev-more{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);margin-top:10px;padding-top:12px}
+.ev-more[hidden]{display:none}
+.ev-more>p{margin:0}
+.ev-toggle{margin-inline-start:auto;min-height:44px;padding:0 6px;border:0;background:none;color:var(--accent);font:inherit;font-size:.95rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:10px}
+.ev-toggle::after,.ev-filters>summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.ev-toggle[aria-expanded=true]::after,.ev-filters[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+.ev-filters{margin-bottom:20px;padding:6px 22px}
+.ev-filters>summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;cursor:pointer;font-weight:700;list-style:none}
+.ev-filters>summary::-webkit-details-marker{display:none}
+.ev-filters .filters{padding:10px 0 14px}
 .date-badge{flex:none;width:58px;text-align:center;border-radius:14px;background:var(--green);color:#fff;padding:7px 0;line-height:1.1}
 .date-badge .m{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--gold-bright);font-weight:700}
 .date-badge .d{font-size:1.45rem;font-weight:800}
 .ev .meta{font-size:.9rem;color:var(--muted);display:flex;gap:6px;align-items:flex-start}
 .ev .meta svg{width:16px;height:16px;margin-top:3px;flex:none}
 .ev .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.ev .match{position:absolute;top:18px;inset-inline-end:18px}
-.ev h3{font-size:1.12rem}
+.ev h3{font-size:1.12rem;margin:0}
 .ev-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;position:relative}
 /* Calendar and share menus open under the buttons, as wide as the card, so they never run off a phone screen */
 .pop-menu{position:absolute;inset-block-start:calc(100% + 6px);inset-inline:0;z-index:30;display:flex;flex-direction:column;gap:2px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}

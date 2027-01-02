@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
-<div class="subnav"><div class="wrap"><h1>Events</h1><div class="right"><button class="btn sm ghost" id="ics">Add all to my calendar</button></div></div></div>
+<div class="subnav"><div class="wrap"><h1>Events</h1></div></div>
 <main>
   <section class="tile gold" style="padding:44px 22px 40px">
     <p class="eyebrow on-gold">Events &amp; programs</p>
@@ -44,7 +44,9 @@
 
   <section class="section" style="padding-top:36px">
     <div class="wrap">
-      <div class="filters panel" style="margin-bottom:26px;padding:20px 22px">
+      <details class="panel ev-filters" id="filters">
+        <summary>Search and filter</summary>
+        <div class="filters">
         <div class="group"><span class="label">Interests</span><div class="chips" id="int-chips"></div></div>
         <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:end">
           <div class="group"><span class="label">Sort</span><div class="seg" id="sort-seg"><button type="button" data-v="foryou">Best for me</button><button type="button" data-v="soon">Soonest</button></div></div>
@@ -55,9 +57,11 @@
           <label class="small" style="display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer"><input type="checkbox" id="vol-only"> Only ways to volunteer</label>
           <label class="small" style="display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer"><input type="checkbox" id="hide-daily"> Hide regular prayer gatherings (Jumu'ah, Fajr)</label>
         </div>
-      </div>
+        </div>
+      </details>
       <p class="muted small" id="count" aria-live="polite"></p>
       <div id="list"></div>
+      <p class="center" style="margin:26px 0 0"><button class="btn sm ghost" type="button" id="ics">Add all of these to my calendar</button></p>
     </div>
   </section>
 </main>
@@ -79,10 +83,11 @@
   const evDate = /(\d{4}-\d{2}-\d{2})$/.exec(params.get("ev") || "");
   if (evDate) {
     state.age = "";
-    const days = (MH.parseYmd(evDate[1]) - new Date()) / 86400000;
+    const days = (MH.parseYmd(evDate[1]) - new Date()) / 86400000 + 1;   // to the end of that day
     state.range = days < 7 ? 7 : days < 14 ? 14 : 31;
   }
   let current = [];
+  const opened = new Set(focusKey ? [focusKey] : []);   // cards showing their details; a linked event opens by itself
 
   function seg(id, val) { document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute("aria-pressed", b.dataset.v === String(val))); }
 
@@ -107,36 +112,52 @@
     current = list;
     $("count").textContent = `${list.length} event${list.length === 1 ? "" : "s"} in the next ${state.range === 7 ? "week" : state.range === 14 ? "2 weeks" : "month"}`;
 
+    $("ics").hidden = !list.length;
     if (!list.length) { $("list").innerHTML = `<div class="empty">${MH.icon("moon")}<p>No events match. Try another age group or fewer interests.</p></div>`; return; }
 
     if (state.sort === "foryou") {
       list.sort((a, b) => b.score - a.score || a.start - b.start);
-      $("list").innerHTML = `<div class="grid">${list.map(card).join("")}</div>`;
+      $("list").innerHTML = `<div class="grid ev-grid">${list.map(card).join("")}</div>`;
     } else {
       const byDay = {};
       list.forEach(e => (byDay[MH.ymd(e.start)] = byDay[MH.ymd(e.start)] || []).push(e));
       $("list").innerHTML = Object.keys(byDay).sort().map(k => {
         const d = MH.parseYmd(k), isToday = k === MH.ymd(now);
-        return `<h3 style="margin:28px 0 12px;font-size:1.3rem">${isToday ? "Today" : MH.fmtDate(d)} <span class="muted small" style="font-weight:400">· ${MH.fmtHijri(d)}</span></h3><div class="grid">${byDay[k].map(card).join("")}</div>`;
+        return `<h3 style="margin:28px 0 12px;font-size:1.3rem">${isToday ? "Today" : MH.fmtDate(d)} <span class="muted small" style="font-weight:400">· ${MH.fmtHijri(d)}</span></h3><div class="grid ev-grid">${byDay[k].map(card).join("")}</div>`;
       }).join("");
     }
     if (focusKey) { const el = document.getElementById(focusKey); if (el) { el.style.boxShadow = "0 0 0 3px var(--gold)"; el.scrollIntoView({ block: "center" }); } focusKey = null; }
   }
 
+  // The card shows only what you need to choose. The rest waits behind "Details" (or a tap on the card).
   function card(e) {
-    const aud = MH.audienceLabel(e);
-    const match = e.score >= 75 ? `<span class="pill gold match">${MH.icon("star")} Great match</span>` : "";
+    const aud = MH.audienceLabel(e), isOpen = opened.has(e.key), short = e.place.split(",")[0];
+    const tags = (e.score >= 75 ? `<span class="pill gold">${MH.icon("star")} Great match</span>` : "") + (MH.isVolunteer(e) ? `<span class="pill vol">${MH.icon("hand")} Volunteer</span>` : "")
+      + e.interests.filter(i => !(aud && i === "sisters")).map(i => `<span class="pill gray">${MH.interestName(i)}</span>`).join("");
     return `<article class="card ev" id="${e.key}">
-      ${match}
-      <div class="when"><div class="date-badge"><div class="m">${e.start.toLocaleDateString(MH.uiLocale(), { month: "short" })}</div><div class="d">${e.start.getDate()}</div></div>
-      <div><div class="meta">${e.start.toLocaleDateString(MH.uiLocale(), { weekday: "long" })}</div><div style="font-weight:600">${MH.timeRange(e)}</div></div></div>
-      <h3 style="margin-top:6px${match ? ";padding-inline-end:110px" : ""}">${MH.esc(e.title)}</h3>
-      <p class="muted" style="margin:0">${MH.esc(e.desc)}</p>
-      <div class="meta">${MH.icon("pin")}<span>${MH.esc(e.place)}${e.cost ? " · " + MH.esc(e.cost) : ""}</span></div>
-      ${e.sample ? `<div class="meta">${MH.icon("clock")}<span>${e.after ? "Time follows " + e.after[0].toUpperCase() + e.after.slice(1) + " prayer. " : ""}Confirm with the mosque.</span></div>` : ""}
-      <div class="tags">${MH.isVolunteer(e) ? `<span class="pill vol">${MH.icon("hand")} Volunteer</span>` : ""}<span class="pill">${MH.ageLabel(e)}</span>${aud ? `<span class="pill gold">${aud}</span>` : ""}${e.interests.filter(i => !(aud && i === "sisters")).map(i => `<span class="pill gray">${MH.interestName(i)}</span>`).join("")}</div>
-      ${MH.eventActions(e, `<a class="btn sm ghost" href="planner.html?add=${encodeURIComponent(e.key)}&date=${MH.ymd(e.start)}">Plan my day around it</a>`)}
+      <div class="ev-top" data-top="${e.key}">
+        <div class="date-badge"><div class="m">${e.start.toLocaleDateString(MH.uiLocale(), { month: "short" })}</div><div class="d">${e.start.getDate()}</div></div>
+        <div class="ev-main"><h3>${MH.esc(e.title)}</h3>
+          <p class="ev-time">${e.start.toLocaleDateString(MH.uiLocale(), { weekday: "short" })}, ${MH.timeRange(e)}</p>
+          <p class="muted">${MH.esc(short)}</p>
+          <p class="muted">${MH.ageLabel(e)}${aud ? " · " + aud : ""}</p>
+          ${e.sample ? `<span class="pill gray">Check details</span>` : ""}</div>
+      </div>
+      <div class="ev-more" id="more-${e.key}"${isOpen ? "" : " hidden"}>
+        <p>${MH.esc(e.desc)}</p>
+        ${e.cost ? `<div class="meta">${MH.icon("info")}<span>${MH.esc(e.cost)}</span></div>` : ""}
+        ${short !== e.place ? `<div class="meta">${MH.icon("pin")}<span>${MH.esc(e.place)}</span></div>` : ""}
+        ${e.sample ? `<div class="meta">${MH.icon("clock")}<span>${e.after ? "Time follows " + e.after[0].toUpperCase() + e.after.slice(1) + " prayer. " : ""}Confirm with the mosque.</span></div>` : ""}
+        ${tags ? `<div class="tags">${tags}</div>` : ""}
+        ${MH.eventActions(e, `<a class="btn sm ghost" href="planner.html?add=${encodeURIComponent(e.key)}&date=${MH.ymd(e.start)}">Plan my day around it</a>`, "rest")}
+      </div>
+      ${MH.eventActions(e, `<button type="button" class="ev-toggle" data-more="${e.key}" aria-expanded="${isOpen}" aria-controls="more-${e.key}" aria-label="Details: ${MH.esc(e.title)}">Details</button>`, "cal")}
     </article>`;
+  }
+  function toggleMore(key) {
+    const open = !opened.has(key), b = document.querySelector(`[data-more="${key}"]`);
+    if (open) opened.add(key); else opened.delete(key);
+    document.getElementById("more-" + key).hidden = !open; b.setAttribute("aria-expanded", String(open));
   }
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -151,6 +172,11 @@
     $("hide-daily").onchange = e => { state.hideDaily = e.target.checked; render(); };
     $("vol-only").checked = state.volunteer;
     $("vol-only").onchange = e => { state.volunteer = e.target.checked; render(); };
+    $("filters").open = state.volunteer || state.interests.length > 0;   // show why the list is shorter
+    $("list").addEventListener("click", ev => {
+      const b = ev.target.closest("[data-more]"), t = ev.target.closest("[data-top]");
+      if (b) toggleMore(b.dataset.more); else if (t && !String(getSelection())) toggleMore(t.dataset.top);
+    });
     MH.bindEventMenus($("list"), key => current.find(x => x.key === key));
     $("ics").onclick = () => MH.saveCalendar("worshiply-events.ics", current, `${current.length} events downloaded`);
     MH.onPrefs(render);
