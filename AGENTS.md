@@ -11,9 +11,10 @@ a mosque map, and donations.
 
 - Plain **HTML, CSS, and vanilla JavaScript**. No framework, no bundler, no `npm`, no build step.
 - This is the team's repo: faarisaahmed/mc2. "The owner" means Faaris, who reviews and merges.
-- The site is **GitHub Pages** from the repo root of `main`: https://faarisaahmed.github.io/mc2/ updates when `main` changes.
-  The same `main` also publishes to **Cloudflare Pages** at https://worshiply.pages.dev (no build step). Keep links relative
-  so both work: one is served from `/mc2/`, the other from `/`. Both hostnames are listed in `LIVE_HOSTS` in
+- The site is **Cloudflare Pages** from the repo root of `main` (no build step): https://worshiply.pages.dev updates when `main`
+  changes. Use this address everywhere. The same `main` still publishes to GitHub Pages at https://faarisaahmed.github.io/mc2/,
+  an old copy that goes offline if the repo becomes private. Keep links relative so both work: one is served from `/`, the
+  other from `/mc2/`. Both hostnames are listed in `LIVE_HOSTS` in
   `assets/js/db.js` and in `cors` in `server/assistant.js`.
 - The product was called MasjidHub until 29 December 2026. IDs people don't see keep the old name on purpose, so don't rename them:
   the Firebase project `masjidhub-mc2`, `mh:` storage keys, `window.MH*`, the `masjidhub-` cache prefix in `sw.js`, and the team's email address.
@@ -114,7 +115,7 @@ Claude runs only in `server/assistant.js`, behind daily limits; the assistant ca
 
 ### Database (Firebase)
 
-- Firebase project `masjidhub-mc2`, Cloud Firestore only (no Firebase Hosting: the site stays on GitHub Pages).
+- Firebase project `masjidhub-mc2`, Cloud Firestore only (no Firebase Hosting: the site stays on Cloudflare Pages).
 - All database access goes through `assets/js/db.js` (`window.MH_DB`). It loads the SDK lazily, the first time a page
   needs it. Pages that use it add `<script src="assets/js/db.js"></script>` after `core.js`.
 - The web config in `db.js` is public by design. **`firestore.rules` is the security.** Every collection must be

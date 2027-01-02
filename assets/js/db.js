@@ -71,7 +71,7 @@
   // Where the site is published. Links in emails must point at one of these (each is on Firebase's authorized
   // domains list); from anywhere else (localhost, a fork) they point at the main GitHub Pages copy.
   const LIVE_HOSTS = ["faarisaahmed.github.io", "worshiply.pages.dev"];
-  const siteUrl = path => (LIVE_HOSTS.includes(location.hostname) ? new URL(path, location.href) : new URL(path, "https://faarisaahmed.github.io/mc2/")).href;
+  const siteUrl = path => (LIVE_HOSTS.includes(location.hostname) ? new URL(path, location.href) : new URL(path, "https://worshiply.pages.dev/")).href;
   // Invites: Firebase emails a one-tap sign-in link to any address, account or not. Opening it on account.html
   // signs them in (creating the account) with their email already verified. Needs "Email link (passwordless
   // sign-in)" turned on under Email/Password in the Firebase console, and works only from the live site

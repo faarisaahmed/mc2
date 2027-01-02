@@ -1,9 +1,9 @@
 <p align="center">
-  <a href="https://faarisaahmed.github.io/mc2/"><img src="docs/readme/banner.jpg" alt="Worshiply: prayer times, Qibla, events for every age, day planner, and mosques near you" width="100%"></a>
+  <a href="https://worshiply.pages.dev/"><img src="docs/readme/banner.jpg" alt="Worshiply: prayer times, Qibla, events for every age, day planner, and mosques near you" width="100%"></a>
 </p>
 
 <p align="center">
-  <a href="https://faarisaahmed.github.io/mc2/"><img src="https://img.shields.io/badge/Open_the_live_site-0f5132?style=for-the-badge&logoColor=white" alt="Open the live site"></a>
+  <a href="https://worshiply.pages.dev/"><img src="https://img.shields.io/badge/Open_the_live_site-0f5132?style=for-the-badge&logoColor=white" alt="Open the live site"></a>
   &nbsp;
   <a href="#run-it-locally"><img src="https://img.shields.io/badge/Run_it_locally-c8a24a?style=for-the-badge" alt="Run it locally"></a>
 </p>
@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/build-none_needed-0a3622?style=flat-square&labelColor=1d1d1f" alt="No build step">
   <img src="https://img.shields.io/badge/stack-HTML_·_CSS_·_JavaScript-0a3622?style=flat-square&labelColor=1d1d1f" alt="Plain HTML, CSS and JavaScript">
   <img src="https://img.shields.io/badge/prayer_times-verified_vs_Aladhan-c8a24a?style=flat-square&labelColor=1d1d1f" alt="Prayer times verified against Aladhan">
-  <img src="https://img.shields.io/badge/hosted_on-GitHub_Pages-0a3622?style=flat-square&labelColor=1d1d1f" alt="Hosted on GitHub Pages">
+  <img src="https://img.shields.io/badge/hosted_on-Cloudflare_Pages-0a3622?style=flat-square&labelColor=1d1d1f" alt="Hosted on Cloudflare Pages">
 </p>
 
 <br>
@@ -198,7 +198,7 @@ python3 -m http.server 8000
 
 Use a local server rather than opening the files directly, because location and some browser features need `http://`. The phone compass needs HTTPS (GitHub Pages provides it) and a phone with a compass sensor.
 
-**Deploying:** push to `main`. GitHub Pages serves the repository root and updates within a minute or two.
+**Deploying:** push to `main`. Cloudflare Pages serves the repository root and updates within a minute or two.
 
 ## Editing content
 

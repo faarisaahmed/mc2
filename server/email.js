@@ -159,7 +159,7 @@ function bookingEmail({ status, wasApproved, name, mosqueName, spaceName, date, 
 
 // To the team: someone reported a chat message (chat.js).
 function chatReportEmail({ room, name, text, hidden }) {
-  const url = "https://faarisaahmed.github.io/mc2/admin.html?tab=chat";
+  const url = "https://worshiply.pages.dev/admin.html?tab=chat";
   const state = hidden ? "It's hidden until you decide." : "It's still showing. A second report hides it.";
   const body = para(`Someone reported a message from <strong>${esc(name)}</strong> in <strong>${esc(room)}</strong>. ${state}`) + quote(text)
     + `<p style="margin:0 0 14px"><a href="${url}" style="display:inline-block;background:${GREEN};color:#ffffff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:999px">Review it</a></p>`;

@@ -1,7 +1,7 @@
 // Writes preview-*.html files to look at the invite emails in a browser: node preview.js
 const fs = require("fs");
 const { inviteEmail, applicationEmail, bookingEmail } = require("./email");
-const link = "https://faarisaahmed.github.io/mc2/account.html?invited=someone%40example.com";
+const link = "https://worshiply.pages.dev/account.html?invited=someone%40example.com";
 const samples = {
   admin: { kind: "admin", inviter: "Faaris Ahmed", perms: { mosques: true, applications: true }, link, email: "someone@example.com" },
   owner: { kind: "mosque", inviter: "Faaris Ahmed", mosqueName: "Muslim Center of Greater Princeton", role: "owner", link, email: "someone@example.com" },
@@ -17,7 +17,7 @@ for (const status of ["info", "rejected"]) {
   fs.writeFileSync(`preview-app-${status}.html`, m.html);
   console.log(`preview-app-${status}.html  subject: ${m.subject}`);
 }
-const booking = { name: "Aisha Khan", mosqueName: "Muslim Center of Greater Princeton", spaceName: "Main hall", date: "2026-12-19", start: "17:00", end: "21:00", purpose: "Walima", bookUrl: "https://faarisaahmed.github.io/mc2/book.html?id=mcgp", repliesToMosque: true };
+const booking = { name: "Aisha Khan", mosqueName: "Muslim Center of Greater Princeton", spaceName: "Main hall", date: "2026-12-19", start: "17:00", end: "21:00", purpose: "Walima", bookUrl: "https://worshiply.pages.dev/book.html?id=mcgp", repliesToMosque: true };
 for (const [k, v] of Object.entries({ approved: { status: "approved", reply: "Please collect the key from the office by 4 PM." }, declined: { status: "declined", reply: "The hall is taken for a janazah that evening." }, cancelled: { status: "declined", wasApproved: true, reply: "" } })) {
   const m = bookingEmail(Object.assign({}, booking, v));
   fs.writeFileSync(`preview-booking-${k}.html`, m.html);

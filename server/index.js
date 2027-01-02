@@ -15,7 +15,7 @@ const nodemailer = require("nodemailer");
 const { inviteEmail, applicationEmail, reminderEmail, changeEmail, bookingEmail } = require("./email");
 
 initializeApp();
-const SITE = "https://faarisaahmed.github.io/mc2/";
+const SITE = "https://worshiply.pages.dev/";
 // Sending account (a Gmail address and its app password). Kept as secrets so they aren't in this public repo.
 const SMTP_USER = defineSecret("SMTP_USER");
 const SMTP_PASS = defineSecret("SMTP_PASS");
