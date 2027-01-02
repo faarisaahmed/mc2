@@ -17,7 +17,7 @@ a mosque map, and donations.
   other from `/mc2/`. Both hostnames are listed in `LIVE_HOSTS` in
   `assets/js/db.js` and in `cors` in `server/assistant.js`.
 - The product was called MasjidHub until 29 December 2026. IDs people don't see keep the old name on purpose, so don't rename them:
-  the Firebase project `masjidhub-mc2`, `mh:` storage keys, `window.MH*`, the `masjidhub-` cache prefix in `sw.js`, and the team's email address.
+  the Firebase project `masjidhub-mc2`, `mh:` storage keys, `window.MH*`, and the `masjidhub-` cache prefix in `sw.js`. The team's email is worshiplygroup@gmail.com.
 
 ## Run and check
 
